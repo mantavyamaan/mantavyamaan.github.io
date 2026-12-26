@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><title>scroll check</title>
 <style>body{margin:0;background:#000;color:#ddd;font:14px/1.5 monospace;overflow:hidden}iframe{border:0;display:block;position:fixed;left:0;top:0}pre{position:fixed;inset:0;margin:0;padding:20px;background:#000;white-space:pre-wrap;z-index:2;overflow:auto}pre:empty{display:none}</style>
-<iframe id="f"></iframe><pre id="o"></pre>
+<iframe id="f" aria-hidden="true"></iframe><pre id="o"></pre>
 <script>
 const q = new URLSearchParams(location.search), f = document.getElementById("f"), o = document.getElementById("o"), base = location.pathname.split("/").slice(0, 3).join("/");
 const W = +(q.get("w") || innerWidth), H = +(q.get("h") || innerHeight); f.width = W; f.height = H;
