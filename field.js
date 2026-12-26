@@ -249,7 +249,7 @@ function portrait(photo, map, n) {
   let total = 0;
   for (let i = 0; i < w * h; i++) {
     const light = (c[i * 4] * 0.3 + c[i * 4 + 1] * 0.59 + c[i * 4 + 2] * 0.11) / 255, solid = d[i * 4 + 2] / 255;
-    total += solid < 0.1 ? 0 : solid * (0.045 + Math.pow(light, 0.95) * 1.15) + (d[i * 4 + 1] < 120 && i > w * h * 0.5 ? 0.2 : 0); sum[i] = total;
+    total += solid < 0.1 ? 0 : solid * (0.045 + Math.pow(light, 0.95) * 0.95) * Math.min(1, (h - i / w) / h / 0.2) + (d[i * 4 + 1] < 120 && i > w * h * 0.5 && i < w * h * 0.93 ? 0.2 : 0); sum[i] = total;
   }
   const out = new Float32Array(n * 4);
   for (let k = 0; k < n; k++) {
@@ -257,7 +257,7 @@ function portrait(photo, map, n) {
     while (lo < hi) { const m = (lo + hi) >> 1; if (sum[m] < r) lo = m + 1; else hi = m; }
     const x = (lo % w + Math.random()) / w, y = (Math.floor(lo / w) + Math.random()) / h, i = lo * 4;
     const z = d[i] / 255 * 0.62 - 0.3, light = (c[i] * 0.3 + c[i + 1] * 0.59 + c[i + 2] * 0.11) / 255, near = 1 - z * 0.28;
-    out.set([(x * 2 - 1) * near, (1 - y * 2) * near, z, pack(0.12 + Math.pow(light, 0.72) * 1.15 + (d[i + 1] < 120 && y > 0.5 ? 0.2 : 0), d[i] / 255 * 1.7)], k * 4);
+    out.set([(x * 2 - 1) * near, (1 - y * 2) * near, z, pack(0.12 + Math.pow(light, 0.72) * 1.05 + (d[i + 1] < 120 && y > 0.5 ? 0.2 : 0), d[i] / 255 * 1.7)], k * 4);
   }
   return out;
 }
