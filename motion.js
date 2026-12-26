@@ -58,9 +58,11 @@ function follow() {
     if (narrow.matches && panes.length) { const w = wall.getBoundingClientRect(), mid = w.left + w.width / 2; for (const p of panes) { const x = clamp((p.offsetLeft - wall.scrollLeft + p.offsetWidth / 2 - w.width / 2) / p.offsetWidth, -1.2, 1.2); p.style.setProperty("--ring", x.toFixed(3)); } }
   }
 }
+/* a job is pinned only where all of it fits on the screen, so nothing gets covered unread */
+const pin = () => jobs.forEach(j => j.classList.toggle("pin", !still && j.offsetHeight + 140 < innerHeight));
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(follow); } };
-addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); if (wall) wall.addEventListener("scroll", ask, { passive: true });
-follow(); setTimeout(ask, 600);
+addEventListener("scroll", ask, { passive: true }); addEventListener("resize", () => { pin(); ask(); }); if (wall) wall.addEventListener("scroll", ask, { passive: true });
+pin(); follow(); fonts.then(() => { pin(); ask(); });
 
 /* ─── FOUR SMALL FIGURES ───────────────────────────────────── */
 const seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647;

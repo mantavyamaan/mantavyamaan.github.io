@@ -323,7 +323,8 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .jobs { margin-top: 48px; display: grid; gap: 34px; }
 .job { --back: 0; padding: 30px 32px 32px; transform: perspective(1300px) translateY(calc(var(--back) * -10px)) rotateX(calc(var(--back) * 9deg)) scale(calc(1 - var(--back) * 0.07)); transform-origin: 50% 0; background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0.05)), rgba(9, 9, 14, 0.9); }
 .job::after { background: linear-gradient(rgba(3, 3, 5, calc(var(--back) * 0.72)), rgba(3, 3, 5, calc(var(--back) * 0.72))), radial-gradient(420px circle at var(--mx, 24%) var(--my, -40px), rgba(255, 255, 255, 0.1), transparent 70%); z-index: 2; }
-@media (min-height: 640px) { .job { position: sticky; top: calc(96px + var(--k, 0) * 16px); } .job:nth-child(2) { --k: 1; } .job:nth-child(3) { --k: 2; } }
+.job:nth-child(2) { --k: 1; } .job:nth-child(3) { --k: 2; }
+.job.pin { position: sticky; top: calc(96px + var(--k, 0) * 16px); }
 .job time { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 9px; font-size: 0.95rem; font-weight: 500; color: #eceef4; background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13); }
 .job h3 b { font-weight: inherit; }
 .job h3 { font-size: clamp(1.8rem, 2.6vw, 2.35rem); letter-spacing: -0.04em; }
@@ -397,7 +398,7 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   /* the metal stands behind the words, pinned, while the slabs slide over it */
   .stage > *, .beside > *, .study > *, .contact .wrap > * { grid-area: 1 / 1; }
   .stage > div:first-child, .beside > div:first-child, .study > div:last-child, .contact .words { position: relative; z-index: 1; }
-  .stage { min-height: 0; padding-block: 84px 30px; align-items: start; }
+  .stage { min-height: 0; padding-block: 84px 84px; align-items: start; }
   .stage .slot { width: 122%; margin: 190px -11% 0; height: min(64svh, 118vw); }
   .stage .cap { margin: min(60svh, 112vw) 0 0; }
   .beside > .side, .study .side { position: sticky; top: 0; height: 100svh; max-height: none; align-self: start; display: grid; align-items: center; }
