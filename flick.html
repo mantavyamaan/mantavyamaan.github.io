@@ -24,7 +24,7 @@ async function run(w, v, from, to) { /* px a second */
   return { frames, items, count, long };
 }
 function freeze(w) { const hold = () => w.document.getAnimations().forEach(a => { try { a.pause(); } catch {} }); w.requestAnimationFrame = () => 0; hold(); const k = () => { hold(); requestAnimationFrame(k); }; k(); }
-(async () => {
+setTimeout(async () => {
   if (q.has("at")) {   /* a flick that passes this place, stopped in its tracks */
     const w = await open(q.get("a")), at = q.get("at"), v = +(q.get("v") || 5000), e = isNaN(at) ? w.document.querySelector(at) : null;
     let y = e ? 0 : +at; if (e) { for (let x = e; x; x = x.offsetParent) y += x.offsetTop; y += +(q.get("off") || 0); }
@@ -39,5 +39,5 @@ function freeze(w) { const hold = () => w.document.getAnimations().forEach(a => 
     lines.push(ref.slice(0, 7) + "  " + v + " px/s  unfinished " + (100 * bad / r.items).toFixed(1) + "%  " + JSON.stringify(r.count) + "  things seen " + r.items + "  frames " + r.frames + "  longest " + r.long.toFixed(0) + " ms"); o.textContent = lines.join("\n");
   }
   o.textContent += "\ndone";
-})();
+}, 11000);
 </script>
