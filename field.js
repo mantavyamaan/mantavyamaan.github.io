@@ -54,15 +54,15 @@ const FORMS = {
     const out = new Float32Array(n * 4), centres = CENTRES.length, C = CENTRES;
     const norm = p => { const l = Math.hypot(...p); return p.map(c => c / l); };
     const q = norm([0.15, 0.2, 1]);
-    const near = C.map((c, i) => [c[0] * q[0] + c[1] * q[1] + c[2] * q[2], i]).sort((a, b) => b[0] - a[0]).slice(0, 5).map(e => e[1]);
+    const near = C.map((c, i) => [c[0] * q[0] + c[1] * q[1] + c[2] * q[2], i]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(e => e[1]);
     for (let k = 0; k < n; k++) {
       const pick = Math.random(); let p, r = 0.92, light, hue;
       if (pick < 0.56) {
         const i = Math.floor(Math.random() * centres), s = 0.09 + 0.05 * (i % 3);
         p = norm(C[i].map(c => c + gauss() * s)); r += Math.abs(gauss()) * 0.05; hue = i / centres; light = 0.62;
       } else if (pick < 0.72) {
-        const c = C[near[Math.floor(Math.random() * 5)]], t = Math.random(), e = t * t * (3 - 2 * t);
-        p = norm(q.map((v, j) => v * (1 - e) + c[j] * e)); r += Math.sin(t * Math.PI) * 0.2; hue = C.indexOf(c) / centres; light = 0.8;
+        const c = C[near[Math.floor(Math.random() * 4)]], t = Math.random(), e = t * t * (3 - 2 * t);
+        p = norm(q.map((v, j) => v * (1 - e) + c[j] * e)); r += Math.sin(t * Math.PI) * 0.1; hue = C.indexOf(c) / centres; light = 0.8;
       } else if (pick < 0.9) {
         const m = Math.random() < 0.5, a = Math.random() * TAU, g = Math.floor(Math.random() * 12) / 12 * Math.PI;
         p = m ? [Math.cos(g) * Math.sin(a), Math.cos(a), Math.sin(g) * Math.sin(a)] : [Math.sin(g) * Math.cos(a), Math.cos(g), Math.sin(g) * Math.sin(a)];
@@ -73,7 +73,7 @@ const FORMS = {
     return out;
   },
 
-  /* The Riemann surface of w^3 = z. Height is Re w, colour is the phase of w. */
+  /* The Riemann surface of w^3 = z. Height is Re w, shade follows the phase of w. */
   riemann(n) {
     const out = new Float32Array(n * 4);
     for (let k = 0; k < n; k++) {
@@ -243,7 +243,7 @@ void main() {
   float pulse = pow(.5 + .5 * sin(m * 4.5 - uTime * 1.2), 6.);
   float light = metal + la * (.34 + .8 * pulse) + lm * (.24 + .55 * pulse);
   vec2 e = max(abs(px - uText.xy) - uText.zw, 0.);
-  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + 120., px.y) * smoothstep(uEdge.y, uEdge.y - 150., px.y);
+  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + 120., px.y) * smoothstep(uEdge.y, uEdge.y - 320., px.y);
   o = vec4(INK * light * fade * uAlpha + vec3(.0118, .0118, .0196), 1.);
 }`;
 

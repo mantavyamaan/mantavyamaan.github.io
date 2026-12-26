@@ -241,8 +241,9 @@ h3 { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; }
 .card { display: flex; flex-direction: column; }
 .card .art { aspect-ratio: 16 / 8.6; border-bottom: 1px solid var(--line); transform-style: preserve-3d; background: radial-gradient(80% 130% at 50% 120%, rgba(255, 255, 255, 0.13), transparent), #050507; border-radius: 21px 21px 0 0; }
 .card .art img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 21px 21px 0 0; }
-.card .art svg { width: 100%; height: 100%; transform: translateZ(54px); }
-.card .body { padding: 28px 30px 22px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 1; transform: translateZ(26px); }
+.card .art svg, .card .body { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.card .art svg { width: 100%; height: 100%; }
+.card .body { padding: 28px 30px 22px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 1; }
 .card .go { margin-top: auto; padding-top: 16px; }
 
 /* line drawings on the cards */
@@ -300,6 +301,11 @@ h3 { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; }
 .contact .cap { margin-top: 44px; }
 
 footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--quiet); font-size: 0.95rem; background: var(--bg); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .art svg { transform: translateZ(44px) scale(0.96); }
+  .card:hover .body { transform: translateZ(24px) scale(0.98); }
+}
 
 /* ─── MOTION ───────────────────────────────────────────────── */
 @keyframes widen { from { font-stretch: 75%; letter-spacing: -0.02em; } }
@@ -433,7 +439,7 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
       <p class="sub">The first one runs right on this page. Change what matters and watch it decide.</p>
       <p class="cap">What a router believes about two models. After 6 results they blur together. After 400, it can tell them apart.</p>
     </div>
-    <div class="slot" data-still role="img" aria-label="Two ridges of light: a router's belief about two models, wide after 6 results and sharp after 400"></div>
+    <div class="slot" data-still role="img" aria-label="Two polished metal ridges: a router's belief about two models, wide after 6 results and sharp after 400"></div>
   </div>
 
   <div class="wrap">
@@ -646,8 +652,8 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 <section id="about" data-form="riemann">
   <div class="wrap study">
     <div class="side">
-      <div class="slot" data-still role="img" aria-label="The three-sheeted Riemann surface of the cube root, colored by phase"></div>
-      <p class="cap">The Riemann surface of w³ = z, colored by phase: three sheets, one function.</p>
+      <div class="slot" data-still role="img" aria-label="The three-sheeted Riemann surface of the cube root, in polished metal"></div>
+      <p class="cap">The Riemann surface of w³ = z: three sheets, one function.</p>
     </div>
     <div>
       <h2>Turning equations into impact</h2>
