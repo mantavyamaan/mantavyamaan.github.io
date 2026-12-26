@@ -48,7 +48,7 @@ void main() {
   p += step(.93, s.w) * mix(10., 34., smoothstep(.0, .2, t)) * vec2(cos(w + uTime * .22), sin(w * 2.3 + uTime * .27)) + .7 * vec2(sin(uTime * 1.3 + w), cos(uTime * 1.1 + w * 2.));
   p.y += uPull * (.15 + s.z * s.z);
   float z = mix(A.z, B.z, t), la = floor(a.w) / 63., lb = floor(b.w) / 63.;
-  if (uPhoto.x > .5) la *= 1. - .97 * solid(a.xy * (1. / (1. - a.z * K)) * vec2(.5, -.5) + .5, uCut);
+  if (uPhoto.x > .5) la *= 1. - solid(a.xy * (1. / (1. - a.z * K)) * vec2(.5, -.5) + .5, uCut);
   float light = mix(la, lb, t) * clamp(.34 + .5 * (z + 1.), .1, 1.35) + air * .12;
   vec3 ca = phase(fract(a.w) / .98), cb = phase(fract(b.w) / .98);
   if (uPhoto.x > .5) light *= mix(1.5, 1., t);
@@ -86,29 +86,51 @@ void main() {
   vPx = uCa + vec2(p.x, -p.y) / (1. - p.z * .28) * uK.x; vUv = uv;
   gl_Position = vec4(vPx / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
 }`;
+/* The photo under a lamp. The relief gives every part of the face a direction,
+   so the light of the original shot can be taken out and the lamp's put in:
+   what faces the lamp brightens, what turns away darkens, and the nose, the
+   brow and the hair throw soft shadows. */
 const FACE_FS = COMMON + HEIGHT + `
-in vec2 vUv, vPx; uniform sampler2D uImg, uMap; uniform float uTime, uCut, uAlpha, uK1, uSweep; uniform vec3 uPtr; out vec4 o;
+in vec2 vUv, vPx; uniform sampler2D uImg, uMap; uniform float uTime, uCut, uAlpha, uOn; uniform vec3 uLamp; out vec4 o;
+/* height, and how it changes to the right and down */
+vec3 relief(vec2 uv) {
+  vec2 g = uv * 96. - .5, f = fract(g); ivec2 i = ivec2(floor(g)); vec4 wx = cubic(f.x), wy = cubic(f.y);
+  vec2 q = 1. - f; vec4 dx = vec4(-.5 * q.x * q.x, 1.5 * f.x * f.x - 2. * f.x, -1.5 * q.x * q.x + 2. * q.x, .5 * f.x * f.x), dy = vec4(-.5 * q.y * q.y, 1.5 * f.y * f.y - 2. * f.y, -1.5 * q.y * q.y + 2. * q.y, .5 * f.y * f.y);
+  vec3 r = vec3(0.);
+  for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) { float h = texelFetch(uHeight, clamp(i + ivec2(x - 1, y - 1), ivec2(0), ivec2(95)), 0).r; r += h * vec3(wx[x] * wy[y], dx[x] * wy[y], wx[x] * dy[y]); }
+  return vec3(r.x, r.yz * 96.);
+}
+float grey(vec2 uv) { return dot(texture(uImg, uv).rgb, vec3(.3, .59, .11)); }
+/* how much of a light in direction l reaches a surface facing n */
+float lit(vec3 n, vec3 l) { float d = dot(n, l) * .82 + .18; return .13 + .95 * d * d * step(0., d); }
 void main() {
-  vec3 m = texture(uMap, vUv).rgb;
-  float depth = height(vUv);
-  float body = solid(vUv, uCut), a = m.b * body;
-  vec3 c = texture(uImg, vUv).rgb;
-  c = pow(max(c - .05 * (1. - m.b), 0.), vec3(.92));
-  vec2 q = vUv - vec2(.5, .36);
-  vec3 tint = phase(atan(q.y, q.x) / 6.2832 + uTime * .025);
-  float rim = smoothstep(.02, .22, m.g) * (1. - smoothstep(.2, .95, m.g));
+  vec3 m = texture(uMap, vUv).rgb, r = relief(vUv);
+  float body = solid(vUv, uCut), a = m.b * body, inside = smoothstep(.08, .5, m.g);
+  vec3 c = texture(uImg, vUv).rgb; c = pow(max(c - .05 * (1. - m.b), 0.), vec3(.92));
   float lum = dot(c, vec3(.3, .59, .11));
-  c += tint * rim * (.02 + .9 * lum) + tint * (1. - smoothstep(.0, .5, m.g)) * lum * .6;
-  float level = depth * 30. - uTime * .22, slope = max(fwidth(level), .001);
-  float line = (1. - smoothstep(.6, 1.7, abs(fract(level) - .5) / slope)) * smoothstep(.9, .3, slope);
-  float lens = uPtr.z * (1. - smoothstep(.5, 1., length(vPx - uPtr.xy) / (uK1 * .36)));
-  float band = 1. - smoothstep(0., .06, abs(vUv.y - uSweep));
-  float in_ = smoothstep(.1, .5, m.g); lens *= in_; band *= in_;
-  vec3 ink = phase(depth * 1.6 + uTime * .03) * line;
-  c = mix(c, c * .28 + ink * 1.1, lens) + ink * band * .75 * (1. - lens);
-  float edge = body * (1. - body) * 4.;
-  c += INK * edge * .16 * smoothstep(.05, .4, m.g);
-  o = vec4(c * a, a) * uAlpha;
+  /* the shape of the head, and the finer grain of hair, skin and cloth from the photo itself */
+  vec3 smooth_ = normalize(vec3(-r.y, r.z, 1.55));
+  vec2 e = vec2(1. / 420., 0.), fine = vec2(grey(vUv - e) - grey(vUv + e), grey(vUv + e.yx) - grey(vUv - e.yx));
+  vec3 n = normalize(smooth_ + vec3(fine * 1.3, 0.) * inside);
+  vec3 p = vec3((vUv * 2. - 1.) * vec2(1., -1.), r.x * .62 - .3), to = uLamp - p; float far = length(to); vec3 l = to / far;
+  /* a soft shadow: walk toward the lamp, and see what stands in the way */
+  float shade = 0.; vec2 dir = l.xy * vec2(.5, -.5);
+  for (int i = 0; i < 16; i++) { float t = .03 + float(i) * .027, z = p.z + l.z * t; shade = max(shade, (texture(uMap, vUv + dir * t).r * .62 - .3 - z - .012) / (.04 + t * .42)); }
+  shade = 1. - .8 * smoothstep(0., 1., shade) * inside;
+  /* the shot was lit from the upper right; dividing that out leaves the face itself */
+  float was = lit(smooth_, normalize(vec3(.62, .34, .7))), now_ = mix(lit(n, l) * shade * 1.42 / (.68 + .32 * far * far), was, .24);   /* a quarter of the old light stays on as fill */
+  float gain = clamp(pow(now_ / was, .75), .3, 2.); gain = 1. + (gain - 1.) * inside * uOn;
+  /* the deepest shadows of the shot hold only noise, so they are not lifted; and an ear that glowed red loses some of it */
+  if (gain > 1.) { gain = mix(1., gain, smoothstep(.03, .19, lum)); c = mix(vec3(lum), c, 1. - smoothstep(1., 1.9, gain) * (.1 + .5 * smoothstep(1.7, 2.7, c.r / (c.g + .02)))); }
+  /* dark parts lift gently, bright ones roll off, so that skin stays skin */
+  vec3 k = c * gain; k = mix(k, 1. - exp(-k * 1.25), smoothstep(.55, 1.1, max(k.r, max(k.g, k.b))));
+  float shine = pow(max(dot(n, normalize(l + vec3(0., 0., 1.))), 0.), 26.) * shade / (.6 + .7 * far * far);
+  k += INK * shine * (.05 + .5 * lum) * .42 * inside * uOn;
+  /* the thin edge of light round the shoulders and hair, stronger on the lamp's side */
+  float rim = smoothstep(.02, .22, m.g) * (1. - smoothstep(.2, .95, m.g)), side = .55 + .75 * uOn * smoothstep(-.4, .9, dot(normalize(p.xy + vec2(0., .1)), normalize(l.xy + 1e-4)));
+  k += INK * (rim * (.02 + .9 * lum) + (1. - smoothstep(.0, .5, m.g)) * lum * .6) * side;
+  k += INK * body * (1. - body) * 4. * .16 * smoothstep(.05, .4, m.g);
+  o = vec4(k * a, a) * uAlpha;
 }`;
 
 /* the landscape behind the portrait: the size of a complex function as
@@ -361,14 +383,28 @@ function metalOf(s, at, st, dt) {
   s.on ||= 0; return s.on += (on - s.on) * (on > s.on ? 1 - Math.exp(-dt / (rush > 0.4 ? 0.02 : 0.1)) : 1 - Math.exp(-dt / 0.16));
 }
 
+/* ─── THE LAMP ─────────────────────────────────────────────────
+   It hangs in front of the portrait, where the mouse is. Left alone it drifts
+   near where the photographer's light was. On a phone it swings slowly from
+   side to side, and comes to your finger when you tap. */
+const lamp = { x: 0.75, y: 0.5, z: 0.9, on: 0, tap: null, until: 0 };
+function aim(A, time, dt) {
+  let x, y, z;
+  const at = ptr.seen ? ptr : time < lamp.until ? lamp.tap : null;
+  if (at) { x = clamp(((ptr.seen ? ptr.tx : at.x) - A.x) / A.k, -1.7, 1.5); y = clamp((A.y - (ptr.seen ? ptr.ty : at.y)) / A.k, -0.25, 1.3);   /* never from below */ z = 0.62 + 0.3 * Math.min(1, Math.hypot(x, y)); }
+  else if (lite) { x = 1.15 * Math.sin(time * 0.55 + 0.7); y = 0.45 + 0.2 * Math.cos(time * 0.4); z = 0.85; }
+  else { x = 0.75 + 0.45 * Math.sin(time * 0.45); y = 0.5 + 0.15 * Math.cos(time * 0.37); z = 0.9; }
+  const k = still ? 1 : 1 - Math.exp(-dt / (at ? 0.13 : 0.6)); lamp.x += (x - lamp.x) * k; lamp.y += (y - lamp.y) * k; lamp.z += (z - lamp.z) * k;
+}
+
 /* ─── RUN ──────────────────────────────────────────────────── */
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, seen: false };
 addEventListener("pointermove", e => { ptr.tx = e.clientX; ptr.ty = e.clientY; if (!ptr.seen) { ptr.x = ptr.tx; ptr.y = ptr.ty; } ptr.seen = e.pointerType === "mouse" || ptr.seen; }, { passive: true });
 const drop = { now: false, t: -99, w: null };
-addEventListener(lite ? "click" : "pointerdown", () => { drop.now = true; }, { passive: true });
+addEventListener(lite ? "click" : "pointerdown", e => { drop.now = true; lamp.tap = { x: e.clientX, y: e.clientY }; lamp.until = clock + 5; }, { passive: true });
 document.addEventListener("mouseleave", () => { ptr.seen = false; });
 
-let off = false, ending = new AbortController();
+let clock = 0, off = false, ending = new AbortController();
 async function start() {
   const life = { signal: ending.signal };
   const [photo, map] = await Promise.all([bitmap("me.webp"), bitmap("me-depth.webp")]);
@@ -394,7 +430,7 @@ async function start() {
     const h = canvas.clientHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(h * dpr);
     size.h = h; dirty = true;
   }
-  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, clock = 0, circle = null, melt = 0, quiet = 0;
+  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, circle = null, melt = 0, quiet = 0;
   /* a phone's address bar opens and closes as you scroll; only a new width is a new size */
   addEventListener("resize", () => { if (!lite || canvas.clientWidth !== W) size(); }, life);
   addEventListener("scroll", () => { dirty = true; moved = performance.now(); }, { passive: true, ...life });
@@ -457,11 +493,12 @@ async function start() {
     melt = lite ? clamp((-ends[0].b.top - 30) / (0.6 * H)) * 0.6 : 0;
     const cut = 0.8 - 1.25 * ease(clamp(Math.max(st.t, st.scatter, melt) * (1 - 0.75 * rush) / 0.6));   /* it stays whole while it leaves in a hurry */
     if (st.a.photo && cut > -0.3) {
+      aim(A, time, dt);
       gl.useProgram(face.p); const u = face.u;
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uMap, 1); gl.uniform1i(u.uHeight, 2); gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uK, A.k, A.k); gl.uniform1f(u.uK1, A.k);
+      gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uMap, 1); gl.uniform1i(u.uHeight, 2); gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uK, A.k, A.k);
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uAlpha, ease(clamp(age / 0.5)));
-      gl.uniform1f(u.uSweep, still ? -1 : ((time * 0.16) % 1.9) - 0.2); gl.uniform3f(u.uPtr, ptr.x, ptr.y, ptr.on);
+      gl.uniform1f(u.uOn, still ? 0 : ease(clamp(age / 1.2))); gl.uniform3f(u.uLamp, lamp.x, lamp.y, lamp.z);
       only(3); attr(3, gridBuf, 2);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
     }
