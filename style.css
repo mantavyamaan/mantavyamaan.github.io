@@ -46,7 +46,7 @@ main, footer { position: relative; z-index: 1; }
    cursor, or of the scroll on a phone, and the scene shows through it */
 .foil {
   position: relative; border-radius: var(--radius);
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 36%, rgba(255, 255, 255, 0.05)), rgba(7, 7, 11, 0.66);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 36%, rgba(255, 255, 255, 0.05)), rgba(7, 7, 11, 0.8);
   -webkit-backdrop-filter: blur(14px) brightness(0.7); backdrop-filter: blur(14px) brightness(0.7);
   box-shadow: var(--slab);
 }
@@ -60,6 +60,15 @@ main, footer { position: relative; z-index: 1; }
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(420px circle at var(--mx, 24%) var(--my, -40px), rgba(255, 255, 255, 0.1), transparent 70%);
 }
+
+/* loose text lies in a pool of shade, so that the landscape never runs through the words */
+.calm { position: relative; isolation: isolate; }
+.calm::before {
+  content: ''; position: absolute; inset: -30px -64px; z-index: -1; pointer-events: none; background: rgba(3, 3, 5, 0.84);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 64px calc(100% - 64px), transparent), linear-gradient(transparent, #000 30px calc(100% - 30px), transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 64px calc(100% - 64px), transparent), linear-gradient(transparent, #000 30px calc(100% - 30px), transparent); mask-composite: intersect;
+}
+.gl .contact .calm::before { display: none; }
 
 /* polished type */
 [data-metal], .facts b, .goes b, .job h3 b, .card h3, .skills h3, .model h4, .mail > a, .study dd b { background-image: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -141,7 +150,7 @@ section + section::before { content: ''; position: absolute; inset: 0 0 auto; he
 h2 { font-size: clamp(2.7rem, 6vw, 5.4rem); font-weight: 660; letter-spacing: -0.05em; }
 h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .sub { color: var(--muted); font-size: 1.15rem; max-width: 34em; margin-top: 20px; }
-.kind { color: var(--muted); font-size: 0.97rem; font-weight: 500; margin-bottom: 12px; }
+.kind { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--muted); font-size: 0.97rem; font-weight: 500; margin-bottom: 12px; }
 .what { color: var(--muted); margin-top: 14px; }
 .stack { color: var(--quiet); font-size: 0.95rem; margin-top: 16px; }
 .fine { color: var(--quiet); font-size: 0.93rem; line-height: 1.55; margin-top: 14px; }
@@ -156,12 +165,12 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .chips { display: flex; flex-wrap: wrap; gap: 9px 8px; }
 .chips li { padding: 5px 13px 6px; border-radius: 11px; font-size: 0.97rem; line-height: 1.4; font-weight: 500; color: #eceef4; background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04)), rgba(10, 10, 15, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #1e1f25, 0 4px 0 #0e0f13; }
 .slot { position: relative; }
-.no-gl .slot[data-still] { background: center / contain no-repeat; mix-blend-mode: screen; }
+.no-gl .slot[data-still] { background: center / contain no-repeat #030305; -webkit-mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(transparent, #000 14% 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(transparent, #000 14% 86%, transparent); mask-composite: intersect; }
 .no-gl [data-form="belief"] .slot { background-image: url(assets/scene/belief.webp); }
 .no-gl [data-form="index"] .slot { background-image: url(assets/scene/index.webp); }
 .no-gl [data-form="riemann"] .slot { background-image: url(assets/scene/riemann.webp); }
 .no-gl .contact .slot { display: none; }
-.no-gl body::before { content: ''; position: fixed; inset: 0; background: url(assets/scene/land.webp) center / cover; pointer-events: none; }
+.no-gl body::before { content: ''; position: fixed; inset: 0; background: url(assets/scene/land.webp) center / cover; opacity: 0.6; pointer-events: none; }
 .no-gl .hero { background: linear-gradient(var(--bg) 82%, transparent); }
 
 /* ─── PROJECTS ─────────────────────────────────────────────── */
@@ -173,13 +182,13 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 /* the router, on stage */
 .gate { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 20px 60px; align-items: end; }
 .gate h3 { font-size: clamp(2.6rem, 5.6vw, 5rem); line-height: 1.04; letter-spacing: -0.05em; font-weight: 660; }
-.live { display: inline-flex; align-items: center; gap: 9px; margin-right: 14px; padding: 4px 13px 4px 12px; border-radius: 99px; border: 1px solid var(--line-strong); color: #fff; font-size: 0.89rem; font-weight: 600; background: rgba(3, 3, 5, 0.7); }
+.live { display: inline-flex; align-items: center; gap: 9px; padding: 4px 13px 4px 12px; border-radius: 99px; border: 1px solid var(--line-strong); color: #fff; font-size: 0.89rem; font-weight: 600; background: rgba(3, 3, 5, 0.7); }
 .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: beat 1.6s ease-out infinite; }
 @keyframes beat { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); } 70%, to { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); } }
 .ask { font: 630 clamp(1.35rem, 2.1vw, 1.72rem)/1.25 var(--display); font-stretch: 112%; letter-spacing: -0.03em; text-wrap: balance; }
 .gate .what { margin-top: 12px; }
 
-.arena { position: relative; margin-top: 44px; height: 720px; border-radius: 30px; background: radial-gradient(80% 70% at 66% 60%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 60%, transparent 80%), linear-gradient(180deg, rgba(4, 4, 7, 0.92), rgba(9, 9, 14, 0.86)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 120px rgba(0, 0, 0, 0.8), 0 3px 0 #24252c, 0 7px 0 #131419, 0 60px 120px -50px #000; }
+.arena { --lean: 26deg; position: relative; margin-top: 44px; height: 720px; border-radius: 30px; background: radial-gradient(80% 70% at 66% 60%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 60%, transparent 80%), linear-gradient(180deg, rgba(4, 4, 7, 0.92), rgba(9, 9, 14, 0.86)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 120px rgba(0, 0, 0, 0.8), 0 3px 0 #24252c, 0 7px 0 #131419, 0 60px 120px -50px #000; }
 #arena-view { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: pan-y; cursor: grab; }
 #arena-view:active { cursor: grabbing; }
 .tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
@@ -224,7 +233,7 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 #flag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin: 0 7px 1px 2px; }
 #flag.low::before { background: var(--amber); }
 .result .again { grid-column: 1 / -1; position: relative; z-index: 1; }
-.legend { margin-top: 32px; color: var(--muted); max-width: 62em; }
+.legend { margin-top: 38px; color: var(--muted); max-width: 62em; }
 .legend b { color: #fff; font-weight: 600; }
 .steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
 .steps li { counter-increment: s; padding: 24px 26px 28px; transition: transform 0.6s var(--glide); }
@@ -312,7 +321,7 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .beside > .side .slot { width: 118%; margin-left: -9%; height: 100%; }
 .beside h2 + .cap { margin-top: 24px; }
 .jobs { margin-top: 48px; display: grid; gap: 34px; }
-.job { --back: 0; padding: 30px 32px 32px; transform: perspective(1300px) translateY(calc(var(--back) * -10px)) rotateX(calc(var(--back) * 9deg)) scale(calc(1 - var(--back) * 0.07)); transform-origin: 50% 0; background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0.05)), rgba(9, 9, 14, 0.86); }
+.job { --back: 0; padding: 30px 32px 32px; transform: perspective(1300px) translateY(calc(var(--back) * -10px)) rotateX(calc(var(--back) * 9deg)) scale(calc(1 - var(--back) * 0.07)); transform-origin: 50% 0; background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0.05)), rgba(9, 9, 14, 0.9); }
 .job::after { background: linear-gradient(rgba(3, 3, 5, calc(var(--back) * 0.72)), rgba(3, 3, 5, calc(var(--back) * 0.72))), radial-gradient(420px circle at var(--mx, 24%) var(--my, -40px), rgba(255, 255, 255, 0.1), transparent 70%); z-index: 2; }
 @media (min-height: 640px) { .job { position: sticky; top: calc(96px + var(--k, 0) * 16px); } .job:nth-child(2) { --k: 1; } .job:nth-child(3) { --k: 2; } }
 .job time { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 9px; font-size: 0.95rem; font-weight: 500; color: #eceef4; background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13); }
@@ -324,7 +333,7 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 /* ─── SKILLS AND EDUCATION ─────────────────────────────────── */
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 52px; }
 .skills > div { padding: 12px 30px 30px; }
-.skills canvas { width: calc(100% + 40px); max-width: none; margin-inline: -20px; height: 216px; }
+.skills canvas { width: calc(100% + 40px); max-width: none; margin-inline: -20px; height: 216px; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
 .skills h3 { font-size: 1.75rem; letter-spacing: -0.035em; margin-bottom: 18px; }
 .skills p { color: var(--muted); margin-top: 18px; position: relative; z-index: 1; }
 .skills .used { font-size: 0.97rem; color: var(--muted); }
@@ -372,9 +381,8 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .lead.lit { --ink: #f2f3f7; animation: none; }
   @keyframes lit { from { background-position: 0 100%; } to { background-position: 0 0; } }
   /* slabs swing up into place, and the screens stand up out of them */
-  .cards, .suite, .skills, .steps, .study dl { perspective: 1500px; }
-  .card, .skills > div, .steps li, .study dl div, .wall { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
-  @keyframes rise { from { rotate: x 38deg; translate: 0 70px -160px; } to { rotate: x 0deg; translate: 0 0 0; } }
+  .arena, .card, .skills > div, .steps li, .study dl div, .wall { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  @keyframes rise { from { transform: perspective(1500px) translate3d(0, 90px, -160px) rotateX(var(--lean, 38deg)); } to { transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg); } }
   .card .art { animation: stand linear both; animation-timeline: view(); animation-range: entry 10% cover 42%; }
   @keyframes stand { from { transform: perspective(1000px) rotateX(52deg) scale(0.86); } to { transform: perspective(1000px) rotateX(0deg) scale(1); } }
 }
@@ -396,7 +404,8 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .beside > .side .slot, .study .side .slot { width: 128%; margin-left: -14%; height: min(74svh, 128vw); }
   .beside > div:first-child, .study > div:last-child { padding-top: 0; }
   .contact .slot { align-self: start; width: min(620px, 112vw); margin: 0 -8%; }
-  .contact .words { padding-top: min(400px, 66vw); }
+  .contact .words { --drop: min(400px, 66vw); padding-top: var(--drop); }
+  .contact .calm::before { top: calc(var(--drop) - 30px); }
   .arena { height: auto; }
   #arena-view, .tags { position: absolute; inset: 0 0 auto; height: 440px; border-radius: 30px 30px 0 0; }
   .ends { position: relative; left: auto; right: auto; bottom: auto; padding: 432px 22px 0; }

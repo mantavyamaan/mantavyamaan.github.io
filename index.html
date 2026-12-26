@@ -111,9 +111,11 @@
 <section id="projects">
   <div class="wrap stage" data-form="belief">
     <div>
-      <h2 data-metal>Projects</h2>
-      <p class="sub lit">The first one is my AI router, running live on this page.</p>
-      <p class="cap">The shape is what a router believes about two models. After 6 results they blur together. After 400, it can tell them apart.</p>
+      <div class="calm">
+        <h2 data-metal>Projects</h2>
+        <p class="sub lit">The first one is my AI router, running live on this page.</p>
+      </div>
+      <p class="cap calm">The shape is what a router believes about two models. After 6 results they blur together. After 400, it can tell them apart.</p>
     </div>
     <div class="slot" data-still role="img" aria-label="Two polished metal ridges: a router's belief about two models, wide after 6 results and sharp after 400"></div>
   </div>
@@ -122,11 +124,11 @@
 
     <article class="gateway" id="router">
       <header class="gate">
-        <div>
+        <div class="calm">
           <p class="kind"><span class="live">Live demo</span>Built during my Palpx internship</p>
           <h3 data-metal>Neural Gateway</h3>
         </div>
-        <div>
+        <div class="calm">
           <p class="ask">One request. Six AI models. Which one should answer it?</p>
           <p class="what lit">The strongest models cost the most, and the cheapest ones make more mistakes. My router weighs both and picks one model for every request. Tell it what matters to you and watch it decide.</p>
         </div>
@@ -162,7 +164,7 @@
       <p class="sr" id="arena-say" aria-live="polite"></p>
       <table class="sr"><caption>Result for each model</caption><tbody id="arena-table"></tbody></table>
 
-      <p class="legend"><b>How to read it.</b> Each hill is one model. Further right means better answers, and a tall, thin hill means the router is surer about that model. Each falling light is one of 1,500 simulated draws, and it lands on the model that wins that draw.</p>
+      <p class="legend calm"><b>How to read it.</b> Each hill is one model. Further right means better answers, and a tall, thin hill means the router is surer about that model. Each falling light is one of 1,500 simulated draws, and it lands on the model that wins that draw.</p>
 
       <ol class="steps" id="arena-steps">
         <li class="foil"><b>Drop</b><p id="say-drop">Old large is out. Large is better on quality, cost, speed, reliability and health.</p></li>
@@ -172,8 +174,8 @@
       </ol>
 
       <div class="gate foot">
-        <p class="fine">The weights, scoring and simulation are the same as in the router's Python code, and the page gives the same picks. The six models and their numbers are examples.</p>
-        <div>
+        <p class="fine calm">The weights, scoring and simulation are the same as in the router's Python code, and the page gives the same picks. The six models and their numbers are examples.</p>
+        <div class="calm">
           <p class="stack">Python, FastAPI, NumPy, FastEmbed, ONNX Runtime, SQLite</p>
           <div class="go">
             <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">View the code</a>
@@ -185,11 +187,11 @@
 
     <article class="suite" id="scoring">
       <header>
-        <div>
+        <div class="calm">
           <p class="kind">Built during my Palpx internship</p>
           <h3 data-metal>Decision Scoring Suite</h3>
         </div>
-        <p class="what lit">Four models that turn messy business inputs into one score, and show what moved it. All four are live, so pick one, open it and change any input.</p>
+        <div class="calm"><p class="what lit">Four models that turn messy business inputs into one score, and show what moved it. All four are live, so pick one, open it and change any input.</p></div>
       </header>
       <div class="wall" id="wall" role="tablist" aria-label="Scoring models">
         <button class="pane" type="button" role="tab" id="tab-lead" aria-controls="model-lead" aria-selected="true">
@@ -253,7 +255,7 @@
           <p>Each month <b>t</b> starts from the last total, adds the points <b>P</b> from eight areas and any recognition <b>R</b>, and takes off deductions <b>D</b>.</p>
         </div>
       </div>
-      <p class="fine">The scores shown are each model's sample input. Built with Python, NumPy, Pandas and SciPy.</p>
+      <p class="fine calm">The scores shown are each model's sample input. Built with Python, NumPy, Pandas and SciPy.</p>
     </article>
 
     <div class="cards">
@@ -351,8 +353,10 @@
 <section id="experience" data-form="index">
   <div class="wrap beside">
     <div>
-    <h2 data-metal>Experience</h2>
-    <p class="cap">The metal shape is a vector index: things that mean the same sit close together, so a search only has to look at its neighbors.</p>
+    <div class="calm">
+      <h2 data-metal>Experience</h2>
+      <p class="cap">The metal shape is a vector index: things that mean the same sit close together, so a search only has to look at its neighbors.</p>
+    </div>
     <div class="jobs">
       <article class="job foil">
         <i class="year" aria-hidden="true">2026</i>
@@ -429,15 +433,17 @@
       <div class="slot" data-still role="img" aria-label="The three-sheeted Riemann surface of the cube root, in polished metal"></div>
     </div>
     <div>
-      <h2 data-metal>Turning equations into impact</h2>
-      <p class="sub lit">I like taking the math seriously, from Bayesian inference to optimization, and turning it into software people can use: LLM routers, retrieval pipelines and explainable scoring models.</p>
+      <div class="calm">
+        <h2 data-metal>Turning equations into impact</h2>
+        <p class="sub lit">I like taking the math seriously, from Bayesian inference to optimization, and turning it into software people can use: LLM routers, retrieval pipelines and explainable scoring models.</p>
+      </div>
     <dl>
       <div class="foil"><dt>Degree</dt><dd><b>B.S. in Mathematics, IIT Bombay</b>Graduating May 2027</dd></div>
       <div class="foil"><dt>Minor</dt><dd><b>Game Theory and Logic</b>Department of Computer Science and Engineering</dd></div>
       <div class="foil"><dt>Coursework</dt><dd><ul class="chips"><li>Probability</li><li>Measure Theory</li><li>Real Analysis</li><li>Linear Algebra</li><li>Optimization</li><li>Numerical Analysis</li><li>Game Theory</li><li>Functional Analysis</li><li>Partial Differential Equations</li><li>Mathematics of Deep Learning</li></ul></dd></div>
       <div class="foil"><dt>Supervised project</dt><dd><b>Riemann Surfaces</b>January to April 2026</dd></div>
     </dl>
-    <p class="cap">The metal shape is the Riemann surface of w³ = z: three sheets, one function.</p>
+    <p class="cap calm">The metal shape is the Riemann surface of w³ = z: three sheets, one function.</p>
     </div>
   </div>
 </section>
@@ -445,7 +451,7 @@
 <!-- ─── CONTACT ──────────────────────────────────────────── -->
 <section class="contact" id="contact" data-form="face">
   <div class="wrap">
-    <div class="words">
+    <div class="words calm">
     <h2 data-metal>Let's talk</h2>
     <p class="sub lit">I'm open to internships and collaborations. Whether it's a role, a research discussion, or just a chat, drop me a message.</p>
     <div class="mail">
