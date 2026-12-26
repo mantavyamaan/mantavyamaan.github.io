@@ -108,11 +108,12 @@ p { text-wrap: pretty; }
 /* ─── HERO ─────────────────────────────────────────────────── */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: radial-gradient(60% 90% at 74% 45%, #17181b 0%, #0c0d0f 55%, var(--bg) 100%); }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr); align-items: center; min-height: min(calc(100svh - 69px), 780px); }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr); align-items: center; min-height: clamp(560px, calc(100svh - 195px), 760px); }
 .intro { padding-block: 64px; position: relative; z-index: 2; }
 .open { display: inline-flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 500; padding: 7px 16px 7px 14px; border: 1px solid var(--line-strong); border-radius: 99px; background: rgba(5, 5, 5, 0.4); }
 .open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-h1 { font-size: clamp(2.9rem, 6.4vw, 5.1rem); font-weight: 700; line-height: 1; letter-spacing: -0.04em; margin: 26px 0 20px; }
+h1 { font-size: clamp(2.9rem, 5.3vw, 4.7rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; margin: 26px 0 22px; }
+h1 span { display: block; white-space: nowrap; }
 .role { font-size: 1.15rem; font-weight: 500; color: var(--muted); }
 .role b { font-weight: 600; color: var(--white); }
 .lead { font-size: clamp(1.15rem, 1.7vw, 1.35rem); line-height: 1.5; max-width: 30em; margin: 14px 0 34px; }
@@ -126,8 +127,8 @@ h1 { font-size: clamp(2.9rem, 6.4vw, 5.1rem); font-weight: 700; line-height: 1; 
 .icons { display: flex; gap: 4px; }
 .icons a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: var(--muted); transition: color 0.2s, background 0.2s; }
 .icons a:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
-.portrait { align-self: end; justify-self: end; width: min(660px, 118%); margin-right: -70px; }
-.portrait img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%); mask-composite: intersect; }
+.portrait { align-self: end; justify-self: end; width: min(740px, 128%); margin-right: -120px; }
+.portrait img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); mask-composite: intersect; }
 
 .facts { border-bottom: 1px solid var(--line); }
 .facts ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -145,7 +146,8 @@ h2 { font-size: clamp(2.2rem, 4.2vw, 3.3rem); font-weight: 700; letter-spacing: 
 .sub { color: var(--muted); font-size: 1.12rem; max-width: 38em; margin-top: 14px; }
 
 /* ─── PROJECTS ─────────────────────────────────────────────── */
-.feature { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 56px; align-items: center; margin-top: 56px; }
+.feature { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 56px; align-items: start; margin-top: 52px; }
+.feature > div:first-child { padding-top: 22px; }
 h3 { font-size: 1.55rem; font-weight: 700; }
 .feature h3 { font-size: clamp(1.8rem, 2.8vw, 2.3rem); }
 .kind { color: var(--quiet); font-size: 0.95rem; font-weight: 500; margin-bottom: 8px; }
@@ -286,7 +288,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
 }
 @media (max-width: 560px) {
   .wrap { width: calc(100% - 36px); }
-  h1 { font-size: clamp(2.7rem, 13.2vw, 3.6rem); }
+  h1 { font-size: clamp(2.2rem, 11.6vw, 3.6rem); }
   .actions .btn { flex: 1 1 auto; justify-content: center; }
   .facts a { padding: 20px 14px; }
   .facts b { font-size: 1.7rem; }
@@ -338,7 +340,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
   <div class="wrap">
     <div class="intro">
       <p class="open">Open to internships &amp; collaborations</p>
-      <h1>Hi, I'm Mantavya Maan</h1>
+      <h1>Hi, I'm <span>Mantavya Maan</span></h1>
       <p class="role">4th-year Mathematics undergraduate, <b>IIT Bombay</b></p>
       <p class="lead">I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.</p>
       <div class="actions">
@@ -464,7 +466,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
             <rect class="d-box" x="196" y="122" width="92" height="56" rx="12"/><text class="d-t d-m" x="242" y="155">Search</text>
             <rect class="d-box" x="328" y="56" width="208" height="188" rx="14"/><text class="d-t" x="350" y="90">Answer</text>
             <g fill="rgba(255,255,255,.22)"><rect x="350" y="108" width="164" height="8" rx="4"/><rect x="350" y="128" width="146" height="8" rx="4"/><rect x="350" y="148" width="158" height="8" rx="4"/><rect x="350" y="168" width="92" height="8" rx="4"/></g>
-            <rect class="d-hot" x="350" y="196" width="134" height="30" rx="8"/><text class="d-k" x="362" y="216" style="font-size:13px">Source: page 12</text>
+            <rect class="d-hot" x="350" y="196" width="146" height="30" rx="8"/><text class="d-k" x="362" y="216" style="font-size:13px">Source: policy.pdf</text>
           </svg>
         </div>
         <div class="body">
@@ -496,7 +498,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
       </article>
 
       <article class="card">
-        <a class="art" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener"><img src="assets/projects/atlas-router.webp" width="1000" height="625" loading="lazy" alt="ATLAS Router after a run: the chosen model, its cost and speed, and a 29.2% confidence ring"></a>
+        <a class="art" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener"><img src="assets/projects/atlas-router.webp" width="1100" height="680" loading="lazy" alt="ATLAS Router after a run: the chosen model, its cost and speed, and a 29.2% confidence ring"></a>
         <div class="body">
           <h3>ATLAS Router</h3>
           <p class="what">The prototype that became Neural Gateway. Type any request and it routes it across 101 simulated models, entirely in your browser.</p>
@@ -677,7 +679,7 @@ $("year").textContent = new Date().getFullYear();
     latency:  { quality: .20, spread: .10, cost: .10, speed: .30, reliability: .10, safety: .08, health: .12 }
   };
   const MODELS = [
-    { name: "Large",     note: "best, but expensive", quality: .90, cost: .95, speed: .30, reliability: .96, safety: .90, health: .85 },
+    { name: "Large",     note: "best, but costly", quality: .90, cost: .95, speed: .30, reliability: .96, safety: .90, health: .85 },
     { name: "Old large", note: "last year's best",    quality: .84, cost: 1.0, speed: .25, reliability: .93, safety: .84, health: .78 },
     { name: "Medium",    note: "nearly as good",      quality: .86, cost: .42, speed: .55, reliability: .95, safety: .86, health: .90 },
     { name: "Fast",      note: "quick to answer",     quality: .81, cost: .34, speed: .90, reliability: .92, safety: .80, health: .92 },
