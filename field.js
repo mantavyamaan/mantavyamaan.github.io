@@ -108,11 +108,12 @@ void main() {
   vec2 p = mix(pa, pb, t);
   float air = sin(t * 3.14159) + uScatter * 1.6, w = s.y * 6.2832;
   p += air * (30. + 190. * s.z) * vec2(cos(w + p.y * .006 + uTime * .35), sin(w * 1.7 + p.x * .005 - uTime * .3));
-  p += step(.93, s.w) * 34. * vec2(cos(w + uTime * .22), sin(w * 2.3 + uTime * .27)) + .7 * vec2(sin(uTime * 1.3 + w), cos(uTime * 1.1 + w * 2.));
+  p += step(.93, s.w) * mix(10., 34., smoothstep(.0, .2, t)) * vec2(cos(w + uTime * .22), sin(w * 2.3 + uTime * .27)) + .7 * vec2(sin(uTime * 1.3 + w), cos(uTime * 1.1 + w * 2.));
   float z = mix(A.z, B.z, t), la = floor(a.w) / 63., lb = floor(b.w) / 63.;
-  if (uPhoto.x > .5) la *= 1. - .97 * solid(a.xy * (1. / (1. - a.z * K)) * vec2(.5, -.5) + .5, uCut) * step(s.w, .93);
+  if (uPhoto.x > .5) la *= 1. - .97 * solid(a.xy * (1. / (1. - a.z * K)) * vec2(.5, -.5) + .5, uCut);
   float light = mix(la, lb, t) * clamp(.34 + .5 * (z + 1.), .1, 1.35) + air * .12;
   vec3 ca = mix(vec3(.86, .9, 1.), phase(fract(a.w) / .98), uSat.x), cb = mix(vec3(.86, .9, 1.), phase(fract(b.w) / .98), uSat.y);
+  if (uPhoto.x > .5) light *= mix(1.5, 1., t);
   float star = step(.988, s.w) * (.6 + .4 * sin(uTime * 2. + w));
   vCol = mix(ca, cb, t) * light * uAlpha * (1. + star * 1.4);
   gl_Position = vec4(p / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
@@ -128,33 +129,45 @@ void main() {
   o = vec4(vCol * k, 0.);
 }`;
 
-/* the photo as a relief: a height map gives it depth and contour lines */
-const FACE_VS = COMMON + `
-in vec2 uv; uniform sampler2D uMap; uniform mat3 uRa; uniform vec2 uRes, uCa, uK; out vec2 vUv; out vec2 vPx;
+/* the photo as a relief: a small grid of heights, read as a smooth
+   cubic surface, gives it depth and clean contour lines */
+const HEIGHT = `
+uniform sampler2D uHeight;
+vec4 cubic(float t) { float s = 1. - t; return vec4(s * s * s, 4. - 6. * t * t + 3. * t * t * t, 4. - 6. * s * s + 3. * s * s * s, t * t * t) / 6.; }
+float height(vec2 uv) {
+  vec2 g = uv * 96. - .5, f = fract(g); ivec2 i = ivec2(floor(g)); vec4 wx = cubic(f.x), wy = cubic(f.y); float h = 0.;
+  for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) h += wx[x] * wy[y] * texelFetch(uHeight, clamp(i + ivec2(x - 1, y - 1), ivec2(0), ivec2(95)), 0).r;
+  return h;
+}
+`;
+const FACE_VS = COMMON + HEIGHT + `
+in vec2 uv; uniform mat3 uRa; uniform vec2 uRes, uCa, uK; out vec2 vUv; out vec2 vPx;
 void main() {
-  float z = textureLod(uMap, uv, 1.).r * .62 - .3;
+  float z = height(uv) * .62 - .3;
   vec3 p = uRa * vec3((uv * 2. - 1.) * vec2(1., -1.) * (1. - z * .28), z);
   vPx = uCa + vec2(p.x, -p.y) / (1. - p.z * .28) * uK.x; vUv = uv;
   gl_Position = vec4(vPx / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
 }`;
-const FACE_FS = COMMON + `
+const FACE_FS = COMMON + HEIGHT + `
 in vec2 vUv, vPx; uniform sampler2D uImg, uMap; uniform float uTime, uCut, uAlpha, uK1, uSweep; uniform vec3 uPtr; out vec4 o;
 void main() {
-  vec2 m = texture(uMap, vUv).rg;
-  float depth = (textureLod(uMap, vUv, 1.).r + textureLod(uMap, vUv + vec2(.006, 0.), 1.).r + textureLod(uMap, vUv - vec2(.006, 0.), 1.).r + textureLod(uMap, vUv + vec2(0., .006), 1.).r + textureLod(uMap, vUv - vec2(0., .006), 1.).r) / 5.;
-  float body = solid(vUv, uCut), a = smoothstep(.02, .3, m.g) * body;
+  vec3 m = texture(uMap, vUv).rgb;
+  float depth = height(vUv);
+  float body = solid(vUv, uCut), a = m.b * body;
   vec3 c = texture(uImg, vUv).rgb;
-  c = pow(max(c - .055 * (1. - m.g), 0.), vec3(.93));
+  c = pow(max(c - .05 * (1. - m.b), 0.), vec3(.92));
   vec2 q = vUv - vec2(.5, .36);
   vec3 tint = phase(atan(q.y, q.x) / 6.2832 + uTime * .025);
   float rim = smoothstep(.02, .22, m.g) * (1. - smoothstep(.2, .95, m.g));
-  c += tint * rim * .34;
+  float lum = dot(c, vec3(.3, .59, .11));
+  c += tint * rim * (.03 + 1.5 * lum) + tint * (1. - smoothstep(.0, .5, m.g)) * lum * .9;
   float level = depth * 30. - uTime * .22, slope = max(fwidth(level), .001);
-  float line = (1. - smoothstep(.5, 1.6, abs(fract(level) - .5) / slope)) * smoothstep(.9, .3, slope);
+  float line = (1. - smoothstep(.6, 1.7, abs(fract(level) - .5) / slope)) * smoothstep(.9, .3, slope);
   float lens = uPtr.z * (1. - smoothstep(.5, 1., length(vPx - uPtr.xy) / (uK1 * .36)));
-  float band = 1. - smoothstep(0., .085, abs(vUv.y - uSweep));
-  float show = max(lens, band * .85) * smoothstep(.1, .5, m.g);
-  c = mix(c, c * .28 + phase(depth * 1.6 + uTime * .03) * line * 1.1, show);
+  float band = 1. - smoothstep(0., .06, abs(vUv.y - uSweep));
+  float in_ = smoothstep(.1, .5, m.g); lens *= in_; band *= in_;
+  vec3 ink = phase(depth * 1.6 + uTime * .03) * line;
+  c = mix(c, c * .28 + ink * 1.1, lens) + ink * band * .75 * (1. - lens);
   float edge = body * (1. - body) * 4.;
   c += phase(vUv.y * 1.4 - uTime * .05) * edge * .28 * smoothstep(.05, .4, m.g);
   o = vec4(c * a, a) * uAlpha;
@@ -164,13 +177,13 @@ void main() {
    with one of its zeros at the cursor */
 const SKY_VS = COMMON + `in vec2 uv; void main() { gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
 const SKY_FS = COMMON + `
-uniform float uTime, uAlpha, uDpr, uH, uS; uniform vec2 uC, uZ, uEdge; out vec4 o;
+uniform float uTime, uAlpha, uDpr, uH, uS, uCalm; uniform vec2 uC, uZ, uEdge; out vec4 o;
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y) / uDpr, q = (px - uC) / uS; q.y = -q.y;
   float arg = 0., mod_ = 0., near = 0.; vec2 g = vec2(0.);
   for (int i = 0; i < 6; i++) {
     float f = float(i), sgn = i < 3 ? 1. : -1., w = i % 2 == 0 ? .05 : -.04;
-    vec2 z = i == 0 ? uZ : (1.05 + .22 * f) * vec2(cos(f * 2.2 + uTime * w), .8 * sin(f * 2.2 + uTime * w));
+    vec2 z = i == 0 ? uZ : vec2(.2 + (.95 + .12 * f) * cos(f * 2.2 + uTime * w), .95 * sin(f * 2.2 + uTime * w));
     vec2 d = q - z; float r = dot(d, d) + 1e-5;
     mod_ += sgn * .5 * log(r); arg += sgn * atan(d.y, d.x); g += sgn * vec2(d.x, -d.y) / r; near += .0009 / (r + .0006);
   }
@@ -179,7 +192,7 @@ void main() {
   float la = (1. - smoothstep(.55, 1.5, abs(fract(a + .5) - .5) / dv)) * ease, lm = (1. - smoothstep(.55, 1.5, abs(fract(m + .5) - .5) / dv)) * ease;
   float pulse = pow(.5 + .5 * sin(mod_ * 4. - uTime * 1.1), 5.);
   vec3 c = phase(arg / 6.2832) * (la * (.34 + .9 * pulse) + lm * (.16 + .3 * pulse) + .035 + .07 * fract(m * .25)) + phase(arg / 6.2832) * min(near, 1.) + min(near * near, 1.);
-  float fade = exp(-dot(q, q) * .42) * smoothstep(uEdge.x, uEdge.x + 90., px.y) * smoothstep(uEdge.y, uEdge.y - 170., px.y);
+  float fade = exp(-dot(q, q) * .4) * mix(uCalm, 1., smoothstep(-1.75, -.75, q.x)) * smoothstep(uEdge.x, uEdge.x + 90., px.y) * smoothstep(uEdge.y, uEdge.y - 170., px.y);
   o = vec4(c * fade * uAlpha, 1.);
 }`;
 
@@ -187,7 +200,7 @@ void main() {
 const root = document.documentElement, canvas = document.getElementById("field");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-if (!gl) { document.title = "no webgl2 " + !!canvas.getContext("webgl"); root.classList.add("no-gl"); return; }
+if (!gl) { root.classList.add("no-gl"); return; }
 
 const small = Math.min(innerWidth, innerHeight) < 640;
 const COUNT = small ? 34000 : 80000;
@@ -208,12 +221,11 @@ function program(vs, fs) {
   return { p, u };
 }
 const buffer = (data, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, data, gl.STATIC_DRAW); return b; };
-function texture(source, unit, mips) {
+function texture(source, unit) {
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-  if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 }
 const pixels = (img, w, h) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -222,13 +234,22 @@ const pixels = (img, w, h) => {
 };
 const bitmap = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob()); };
 
+/* heights averaged down to 96 x 96, as floats, so the surface has no steps */
+function heights(map) {
+  const n = 96, k = 4, d = pixels(map, n * k, n * k), grid = new Float32Array(n * n);
+  for (let y = 0; y < n * k; y++) for (let x = 0; x < n * k; x++) grid[(y / k | 0) * n + (x / k | 0)] += d[(y * n * k + x) * 4] / 255 / k / k;
+  const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, n, n, 0, gl.RED, gl.FLOAT, grid);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+}
+
 /* points spread over the portrait: more of them where the photo is bright */
 function portrait(photo, map, n) {
   const w = 388, h = 384, c = pixels(photo, w, h), d = pixels(map, w, h), sum = new Float32Array(w * h);
   let total = 0;
   for (let i = 0; i < w * h; i++) {
-    const light = (c[i * 4] * 0.3 + c[i * 4 + 1] * 0.59 + c[i * 4 + 2] * 0.11) / 255, inside = d[i * 4 + 1] / 255;
-    total += inside < 0.06 ? 0 : 0.05 + Math.pow(light, 0.75) + (inside < 0.5 ? 0.22 : 0); sum[i] = total;
+    const light = (c[i * 4] * 0.3 + c[i * 4 + 1] * 0.59 + c[i * 4 + 2] * 0.11) / 255, solid = d[i * 4 + 2] / 255;
+    total += solid < 0.1 ? 0 : solid * (0.045 + Math.pow(light, 0.95) * 1.15) + (d[i * 4 + 1] < 120 && i > w * h * 0.5 ? 0.2 : 0); sum[i] = total;
   }
   const out = new Float32Array(n * 4);
   for (let k = 0; k < n; k++) {
@@ -236,7 +257,7 @@ function portrait(photo, map, n) {
     while (lo < hi) { const m = (lo + hi) >> 1; if (sum[m] < r) lo = m + 1; else hi = m; }
     const x = (lo % w + Math.random()) / w, y = (Math.floor(lo / w) + Math.random()) / h, i = lo * 4;
     const z = d[i] / 255 * 0.62 - 0.3, light = (c[i] * 0.3 + c[i + 1] * 0.59 + c[i + 2] * 0.11) / 255, near = 1 - z * 0.28;
-    out.set([(x * 2 - 1) * near, (1 - y * 2) * near, z, pack(0.16 + Math.pow(light, 0.6) * 0.95 + (d[i + 1] < 130 ? 0.2 : 0), d[i] / 255 * 1.7)], k * 4);
+    out.set([(x * 2 - 1) * near, (1 - y * 2) * near, z, pack(0.12 + Math.pow(light, 0.72) * 1.15 + (d[i + 1] < 120 && y > 0.5 ? 0.2 : 0), d[i] / 255 * 1.7)], k * 4);
   }
   return out;
 }
@@ -245,7 +266,7 @@ function portrait(photo, map, n) {
 const stages = [...document.querySelectorAll("[data-form]")].map(el => ({
   el, slot: el.querySelector(".slot"), form: el.dataset.form, photo: "photo" in el.dataset
 }));
-const FIT = { face: 1, belief: 0.6, index: 0.86, riemann: 0.78 };
+const FIT = { face: 1, belief: 0.72, index: 0.9, riemann: 0.82 };
 const pose = (s, time, turn, px, py) => ({
   face: [px * 0.17 + 0.03 * Math.sin(time * 0.5), py * 0.09],
   belief: [-0.4 + px * 0.2 + turn * 0.5 + 0.06 * Math.sin(time * 0.3), 0.42 + py * 0.12],
@@ -264,8 +285,9 @@ function where() {
   const at = { a: stages[i], b: stages[i], t: 0, scatter: 0, alpha: 1 };
   const next = stages[i + 1];
   if (next) {
-    const from = r[i].bottom - 0.32 * H, to = r[i + 1].top + 0.3 * H, gone = mid - from, gap = to - from, half = 0.75 * H;
-    if (gone > 0 && gap < 1.7 * H) { at.b = next; at.t = clamp(gone / gap); }
+    const near = r[i + 1].top - r[i].bottom < H, half = 0.7 * H;
+    const from = r[i].bottom - (near ? 0.32 : 0.1) * H, to = r[i + 1].top + 0.3 * H, gone = mid - from, gap = to - from;
+    if (gone > 0 && near) { at.b = next; at.t = clamp(gone / gap); }
     else if (gone > 0 && gone < half) { at.scatter = gone / half; at.alpha = 1 - at.scatter; }
     else if (gone > gap - half) { at.a = at.b = next; at.scatter = (gap - gone) / half; at.alpha = 1 - at.scatter; }
     else if (gone > 0) at.alpha = 0;
@@ -282,7 +304,7 @@ document.addEventListener("mouseleave", () => { ptr.seen = false; });
 async function start() {
   const [photo, map] = await Promise.all([bitmap("me.webp"), bitmap("me-depth.webp")]);
   const point = program(POINT_VS, POINT_FS), face = program(FACE_VS, FACE_FS), sky = program(SKY_VS, SKY_FS);
-  texture(photo, 0, false); texture(map, 1, true);
+  texture(photo, 0); texture(map, 1); heights(map);
 
   const seeds = new Float32Array(COUNT * 4).map(Math.random);
   const seedBuf = buffer(seeds), forms = { face: buffer(portrait(photo, map, COUNT)) };
@@ -321,7 +343,7 @@ async function start() {
       const top = Math.max(0, b.top), bottom = Math.min(Hc, b.bottom);
       gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((Hc - bottom) * dpr), canvas.width, Math.round((bottom - top) * dpr));
       gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(sky.p); const u = sky.u;
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, (s.photo ? 0.9 : 0.55) * ease(clamp(age / 1.6))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uS, k);
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, (s.photo ? 0.9 : 0.55) * ease(clamp(age / 1.6))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uS, k); gl.uniform1f(u.uCalm, W > 1020 ? 0.3 : 1);
       gl.uniform2f(u.uC, c.x, c.y - c.k * 0.2); gl.uniform2f(u.uZ, zx, zy - 0.2); gl.uniform2f(u.uEdge, b.top - 60, b.bottom);
       attr(3, quad, 2); gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disable(gl.SCISSOR_TEST);
@@ -332,7 +354,7 @@ async function start() {
     if (st.a.photo && cut > -0.3) {
       gl.useProgram(face.p); const u = face.u;
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uMap, 1); gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uK, A.k, A.k); gl.uniform1f(u.uK1, A.k);
+      gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uMap, 1); gl.uniform1i(u.uHeight, 2); gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uK, A.k, A.k); gl.uniform1f(u.uK1, A.k);
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uAlpha, ease(clamp(age / 0.5)));
       gl.uniform1f(u.uSweep, still ? -1 : ((time * 0.16) % 1.9) - 0.2); gl.uniform3f(u.uPtr, ptr.x, ptr.y, ptr.on);
       attr(3, gridBuf, 2); gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
@@ -377,5 +399,5 @@ async function start() {
   const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
   ["belief", "index", "riemann"].forEach(f => idle(() => make(f)));
 }
-start().catch(err => { console.warn("Scene off:", err); document.title = "ERR " + err.message; root.classList.remove("gl"); root.classList.add("no-gl"); });
+start().catch(err => { console.warn("Scene off:", err); root.classList.remove("gl"); root.classList.add("no-gl"); });
 })();
