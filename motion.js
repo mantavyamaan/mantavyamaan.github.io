@@ -1,13 +1,12 @@
-/* What moves with the page: headings cut from metal, light that travels along
-   the edges as you scroll, the stack of jobs, and four small 3D figures in
+/* What moves with the page: headings cut from metal, slabs that swing up as you
+   reach them, light that travels along the edges, and four small 3D figures in
    Skills. No libraries. */
 (() => {
 "use strict";
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const all = (q, el = document) => [...el.querySelectorAll(q)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-/* a phone scrolls a moment ahead of any script, so there nothing is tied to the scroll:
-   things move once, by themselves, as they come into view */
+/* touch screens: the same moves with less depth, and nothing tied to the scroll */
 const lite = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
 let width = innerWidth;   /* a phone's address bar changes the height all the time; only a new width is a new layout */
 const resized = f => addEventListener("resize", () => { if (!lite || innerWidth !== width) f(); });
@@ -36,12 +35,9 @@ function cut(el) {
 }
 const lay = () => headings.forEach(h => { const x = h.getBoundingClientRect().left; all(".l", h).forEach(l => l.style.setProperty("--x", (l.getBoundingClientRect().left - x).toFixed(1) + "px")); });
 const fonts = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
-fonts.then(() => {
+const cutting = fonts.then(() => {
   /* measure with the letters at rest */
   document.documentElement.classList.add("cutting"); headings.forEach(cut); lay(); document.documentElement.classList.remove("cutting");
-  if (still) { headings.forEach(h => h.classList.add("in")); return; }
-  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: lite ? "0px" : "0px 0px -12% 0px" });
-  requestAnimationFrame(() => headings.forEach(h => seen.observe(h)));
 });
 resized(lay);
 
@@ -50,26 +46,86 @@ all(".how svg").forEach(svg => all("rect.d-box, rect.d-hot, g.d-box rect", svg).
   const side = r.cloneNode(); side.setAttribute("class", "d-side" + (r.classList.contains("d-hot") ? " lit" : "")); side.setAttribute("y", +r.getAttribute("y") + 7); r.before(side);
 }));
 
-/* ─── EVERYTHING THAT FOLLOWS THE SCROLL ───────────────────── */
-const jobs = all(".job");
-let asked = false;
-function follow() {
-  asked = false; const H = innerHeight;
-  for (const h of headings) { const r = h.getBoundingClientRect(); if (r.bottom > -50 && r.top < H + 50) h.style.setProperty("--sheen", ((1 - (r.top + r.height / 2) / H) * 1.5 * Math.max(r.width, 300) - 120).toFixed(0) + "px"); }
-  if (!still) jobs.forEach((j, i) => { const next = jobs[i + 1]; if (!next) return; const a = j.getBoundingClientRect(), b = next.getBoundingClientRect(); j.style.setProperty("--back", clamp(1 - (b.top - a.top - 16) / a.height).toFixed(3)); });
+/* ─── ENTRANCES ────────────────────────────────────────────────
+   Every heading and slab waits just below the screen and makes its entrance by
+   the clock, never by the scroll, so it always finishes, wherever you stop.
+   Scroll slowly and it swings all the way up in front of you. Scroll fast and it
+   starts early, before it reaches the screen, with a shorter swing, so what
+   flies past is whole and readable, and settles as you land.
+   Scroll back up, and what lies far below gets ready to do it again. */
+const FAST = 1600;   /* px a second; one turn of a mouse wheel stays below it */
+const waits = still ? [] : [
+  ...headings.map(el => ({ el, kind: "metal" })),
+  ...all(".arena, .wall, .card, .steps li, .skills > div, .study dl div" + (lite ? ", .job" : "")).map(el => ({ el, kind: "slab" })),
+  ...all(".lit:not(.lead)").map(el => ({ el, kind: "lit" }))
+];
+const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick") : p.el.dataset.in = "wait"; };
+const enter = (p, how) => {
+  p.waiting = false;
+  if (p.kind === "metal") { p.el.classList.toggle("quick", how === "fast"); p.el.classList.add("in"); }
+  else if (how === "none" || (p.kind === "lit" && how === "fast")) delete p.el.dataset.in;
+  else p.el.dataset.in = how;
+};
+addEventListener("animationend", e => { const d = e.target.dataset; if (d && (d.in === "slow" || d.in === "fast") && /^(rise|lit)$/.test(e.animationName)) delete d.in; });
+const place = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };   /* where it lies, whatever it is doing */
+const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); jobs.forEach(j => { j.at = place(j); }); };
+
+let y0 = scrollY, t0 = 0, speed = 0;
+function direct() {
+  const y = scrollY, H = innerHeight, now = performance.now(), dy = y - y0, dt = Math.max(now - t0, 8);
+  /* the first step of a scroll comes after a rest, so it says little about speed */
+  speed = dt > 120 ? Math.abs(dy) / 0.12 : speed * 0.4 + Math.abs(dy) / dt * 1000 * 0.6; y0 = y; t0 = now;
+  const fast = speed > FAST || Math.abs(dy) > H * 0.8, line = y + H + (fast ? speed * 0.14 : -36);
+  for (const p of waits) {
+    if (p.waiting) { if (p.top < line) enter(p, p.top + p.tall < y ? "none" : fast ? "fast" : "slow"); }
+    else if (p.top > y + H * 1.9) wait(p);
+  }
+}
+
+/* ─── LIGHT THAT FOLLOWS THE SCROLL ────────────────────────── */
+/* one streak runs along each heading. It glides after the page, so it is still
+   moving when you land */
+const jobs = all(".job"), glow = headings.map(el => ({ el, at: null }));
+function streaks() {
+  const H = innerHeight; let busy = false;
+  for (const g of glow) {
+    const r = g.el.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) { g.at = null; continue; }
+    const to = (1 - (r.top + r.height / 2) / H) * 1.5 * Math.max(r.width, 300) - 120, was = g.at;
+    g.at = was === null || still ? to - (still ? 0 : 160) : was + (to - was) * 0.14; if (Math.abs(to - g.at) > 1) busy = true;
+    g.el.style.setProperty("--sheen", g.at.toFixed(0) + "px");
+  }
+  return busy;
+}
+function stack() {
+  const y = scrollY; if (still || !jobs.length || y + innerHeight < jobs[0].at - 200 || y > jobs[jobs.length - 1].at + 1200) return;
+  jobs.forEach((j, i) => { const next = jobs[i + 1]; if (!next) return; const a = j.getBoundingClientRect(), b = next.getBoundingClientRect(); j.style.setProperty("--back", clamp(1 - (b.top - a.top - 16) / a.height).toFixed(3)); });
 }
 /* a job is pinned only where all of it fits on the screen, so nothing gets covered unread */
-const pin = () => jobs.forEach(j => j.classList.toggle("pin", !still && j.offsetHeight + 140 < innerHeight));
+const pin = () => jobs.forEach(j => j.classList.toggle("pin", !lite && !still && j.offsetHeight + 140 < innerHeight));
+
+let asked = false, moved = false;
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(follow); } };
-if (!lite) {
-  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", () => { pin(); ask(); });
-  pin(); follow(); fonts.then(() => { pin(); ask(); });
-} else if (!still) {
-  /* slabs below the fold lean back, and swing up once when you reach them */
-  const slabs = all(".card, .job, .steps li, .skills > div, .study dl div").filter(el => el.getBoundingClientRect().top > innerHeight);
-  const up = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("lean"); up.unobserve(e.target); } }));
-  slabs.forEach(el => { el.classList.add("lean"); up.observe(el); });
+function follow() {
+  asked = false; if (moved) { moved = false; direct(); if (!lite) stack(); }
+  if (!lite && streaks()) ask();
 }
+const relay = () => { pin(); measure(); moved = true; ask(); };
+cutting.then(() => {
+  pin(); measure(); const y = scrollY + innerHeight;
+  waits.forEach(p => { if (p.top >= y) wait(p); else if (p.kind === "metal") requestAnimationFrame(() => enter(p, "slow")); });
+  if (still) headings.forEach(h => h.classList.add("in"));
+  moved = true; ask();
+  addEventListener("scroll", () => { moved = true; ask(); }, { passive: true });
+  resized(relay); new ResizeObserver(relay).observe(document.querySelector("main"));
+  /* whatever happens, nothing on the screen is left waiting */
+  const net = new IntersectionObserver(es => es.forEach(e => { const p = waits.find(p => p.el === e.target); if (e.isIntersecting && p.waiting) enter(p, "slow"); }), { rootMargin: "0px 0px -36px 0px" });
+  waits.forEach(p => net.observe(p.el));
+});
+
+/* the pictures further down are fetched and unpacked ahead of time, once the page
+   itself is there, so that a fast scroll never meets an empty frame */
+const fetchAll = () => all('img[loading="lazy"]').forEach(i => { i.loading = "eager"; if (i.decode) i.decode().catch(() => {}); });
+if (document.readyState === "complete") fetchAll(); else addEventListener("load", fetchAll);
 
 /* ─── NOTHING BELOW MAY JUMP ───────────────────────────────── */
 /* the four scoring models have texts of different lengths, so all four get the height of the longest */
@@ -80,7 +136,7 @@ function level() {
   const tall = Math.max(...models.map(m => m.offsetHeight)); models.forEach((m, i) => { m.hidden = was[i]; });
   suite.style.setProperty("--tall", tall + "px");
 }
-fonts.then(level); resized(level);
+cutting.then(level); resized(level);
 
 /* the dots that run along the drawings move only while you can see them */
 const flows = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("run", e.isIntersecting)));
