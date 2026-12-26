@@ -1,5 +1,6 @@
-/* The scene behind the page: one cloud of points that forms the portrait,
-   then the math each section is about. Plain WebGL2, no libraries.
+/* The scene behind the page: the portrait in front of a landscape, and one
+   cloud of points that turns into the math each section is about, first as
+   dust, then as polished metal. Plain WebGL2, no libraries.
    Without WebGL2 the page falls back to the photo and still pictures. */
 (() => {
 "use strict";
@@ -11,27 +12,35 @@ const TAU = Math.PI * 2;
 const pack = (light, hue) => Math.floor(Math.max(0, Math.min(1, light)) * 63) + Math.min(0.98, ((hue % 1) + 1) % 1 * 0.98);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
 
+/* rows of Beta(qn, (1-q)n) for two models, from 6 results to 400,
+   sampled from 0.22 to 0.97 and scaled so both ends are readable */
+function belief(rows, steps) {
+  const table = [];
+  for (let l = 0; l < rows; l++) {
+    const seen = 6 * Math.pow(400 / 6, l / (rows - 1));
+    table.push([0.6, 0.82].map(q => {
+      const a = q * seen, b = (1 - q) * seen, f = x => (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x);
+      let sum = 0; const top = f((a - 1) / (a + b - 2));
+      for (let i = 0; i < 600; i++) sum += Math.exp(f((i + 0.5) / 600) - top) / 600;
+      return Float32Array.from({ length: steps + 1 }, (_, i) => Math.pow(Math.exp(f(Math.min(0.9985, 0.22 + 0.75 * i / steps)) - top) / sum / 21, 0.6));
+    }));
+  }
+  return table;
+}
+const CENTRES = Array.from({ length: 18 }, (_, i) => {
+  const y = 1 - 2 * (i + 0.5) / 18, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5));
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+});
+
 const FORMS = {
   /* What the router believes about two models, as Beta(qn, (1-q)n).
      Front to back: 6 results seen, up to 400. */
   belief(n) {
-    const out = new Float32Array(n * 4), lanes = 60;
-    const steps = 480, table = [];
-    for (let l = 0; l < lanes; l++) {
-      const seen = 6 * Math.pow(400 / 6, l / (lanes - 1));
-      table.push([0.6, 0.82].map(q => {
-        const a = q * seen, b = (1 - q) * seen, row = new Float32Array(steps + 1);
-        let sum = 0, top = -1e9;
-        for (let i = 0; i <= steps; i++) { const x = (i + 0.5) / (steps + 1); row[i] = (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x); top = Math.max(top, row[i]); }
-        for (let i = 0; i <= steps; i++) { row[i] = Math.exp(row[i] - top); sum += row[i]; }
-        for (let i = 0; i <= steps; i++) row[i] = Math.pow(row[i] * steps / sum / 21, 0.6);
-        return row;
-      }));
-    }
+    const out = new Float32Array(n * 4), lanes = 60, steps = 480, table = belief(lanes, steps);
     for (let k = 0; k < n; k++) {
-      const l = k % lanes, x = 0.22 + 0.78 * Math.random(), i = Math.min(steps, Math.round(x * steps));
+      const l = k % lanes, x = 0.22 + 0.75 * Math.random(), i = Math.min(steps, Math.round((x - 0.22) / 0.75 * steps));
       const a = table[l][0][i], b = table[l][1][i], h = Math.max(a, b), v = l / (lanes - 1);
-      out[k * 4] = (x - 0.61) * 3.1;
+      out[k * 4] = (x - 0.6) * 3.2;
       out[k * 4 + 1] = h * 1.25 - 0.55;
       out[k * 4 + 2] = 0.95 - v * 1.9;
       out[k * 4 + 3] = pack(0.1 + h * 1.15, b > a ? 0.48 + h * 0.42 : 0.18 - h * 0.18);
@@ -42,9 +51,7 @@ const FORMS = {
   /* A vector index: things that mean the same sit close together on a sphere.
      The arcs join one search to its nearest neighbours. */
   index(n) {
-    const out = new Float32Array(n * 4), centres = 18, golden = Math.PI * (3 - Math.sqrt(5));
-    const at = i => { const y = 1 - 2 * (i + 0.5) / centres, r = Math.sqrt(1 - y * y); return [Math.cos(i * golden) * r, y, Math.sin(i * golden) * r]; };
-    const C = Array.from({ length: centres }, (_, i) => at(i));
+    const out = new Float32Array(n * 4), centres = CENTRES.length, C = CENTRES;
     const norm = p => { const l = Math.hypot(...p); return p.map(c => c / l); };
     const q = norm([0.15, 0.2, 1]);
     const near = C.map((c, i) => [c[0] * q[0] + c[1] * q[1] + c[2] * q[2], i]).sort((a, b) => b[0] - a[0]).slice(0, 5).map(e => e[1]);
@@ -84,8 +91,16 @@ const FORMS = {
 const COMMON = `#version 300 es
 precision highp float;
 precision highp sampler2D;
-const vec3 P[6] = vec3[6](vec3(.35,.93,1.), vec3(.25,.45,1.), vec3(.72,.36,1.), vec3(1.,.3,.52), vec3(1.,.55,.22), vec3(1.,.88,.45));
-vec3 phase(float h) { float f = fract(h) * 6.; int i = int(f); float t = fract(f); return mix(P[i % 6], P[(i + 1) % 6], t * t * (3. - 2. * t)); }
+const vec3 INK = vec3(.93, .96, 1.);
+vec3 phase(float h) { return INK * (.74 + .26 * cos(6.2832 * h)); }
+/* a photo studio in black and white: soft boxes, strip lights, dark floor */
+float studio(vec3 r) {
+  float box = smoothstep(.66, .78, r.y) * smoothstep(.98, .86, r.y) * smoothstep(.6, .25, abs(r.x + .12)) * 1.15;
+  float bar = smoothstep(.06, .015, abs(r.y - .47 - .12 * r.x)) * smoothstep(.95, .5, abs(r.x)) * .85;
+  float left = smoothstep(.12, .03, abs(r.x + .74 - .2 * r.y)) * smoothstep(-.5, .0, r.y) * 1.1;
+  float right = smoothstep(.2, .05, abs(r.x - .66)) * smoothstep(-.2, .2, r.y) * smoothstep(.8, .4, r.y) * .6;
+  return .012 + .1 * smoothstep(-.3, 1., r.y) * (1. - .5 * abs(r.x)) + box + bar + left + right + .05 * smoothstep(-.3, -1., r.y);
+}
 float solid(vec2 uv, float cut) {
   float e = abs(uv.x - .5) * 2.;
   float n = sin(uv.x * 43. + 3. * sin(uv.y * 17.)) * sin(uv.y * 39. + 2. * sin(uv.x * 23.));
@@ -97,7 +112,7 @@ float solid(vec2 uv, float cut) {
 const POINT_VS = COMMON + `
 in vec4 a, b, s;
 uniform float uT, uTime, uScatter, uAlpha, uGlow, uSize, uDpr, uCut;
-uniform vec2 uRes, uCa, uCb, uK, uPhoto, uSat;
+uniform vec2 uRes, uCa, uCb, uK, uPhoto;
 uniform mat3 uRa, uRb;
 out vec3 vCol;
 const float K = .28;
@@ -113,11 +128,11 @@ void main() {
   float z = mix(A.z, B.z, t), la = floor(a.w) / 63., lb = floor(b.w) / 63.;
   if (uPhoto.x > .5) la *= 1. - .97 * solid(a.xy * (1. / (1. - a.z * K)) * vec2(.5, -.5) + .5, uCut);
   float light = mix(la, lb, t) * clamp(.34 + .5 * (z + 1.), .1, 1.35) + air * .12;
-  vec3 ca = mix(vec3(.86, .9, 1.), phase(fract(a.w) / .98), uSat.x), cb = mix(vec3(.86, .9, 1.), phase(fract(b.w) / .98), uSat.y);
+  vec3 ca = phase(fract(a.w) / .98), cb = phase(fract(b.w) / .98);
   if (uPhoto.x > .5) light *= mix(1.5, 1., t);
   float star = step(.988, s.w) * (.6 + .4 * sin(uTime * 2. + w));
   vCol = mix(ca, cb, t) * light * uAlpha * (1. + star * 1.4);
-  gl_Position = vec4(p / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+  gl_Position = vec4(p / uRes * vec2(2., -2.) + vec2(-1., 1.), -z * .25 - .006, 1.);
   float size = uSize * (.75 + .7 * s.z) * (1. + .35 * z) * (1. + star * 1.5);
   gl_PointSize = uGlow > .5 ? min(size * 11., 60. * uDpr) : max(size * uDpr, 1.);
   if (light * uAlpha < .004) gl_Position = vec4(2., 2., 0., 1.);
@@ -161,7 +176,7 @@ void main() {
   vec3 tint = phase(atan(q.y, q.x) / 6.2832 + uTime * .025);
   float rim = smoothstep(.02, .22, m.g) * (1. - smoothstep(.2, .95, m.g));
   float lum = dot(c, vec3(.3, .59, .11));
-  c += tint * rim * (.03 + 1.5 * lum) + tint * (1. - smoothstep(.0, .5, m.g)) * lum * .9;
+  c += tint * rim * (.02 + .9 * lum) + tint * (1. - smoothstep(.0, .5, m.g)) * lum * .6;
   float level = depth * 30. - uTime * .22, slope = max(fwidth(level), .001);
   float line = (1. - smoothstep(.6, 1.7, abs(fract(level) - .5) / slope)) * smoothstep(.9, .3, slope);
   float lens = uPtr.z * (1. - smoothstep(.5, 1., length(vPx - uPtr.xy) / (uK1 * .36)));
@@ -170,43 +185,103 @@ void main() {
   vec3 ink = phase(depth * 1.6 + uTime * .03) * line;
   c = mix(c, c * .28 + ink * 1.1, lens) + ink * band * .75 * (1. - lens);
   float edge = body * (1. - body) * 4.;
-  c += phase(vUv.y * 1.4 - uTime * .05) * edge * .28 * smoothstep(.05, .4, m.g);
+  c += INK * edge * .16 * smoothstep(.05, .4, m.g);
   o = vec4(c * a, a) * uAlpha;
 }`;
 
-/* the plane behind the portrait: phase and size of a complex function,
-   with one of its zeros at the cursor */
-const SKY_VS = COMMON + `in vec2 uv; void main() { gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
-const SKY_FS = COMMON + `
-uniform float uTime, uAlpha, uDpr, uH, uS, uCalm; uniform vec2 uC, uZ, uEdge; out vec4 o;
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y) / uDpr, q = (px - uC) / uS; q.y = -q.y;
-  float arg = 0., mod_ = 0., near = 0.; vec2 g = vec2(0.);
+/* the landscape behind the portrait: the size of a complex function as
+   height, dark and polished, with its level curves drawn on it. One of its
+   zeros, a well in the surface, follows the cursor. */
+const LAND = `
+uniform float uTime; uniform vec2 uZ; uniform vec3 uDrop;
+const vec2 HOME[6] = vec2[6](vec2(0.), vec2(1.3, 1.15), vec2(2.7, .2), vec2(-1.05, 1.25), vec2(.3, 3.2), vec2(-3.1, 1.9));
+/* log f, and its derivative */
+void field(vec2 w, out float mod_, out float arg, out vec2 g) {
+  mod_ = 0.; arg = 0.; g = vec2(0.);
   for (int i = 0; i < 6; i++) {
-    float f = float(i), sgn = i < 3 ? 1. : -1., w = i % 2 == 0 ? .05 : -.04;
-    vec2 z = i == 0 ? uZ : vec2(.2 + (.95 + .12 * f) * cos(f * 2.2 + uTime * w), .95 * sin(f * 2.2 + uTime * w));
-    vec2 d = q - z; float r = dot(d, d) + 1e-5;
-    mod_ += sgn * .5 * log(r); arg += sgn * atan(d.y, d.x); g += sgn * vec2(d.x, -d.y) / r; near += .0009 / (r + .0006);
+    float f = float(i), sgn = i % 2 == 0 ? 1. : -1., t = uTime * (i % 3 == 0 ? .05 : -.036);
+    vec2 z = i == 0 ? uZ : HOME[i] + .16 * vec2(cos(f * 2. + t * 5.), sin(f * 2. + t * 5.));
+    vec2 d = w - z; float r = dot(d, d) + .009;
+    mod_ += sgn * .5 * log(r); arg += sgn * atan(d.y, d.x); g += sgn * vec2(d.x, -d.y) / r;
   }
-  float dens = 20. / 6.2832, dv = length(g) / (uS * uDpr) * dens;
-  float a = arg * dens, m = mod_ * dens, ease = smoothstep(.55, .12, dv);
-  float la = (1. - smoothstep(.55, 1.5, abs(fract(a + .5) - .5) / dv)) * ease, lm = (1. - smoothstep(.55, 1.5, abs(fract(m + .5) - .5) / dv)) * ease;
-  float pulse = pow(.5 + .5 * sin(mod_ * 4. - uTime * 1.1), 5.);
-  vec3 c = phase(arg / 6.2832) * (la * (.34 + .9 * pulse) + lm * (.16 + .3 * pulse) + .035 + .07 * fract(m * .25)) + phase(arg / 6.2832) * min(near, 1.) + min(near * near, 1.);
-  float fade = exp(-dot(q, q) * .4) * mix(uCalm, 1., smoothstep(-1.75, -.75, q.x)) * smoothstep(uEdge.x, uEdge.x + 90., px.y) * smoothstep(uEdge.y, uEdge.y - 170., px.y);
-  o = vec4(c * fade * uAlpha, 1.);
+}
+float lift(float m) { return 1.5 * m / (1. + .42 * abs(m)); }
+float ripple(vec2 w) {
+  float d = length(w - uZ), e = length(w - uDrop.xy), age = uDrop.z;
+  return .035 * sin(d * 15. - uTime * 3.4) * exp(-d * 1.7) + .16 * sin(e * 11. - age * 9.) * exp(-abs(e - age * .85) * 3.2 - age * 1.1);
+}
+`;
+const LAND_VS = COMMON + LAND + `
+in vec2 uv; uniform vec2 uRes, uC; uniform float uF; uniform vec3 uCam; out vec3 vP; out float vD;
+void main() {
+  float d = .7 + 15. * uv.y * uv.y * (.35 + .65 * uv.y), z = uCam.y - d, x = (uv.x * 2. - 1.) * (1.2 + 1.45 * d), m, a; vec2 g;
+  vec2 w = vec2(x, -z) * .5; field(w, m, a, g);
+  float h = (lift(m) + ripple(w)) * smoothstep(15., 10., d);
+  vec3 p = vec3(x, h - uCam.x, z - uCam.y); float c = cos(uCam.z), s = sin(uCam.z);
+  p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c);
+  vP = vec3(x, h, z); vD = -p.z;
+  gl_Position = vec4((uC.x * 2. / uRes.x - 1.) * vD + 2. * uF * p.x / uRes.x, (1. - uC.y * 2. / uRes.y) * vD + 2. * uF * p.y / uRes.y, 1.05 * vD - .8, vD);
+}`;
+const LAND_FS = COMMON + LAND + `
+float rule(float x, float w) { return (1. - smoothstep(.5, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.42, .1, w); }
+in vec3 vP; in float vD; uniform float uAlpha, uDpr, uH; uniform vec2 uEdge; uniform vec3 uCam; uniform vec4 uText; out vec4 o;
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y) / uDpr, w = vec2(vP.x, -vP.z) * .5, g; float m, a;
+  field(w, m, a, g);
+  vec2 dx = dFdx(w), dy = dFdy(w);
+  /* f is conformal, so g gives the exact spacing of both sets of curves */
+  vec2 lx = vec2(g.x * dx.x - g.y * dx.y, g.x * dx.y + g.y * dx.x), ly = vec2(g.x * dy.x - g.y * dy.y, g.x * dy.y + g.y * dy.x);
+  float k = 32. / 6.2832, dm = length(vec2(lx.x, ly.x)) * k, da = length(vec2(lx.y, ly.y)) * k, A = a * k, M = m * k;
+  /* bold lines, and a finer set between them where there is room */
+  float la = rule(A, da) + .38 * rule(A * 3., da * 3.), lm = rule(M, dm) + .38 * rule(M * 3., dm * 3.);
+  float q = 1. + .42 * abs(m), slope = 1.5 / (q * q), rp = (ripple(w + vec2(.01, 0.)) - ripple(w)) / .01, rq = (ripple(w + vec2(0., .01)) - ripple(w)) / .01;
+  vec3 n = normalize(vec3(-(slope * g.x + rp) * .5, 1., (slope * -g.y + rq) * .5));
+  vec3 v = normalize(vec3(0., uCam.x, uCam.y) - vP), r = reflect(-v, n);
+  float fres = .08 + .92 * pow(1. - max(dot(n, v), 0.), 4.);
+  float tilt = 1. - n.y;
+  float metal = tilt * (.42 * max(dot(n, normalize(vec3(-.75, .3, .5))), 0.) + .3 * pow(max(dot(r, normalize(vec3(.6, .5, -.4))), 0.), 8.)) + .1 * fres * tilt;
+  float pulse = pow(.5 + .5 * sin(m * 4.5 - uTime * 1.2), 6.);
+  float light = metal + la * (.34 + .8 * pulse) + lm * (.24 + .55 * pulse);
+  vec2 e = max(abs(px - uText.xy) - uText.zw, 0.);
+  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + 120., px.y) * smoothstep(uEdge.y, uEdge.y - 150., px.y);
+  o = vec4(INK * light * fade * uAlpha + vec3(.0118, .0118, .0196), 1.);
+}`;
+
+/* the same forms again, solid: polished metal with their grid engraved */
+const METAL_VS = COMMON + `
+in vec3 a, b; in vec2 uv; uniform mat3 uRa; uniform vec2 uRes, uCa; uniform float uK1; out vec3 vN, vP, vO; out vec2 vUv;
+void main() {
+  vec3 p = uRa * a; vP = p; vN = uRa * b; vUv = uv; vO = a;
+  vec2 q = uCa + vec2(p.x, -p.y) / (1. - p.z * .28) * uK1;
+  gl_Position = vec4(q / uRes * vec2(2., -2.) + vec2(-1., 1.), -p.z * .25, 1.);
+}`;
+const METAL_FS = COMMON + `
+in vec3 vN, vP, vO; in vec2 vUv; uniform float uSolid, uTime; uniform vec2 uLines, uLook; out vec4 o;
+void main() {
+  float n0 = sin(vO.x * 9. + sin(vO.z * 7.) * 1.6) * sin(vO.y * 8. + sin(vO.x * 6.) * 1.4) * sin(vO.z * 9. + 1.7) * .5 + .5;
+  float keep = uSolid * 1.3 - .15 - n0; if (keep < 0.) discard;
+  vec3 v = normalize(vec3(-vP.xy * .28, 1.)), n = normalize(vN); if (dot(n, v) < 0.) n = -n;
+  vec3 r = reflect(-v, n); r.xz = mat2(cos(uLook.x), -sin(uLook.x), sin(uLook.x), cos(uLook.x)) * r.xz; r.y += uLook.y;
+  float ndv = max(dot(n, v), 0.), fres = pow(1. - ndv, 4.);
+  float c = studio(normalize(r + vP * vec3(.42, .3, .2))) * (.85 + .5 * fres) + .2 * fres;
+  vec2 g = vUv * uLines, w = fwidth(g), d = abs(fract(g + .5) - .5) / max(w, vec2(1e-4));
+  float cut = max((1. - smoothstep(.4, 1.6, d.x)) * smoothstep(.5, .15, w.x), (1. - smoothstep(.4, 1.6, d.y)) * smoothstep(.5, .15, w.y));
+  c = mix(c, c * .35 + .14 * smoothstep(.45, .0, c), cut * .7);
+  c += smoothstep(.09, 0., keep) * step(uSolid, .99) * .9;
+  c *= clamp(.5 + .42 * (vP.z + .8), .3, 1.1);
+  o = vec4(INK * (1. - exp(-c * 1.5)) * 1.12, 1.);
 }`;
 
 /* ─── SETUP ────────────────────────────────────────────────── */
 const root = document.documentElement, canvas = document.getElementById("field");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
 if (!gl) { root.classList.add("no-gl"); return; }
 
 const small = Math.min(innerWidth, innerHeight) < 640;
 const COUNT = small ? 34000 : 80000;
 const full = new URLSearchParams(location.search).has("full");
-let detail = 1, cap = 1.75, W = 0, H = 0, dpr = 1;
+let detail = 1, cap = 1.6, W = 0, H = 0, dpr = 1;
 
 function program(vs, fs) {
   const p = gl.createProgram();
@@ -266,11 +341,48 @@ function portrait(photo, map, n) {
   return out;
 }
 
+/* ─── SOLIDS ───────────────────────────────────────────────── */
+function surface(nu, nv, at) {
+  const w = nu + 1, h = nv + 1, pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), uv = new Float32Array(w * h * 2), tri = new Uint32Array(nu * nv * 6);
+  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) { pos.set(at(i / nu, j / nv), k * 3); uv[k * 2] = i / nu; uv[k * 2 + 1] = j / nv; }
+  const P = (i, j, c) => pos[(Math.max(0, Math.min(nv, j)) * w + Math.max(0, Math.min(nu, i))) * 3 + c];
+  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) {
+    const a = [0, 1, 2].map(c => P(i + 1, j, c) - P(i - 1, j, c)), b = [0, 1, 2].map(c => P(i, j + 1, c) - P(i, j - 1, c));
+    const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1;
+    nor[k] = n[0] / l; nor[k + 1] = n[1] / l; nor[k + 2] = n[2] / l;
+  }
+  for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k += 6) { const q = j * w + i; tri.set([q, q + 1, q + w, q + 1, q + w + 1, q + w], k); }
+  return { pos, nor, uv, tri };
+}
+const SOLIDS = {
+  belief() {
+    const rows = 110, cols = 420, table = belief(rows + 1, cols);
+    return surface(cols, rows, (u, v) => {
+      const row = table[Math.round(v * rows)], i = Math.round(u * cols), h = Math.max(row[0][i], row[1][i]);
+      return [(0.22 + 0.75 * u - 0.6) * 3.2, h * 1.25 - 0.55, 0.95 - v * 1.9];
+    });
+  },
+  index() {
+    return surface(240, 150, (u, v) => {
+      const t = u * TAU, p = v * Math.PI, d = [Math.sin(p) * Math.cos(t), Math.cos(p), Math.sin(p) * Math.sin(t)];
+      let r = 0.72; for (const c of CENTRES) r += 0.2 * Math.exp(26 * (c[0] * d[0] + c[1] * d[1] + c[2] * d[2] - 1));
+      return d.map(x => x * r);
+    });
+  },
+  riemann() {
+    return surface(540, 60, (u, v) => {
+      const a = u * 3 * TAU, r = v * v * 0.35 + v * 0.65;
+      return [r * Math.cos(a) * 1.05, Math.cbrt(r) * Math.cos(a / 3) * 0.72, r * Math.sin(a) * 1.05];
+    });
+  }
+};
+const LINES = { belief: [39, 22], index: [24, 15], riemann: [72, 11] };
+
 /* ─── STAGES: which form shows where ───────────────────────── */
 const stages = [...document.querySelectorAll("[data-form]")].map(el => ({
-  el, slot: el.querySelector(".slot"), form: el.dataset.form, photo: "photo" in el.dataset
+  el, slot: el.querySelector(".slot"), form: el.dataset.form, photo: "photo" in el.dataset, text: el.querySelector(".words") || el
 }));
-const FIT = { face: 1, belief: 0.72, index: 0.9, riemann: 0.82 };
+const FIT = { face: 1, belief: 0.72, index: 0.92, riemann: 0.84 };
 const pose = (s, time, turn, px, py) => ({
   face: [px * 0.17 + 0.03 * Math.sin(time * 0.5), py * 0.09],
   belief: [-0.4 + px * 0.2 + turn * 0.5 + 0.06 * Math.sin(time * 0.3), 0.42 + py * 0.12],
@@ -303,21 +415,26 @@ const place = s => { const r = s.slot.getBoundingClientRect(); return { x: r.lef
 /* ─── RUN ──────────────────────────────────────────────────── */
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, seen: false };
 addEventListener("pointermove", e => { ptr.tx = e.clientX; ptr.ty = e.clientY; if (!ptr.seen) { ptr.x = ptr.tx; ptr.y = ptr.ty; } ptr.seen = e.pointerType === "mouse" || ptr.seen; }, { passive: true });
+const drop = { now: false, t: -99, w: null };
+addEventListener("pointerdown", () => { drop.now = true; }, { passive: true });
 document.addEventListener("mouseleave", () => { ptr.seen = false; });
 
 async function start() {
   const [photo, map] = await Promise.all([bitmap("me.webp"), bitmap("me-depth.webp")]);
-  const point = program(POINT_VS, POINT_FS), face = program(FACE_VS, FACE_FS), sky = program(SKY_VS, SKY_FS);
+  const point = program(POINT_VS, POINT_FS), face = program(FACE_VS, FACE_FS), land = program(LAND_VS, LAND_FS), metal = program(METAL_VS, METAL_FS);
   texture(photo, 0); texture(map, 1); heights(map);
 
   const seeds = new Float32Array(COUNT * 4).map(Math.random);
   const seedBuf = buffer(seeds), forms = { face: buffer(portrait(photo, map, COUNT)) };
   const make = name => forms[name] ||= buffer(FORMS[name](COUNT));
-  const N = 110, grid = new Float32Array((N + 1) * (N + 1) * 2), tri = new Uint16Array(N * N * 6);
+  const solids = {}, solid = name => solids[name] ||= (m => ({ pos: buffer(m.pos), nor: buffer(m.nor), uv: buffer(m.uv), tri: buffer(m.tri, gl.ELEMENT_ARRAY_BUFFER), n: m.tri.length }))(SOLIDS[name]());
+  const N = 180, grid = new Float32Array((N + 1) * (N + 1) * 2), tri = new Uint16Array(N * N * 6);
   for (let y = 0, k = 0; y <= N; y++) for (let x = 0; x <= N; x++) { grid[k++] = x / N; grid[k++] = y / N; }
   for (let y = 0, k = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * (N + 1) + x; tri.set([i, i + 1, i + N + 1, i + 1, i + N + 2, i + N + 1], k); k += 6; }
-  const gridBuf = buffer(grid), triBuf = buffer(tri, gl.ELEMENT_ARRAY_BUFFER), quad = buffer(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
+  const gridBuf = buffer(grid), triBuf = buffer(tri, gl.ELEMENT_ARRAY_BUFFER);
   const attr = (i, buf, size) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0); };
+
+  const only = i => { for (let k = 0; k < 4; k++) if (k !== i) gl.disableVertexAttribArray(k); };
 
   function size() {
     W = canvas.clientWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, cap);
@@ -335,22 +452,26 @@ async function start() {
     const turn = (s, r) => { const b = s.el.getBoundingClientRect(); return clamp((H / 2 - b.top) / b.height) - 0.5; };
     const Ra = spin(pose(st.a, time, turn(st.a), px, py)), Rb = spin(pose(st.b, time, turn(st.b), px, py));
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0.0118, 0.0118, 0.0196, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
+    gl.clearColor(0.0118, 0.0118, 0.0196, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND);
 
-    /* the complex plane, behind whichever portrait is on screen */
+    /* the landscape, behind whichever portrait is on screen */
     for (const s of stages) {
       if (s.form !== "face") continue;
       const b = s.el.getBoundingClientRect(); if (b.bottom < 0 || b.top > H) continue;
-      const c = place(s), k = c.k * 0.98;
-      let zx = (ptr.x - c.x) / k, zy = -(ptr.y - c.y) / k;
-      if (!ptr.seen) { zx = 0.95 * Math.cos(time * 0.21); zy = 0.55 + 0.35 * Math.sin(time * 0.31); }
-      const top = Math.max(0, b.top), bottom = Math.min(Hc, b.bottom);
-      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((Hc - bottom) * dpr), canvas.width, Math.round((bottom - top) * dpr));
-      gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(sky.p); const u = sky.u;
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, (s.photo ? 0.9 : 0.55) * ease(clamp(age / 1.6))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uS, k); gl.uniform1f(u.uCalm, W > 1020 ? 0.3 : 1);
-      gl.uniform2f(u.uC, c.x, c.y - c.k * 0.2); gl.uniform2f(u.uZ, zx, zy - 0.2); gl.uniform2f(u.uEdge, b.top - 60, b.bottom);
-      attr(3, quad, 2); gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.disable(gl.SCISSOR_TEST);
+      const c = place(s), F = Math.min(b.height, H) * 0.95, cy = c.r.top + c.r.height * 0.33, cam = [1.3 - py * 0.12, 4.3, 0.2 + py * 0.015];
+      /* where the cursor's ray meets the ground */
+      const C = Math.cos(cam[2]), S = Math.sin(cam[2]), rx = (ptr.x - c.x) / F, ry = -(ptr.y - cy) / F, up = ry * C - S, fwd = ry * S + C;
+      const far = up < -0.2 ? Math.min(cam[0] / -up, 6) : 6, w = drop.w || [0, 0];
+      const zx = 1.5 * Math.sin(time * 0.23) - 1, zy = 0.9 + 0.8 * Math.cos(time * 0.19);
+      const at = [zx + (rx * far * 0.5 - zx) * ptr.on, zy + ((fwd * far - cam[1]) * 0.5 - zy) * ptr.on];
+      if (drop.now) { drop.w = at; drop.t = time; drop.now = false; }
+      const t = s.text.getBoundingClientRect();
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(land.p); const u = land.u;
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, (s.photo ? 1 : 0.8) * ease(clamp(age / 1.8))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uF, F);
+      gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, c.x - px * 14, cy); gl.uniform2f(u.uZ, at[0], at[1]); gl.uniform2f(u.uEdge, b.top - 80, b.bottom); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
+      gl.uniform3f(u.uDrop, w[0], w[1], drop.w ? Math.min(time - drop.t, 9) : 9); gl.uniform4f(u.uText, t.left + t.width / 2, t.top + t.height / 2, t.width * 0.42, t.height * 0.4);
+      only(3); attr(3, gridBuf, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
     }
 
     /* the photo; it breaks up from the shoulders to the hair as you scroll */
@@ -361,24 +482,38 @@ async function start() {
       gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uMap, 1); gl.uniform1i(u.uHeight, 2); gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uK, A.k, A.k); gl.uniform1f(u.uK1, A.k);
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uAlpha, ease(clamp(age / 0.5)));
       gl.uniform1f(u.uSweep, still ? -1 : ((time * 0.16) % 1.9) - 0.2); gl.uniform3f(u.uPtr, ptr.x, ptr.y, ptr.on);
-      attr(3, gridBuf, 2); gl.disableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+      only(3); attr(3, gridBuf, 2);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
     }
 
+    /* the metal, once the points have found their places */
+    let set = 0; gl.enable(gl.DEPTH_TEST);
+    for (const [s, at, R, amount] of [[st.a, A, Ra, 1 - st.t / 0.28 - st.scatter / 0.4], [st.b, B, Rb, st.a === st.b ? 0 : (st.t - 0.74) / 0.26]]) {
+      const on = clamp(amount); if (!on || !SOLIDS[s.form]) continue;
+      const m = solid(s.form), u = metal.u; set = Math.max(set, on);
+      gl.useProgram(metal.p); gl.disable(gl.BLEND); only(-1); attr(0, m.pos, 3); attr(1, m.nor, 3); attr(3, m.uv, 2);
+      gl.uniformMatrix3fv(u.uRa, false, R); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, at.x, at.y); gl.uniform1f(u.uK1, at.k); gl.uniform1f(u.uSolid, on); gl.uniform1f(u.uTime, time);
+      gl.uniform2f(u.uLines, ...LINES[s.form]); gl.uniform2f(u.uLook, px * 0.5 + 0.12 * Math.sin(time * 0.4), py * 0.12);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.tri); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+      gl.enable(gl.BLEND);
+    }
+
     /* the points */
+    gl.depthMask(false);
     if (st.alpha > 0.01) {
       gl.useProgram(point.p); const u = point.u, n = Math.floor(COUNT * detail);
-      gl.blendFunc(gl.ONE, gl.ONE); gl.disableVertexAttribArray(3);
+      gl.blendFunc(gl.ONE, gl.ONE); only(-1);
       attr(0, make(st.a.form), 4); attr(1, make(st.b.form), 4); attr(2, seedBuf, 4);
       gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniformMatrix3fv(u.uRb, false, Rb);
       gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uCb, B.x, B.y); gl.uniform2f(u.uK, A.k, B.k);
-      gl.uniform2f(u.uPhoto, st.a.photo ? 1 : 0, 0); gl.uniform2f(u.uSat, st.a.form === "face" ? (st.a.photo ? 0.55 : 0.42) : 1, st.b.form === "face" ? (st.b.photo ? 0.55 : 0.42) : 1);
+      gl.uniform2f(u.uPhoto, st.a.photo ? 1 : 0, 0);
       const intro = still ? 0 : 1 - ease(clamp(age / 2.6));
       gl.uniform1f(u.uT, st.t); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uScatter, Math.max(st.scatter, intro * 1.4)); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uDpr, dpr);
-      gl.uniform1f(u.uSize, clamp(Math.max(A.k, B.k) / 330, 0.8, 1.35) * 1.5); gl.uniform1f(u.uAlpha, st.alpha * 0.85 / Math.sqrt(detail) * clamp(age / 0.8));
+      gl.uniform1f(u.uSize, clamp(Math.max(A.k, B.k) / 330, 0.8, 1.35) * 1.5); gl.uniform1f(u.uAlpha, st.alpha * (0.85 - 0.5 * set) / Math.sqrt(detail) * clamp(age / 0.8));
       gl.uniform1f(u.uGlow, 0); gl.drawArrays(gl.POINTS, 0, n);
       gl.uniform1f(u.uGlow, 1); gl.drawArrays(gl.POINTS, 0, Math.floor(n / 9));
     }
+    gl.disable(gl.DEPTH_TEST);
   }
 
   function loop(now) {
@@ -401,7 +536,7 @@ async function start() {
   requestAnimationFrame(loop);
   /* build the other forms while nothing else is happening */
   const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
-  ["belief", "index", "riemann"].forEach(f => idle(() => make(f)));
+  ["belief", "index", "riemann"].forEach(f => { idle(() => make(f)); idle(() => solid(f)); });
 }
 start().catch(err => { console.warn("Scene off:", err); root.classList.remove("gl"); root.classList.add("no-gl"); });
 })();
