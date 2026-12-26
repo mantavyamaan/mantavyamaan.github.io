@@ -187,7 +187,7 @@ void main() {
 const root = document.documentElement, canvas = document.getElementById("field");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-if (!gl) { root.classList.add("no-gl"); return; }
+if (!gl) { document.title = "no webgl2 " + !!canvas.getContext("webgl"); root.classList.add("no-gl"); return; }
 
 const small = Math.min(innerWidth, innerHeight) < 640;
 const COUNT = small ? 34000 : 80000;
@@ -377,5 +377,5 @@ async function start() {
   const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
   ["belief", "index", "riemann"].forEach(f => idle(() => make(f)));
 }
-start().catch(err => { console.warn("Scene off:", err); root.classList.remove("gl"); root.classList.add("no-gl"); });
+start().catch(err => { console.warn("Scene off:", err); document.title = "ERR " + err.message; root.classList.remove("gl"); root.classList.add("no-gl"); });
 })();
