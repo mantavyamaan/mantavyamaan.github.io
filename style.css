@@ -227,11 +227,11 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .dialring b { font: 660 1.42rem var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
 .goes span { display: block; color: var(--muted); font-size: 0.96rem; line-height: 1.4; }
 .goes b { display: block; width: fit-content; font: 690 2.4rem/1.15 var(--display); font-stretch: 122%; letter-spacing: -0.045em; padding-right: 0.08em; }
-.because { grid-column: 1 / -1; color: var(--muted); font-size: 1rem; line-height: 1.5; min-height: 4.5em; opacity: 0.2; transition: opacity 0.5s; }
-.ready .because { opacity: 1; }
+.because { grid-column: 1 / -1; color: var(--muted); font-size: 1rem; line-height: 1.5; min-height: 4.5em; }
 #flag { color: #fff; }
 #flag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin: 0 7px 1px 2px; }
 #flag.low::before { background: var(--amber); }
+#flag.busy::before { background: #fff; animation: beat 0.9s ease-out infinite; }
 .result .again { grid-column: 1 / -1; position: relative; z-index: 1; }
 .legend { margin-top: 38px; color: var(--muted); max-width: 62em; }
 .legend b { color: #fff; font-weight: 600; }

@@ -314,10 +314,10 @@ function words(final) {
   const m = models[best], p = wins[best] / DRAWS;
   $("pick").textContent = m.name; $("pick-note").textContent = m.note;
   $("sure").textContent = Math.round(p * 100) + "%"; $("ring").style.strokeDashoffset = 100 - 100 * p;
-  $("arena-result").classList.toggle("ready", final);
-  if (!final) return;
   const next = models.filter(x => !x.out && x !== m).sort((a, b) => b.utility - a.utility)[0];
   $("why").textContent = `It scores ${m.utility.toFixed(2)}, ahead of ${next.name} at ${next.utility.toFixed(2)}.`;
+  $("flag").classList.toggle("busy", !final);
+  if (!final) { $("flag").textContent = "Now testing that choice 1,500 times."; return; }
   $("flag").textContent = p < SURE ? "Under 55%, so the router asks a person to check." : "Over 55%, so the router sends it without a check.";
   $("flag").classList.toggle("low", p < SURE);
   $("arena-say").textContent = `The request goes to ${m.name}. It wins ${Math.round(p * 100)}% of 1,500 simulated draws. ${$("flag").textContent}`;
