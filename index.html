@@ -4,13 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mantavya Maan — Mathematics & AI Portfolio</title>
-<script>document.documentElement.classList.add("js");</script>
 
-<meta name="description" content="Mantavya Maan — 4th year Mathematics undergraduate at IIT Bombay. I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.">
+<meta name="description" content="Mantavya Maan, 4th-year Mathematics undergraduate at IIT Bombay. I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.">
 <meta name="author" content="Mantavya Maan">
-<meta name="keywords" content="Mantavya Maan, IIT Bombay, Mathematics, Machine Learning, LLM, RAG, Data Analytics, AI, Portfolio">
 
-<link rel="canonical" href="https://mantavyamaan.github.io/" />
+<link rel="canonical" href="https://mantavyamaan.github.io/">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -19,9 +17,9 @@
   "url": "https://mantavyamaan.github.io/",
   "image": "https://mantavyamaan.github.io/me.jpg",
   "jobTitle": "Mathematics & AI Engineering Undergraduate",
-  "alumniOf": {
+  "affiliation": {
     "@type": "CollegeOrUniversity",
-    "name": "Indian Institute of Technology, Bombay",
+    "name": "Indian Institute of Technology Bombay",
     "sameAs": "https://www.iitb.ac.in/"
   },
   "sameAs": [
@@ -34,1439 +32,777 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mantavyamaan.github.io/">
 <meta property="og:title" content="Mantavya Maan — Mathematics & AI Portfolio">
-<meta property="og:description" content="4th year Mathematics undergraduate at IIT Bombay. I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.">
+<meta property="og:description" content="4th-year Mathematics undergraduate at IIT Bombay. I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.">
 <meta property="og:image" content="https://mantavyamaan.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mantavya Maan — Mathematics & AI, IIT Bombay">
-
+<meta property="og:image:alt" content="Mantavya Maan, Mathematics and AI, IIT Bombay">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mantavya Maan — Mathematics & AI Portfolio">
-<meta name="twitter:description" content="4th year Mathematics undergraduate at IIT Bombay. I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.">
-<meta name="twitter:image" content="https://mantavyamaan.github.io/og-image.jpg">
 
 <meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23d1d5db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial, sans-serif' font-size='30' font-weight='700' fill='%23000000' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
 
-<link rel="preload" as="image" href="me.jpg">
+<link rel="preload" as="image" href="me.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ─── RESET & VARIABLES ─────────────────────────────────────── */
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+/* ─── BASE ─────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
 
-  :root {
-    --accent:       #f3f4f6;
-    --accent-light: #ffffff;
-    --accent-2:     #d1d5db;
-    --accent-3:     #9ca3af;
-    --accent-dim:   rgba(255, 255, 255, 0.1);
-    --accent-glow:  rgba(255, 255, 255, 0.2);
-    --bg:           #050505;
-    --bg2:          #0a0a0a;
-    --card:         #0f1115;
-    --card2:        #161a20;
-    --border:       rgba(255,255,255,0.06);
-    --border-hover: rgba(255,255,255,0.3);
-    --text:         #f9fafb;
-    --text2:        #a1a1aa;
-    --text3:        #71717a;
-    --radius:       14px;
-    --radius-lg:    20px;
-  }
+:root {
+  color-scheme: dark;
+  --bg: #050505;
+  --panel: #0d0e11;
+  --panel-2: #15171b;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --white: #ffffff;
+  --text: #f4f4f5;
+  --muted: #b4b4bd;
+  --quiet: #8f8f9a;
+  --green: #22c55e;
+  --amber: #f5b83d;
+  --radius: 18px;
+  --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
 
-  /* Increase text brightness on mobile */
-  @media (max-width: 768px) {
-    :root {
-      --text2: #e4e4e7;
-      --text3: #d4d4d8;
-    }
-  }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  font: 400 1.0625rem/1.65 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text);
+  overflow-x: clip; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: rgba(255, 255, 255, 0.25); }
+:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 6px; }
 
-  html { scroll-behavior: smooth; font-size: 16px; }
+.wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 16px; border-radius: 8px; font-weight: 600; }
+.skip:focus { top: 12px; }
 
-  body {
-    font-family: 'Inter', system-ui, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.75;
-    overflow-x: hidden;
-    cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 2L22 11.5L13.5 13.5L9 22L4 2Z" fill="%23ffffff" stroke="%23333333" stroke-width="2" stroke-linejoin="round"/></svg>'), auto;
-  }
+/* ─── NAV ──────────────────────────────────────────────────── */
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(5, 5, 5, 0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.brand { display: flex; align-items: center; gap: 12px; font: 700 1.15rem var(--display); letter-spacing: -0.01em; }
+.brand span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font-size: 0.85rem; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.08); }
+.links { display: flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: 500; }
+.links a { padding: 8px 14px; border-radius: 8px; color: var(--muted); transition: color 0.2s; }
+.links a:hover, .links a[aria-current] { color: var(--white); }
+.links .cta { margin-left: 8px; background: var(--white); color: #000; font-weight: 600; }
+.links .cta:hover { background: #dcdce0; color: #000; }
+.menu { display: none; width: 44px; height: 44px; margin-right: -10px; place-items: center; }
+.menu i { display: block; width: 22px; height: 2px; background: currentColor; border-radius: 2px; transition: transform 0.25s; }
+.menu i + i { margin-top: 7px; }
+.menu[aria-expanded="true"] i:first-child { transform: translateY(4.5px) rotate(45deg); }
+.menu[aria-expanded="true"] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
 
-  a { color: var(--accent); text-decoration: none; }
-  img { display: block; max-width: 100%; }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* ─── HERO ─────────────────────────────────────────────────── */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: radial-gradient(60% 90% at 74% 45%, #17181b 0%, #0c0d0f 55%, var(--bg) 100%); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr); align-items: center; min-height: min(calc(100svh - 69px), 780px); }
+.intro { padding-block: 64px; position: relative; z-index: 2; }
+.open { display: inline-flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 500; padding: 7px 16px 7px 14px; border: 1px solid var(--line-strong); border-radius: 99px; background: rgba(5, 5, 5, 0.4); }
+.open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+h1 { font-size: clamp(2.9rem, 6.4vw, 5.1rem); font-weight: 700; line-height: 1; letter-spacing: -0.04em; margin: 26px 0 20px; }
+.role { font-size: 1.15rem; font-weight: 500; color: var(--muted); }
+.role b { font-weight: 600; color: var(--white); }
+.lead { font-size: clamp(1.15rem, 1.7vw, 1.35rem); line-height: 1.5; max-width: 30em; margin: 14px 0 34px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; min-height: 50px; padding: 0 26px; border-radius: 12px; font-weight: 600; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.solid { background: var(--white); color: #000; }
+.btn.solid:hover { background: #dcdce0; }
+.btn.ghost { border: 1px solid var(--line-strong); background: rgba(5, 5, 5, 0.35); }
+.btn.ghost:hover { border-color: var(--white); }
+.icons { display: flex; gap: 4px; }
+.icons a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: var(--muted); transition: color 0.2s, background 0.2s; }
+.icons a:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
+.portrait { align-self: end; justify-self: end; width: min(660px, 118%); margin-right: -70px; }
+.portrait img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%); mask-composite: intersect; }
 
-  ::selection { background: var(--accent-glow); color: #fff; }
+.facts { border-bottom: 1px solid var(--line); }
+.facts ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.facts li + li { border-left: 1px solid var(--line); }
+.facts a { display: block; height: 100%; padding: 26px 24px; transition: background 0.2s; }
+.facts li:first-child a { padding-left: 0; }
+.facts a:hover { background: rgba(255, 255, 255, 0.04); }
+.facts b { display: block; font: 700 2rem/1.1 var(--display); letter-spacing: -0.03em; }
+.facts span { color: var(--muted); font-size: 0.95rem; line-height: 1.4; display: block; margin-top: 4px; }
 
-  /* ─── ACCESSIBILITY ─────────────────────────────────────────── */
-  *:focus-visible {
-    outline: 2px solid var(--accent-light);
-    outline-offset: 4px;
-    border-radius: 4px;
-  }
-  .skip-link {
-    position: absolute; left: 16px; top: -60px; z-index: 10000;
-    background: #fff; color: #000; padding: 8px 14px; border-radius: 8px; font-weight: 600;
-  }
-  .skip-link:focus { top: 12px; }
+/* ─── SECTIONS ─────────────────────────────────────────────── */
+section { padding-block: clamp(72px, 9vw, 120px); }
+section + section { border-top: 1px solid var(--line); }
+h2 { font-size: clamp(2.2rem, 4.2vw, 3.3rem); font-weight: 700; letter-spacing: -0.035em; }
+.sub { color: var(--muted); font-size: 1.12rem; max-width: 38em; margin-top: 14px; }
 
-  .fixed-bg {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100vh;
-    background: url('me.jpg') center/cover no-repeat;
-    z-index: -2;
-    pointer-events: none;
-  }
+/* ─── PROJECTS ─────────────────────────────────────────────── */
+.feature { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 56px; align-items: center; margin-top: 56px; }
+h3 { font-size: 1.55rem; font-weight: 700; }
+.feature h3 { font-size: clamp(1.8rem, 2.8vw, 2.3rem); }
+.kind { color: var(--quiet); font-size: 0.95rem; font-weight: 500; margin-bottom: 8px; }
+.what { color: var(--muted); margin-top: 14px; }
+.stack { color: var(--quiet); font-size: 0.93rem; margin-top: 16px; }
+.points { margin-top: 20px; display: grid; gap: 9px; color: var(--muted); }
+.points li { padding-left: 22px; position: relative; }
+.points li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 10px; height: 2px; background: var(--white); border-radius: 2px; }
+.points b { color: var(--white); font-weight: 600; }
+.go { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; font-weight: 600; }
+.go a { display: inline-flex; align-items: center; min-height: 40px; border-bottom: 1px solid transparent; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 6px; transition: text-decoration-color 0.2s; }
+.go a:hover { text-decoration-color: var(--white); }
+.go .code { color: var(--muted); }
 
-  /* ─── SCROLLBAR ─────────────────────────────────────────────── */
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb {
-    background: linear-gradient(var(--accent), var(--accent-2));
-    border-radius: 4px;
-  }
+/* the router that runs on this page */
+.router { background: var(--panel); border: 1px solid var(--line-strong); border-radius: 22px; padding: 26px; }
+.router h4 { font: 600 1.2rem var(--display); letter-spacing: -0.01em; }
+.seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 16px 0 18px; padding: 4px; border-radius: 12px; background: #000; border: 1px solid var(--line); }
+.seg button { min-height: 44px; border-radius: 9px; font-size: 0.93rem; font-weight: 600; color: var(--muted); transition: background 0.2s, color 0.2s; }
+.seg button:hover { color: var(--white); }
+.seg button[aria-pressed="true"] { background: var(--white); color: #000; }
+.seen { display: flex; align-items: center; gap: 16px; font-size: 0.93rem; color: var(--muted); }
+.seen output { color: var(--white); font-weight: 600; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2ch; }
+.seen input { flex: 1; accent-color: #fff; height: 28px; cursor: pointer; }
+.rows { margin-top: 14px; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 128px; gap: 16px; align-items: center; height: 58px; border-bottom: 1px solid var(--line); }
+.row .name { font-weight: 600; font-size: 0.97rem; line-height: 1.25; }
+.row .name small { display: block; font-weight: 400; font-size: 0.82rem; color: var(--quiet); }
+.row svg { width: 100%; height: 50px; align-self: end; overflow: visible; }
+.row path { fill: rgba(255, 255, 255, 0.07); stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill 0.3s, stroke 0.3s; }
+.row .win { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 10px; align-items: center; font-size: 0.95rem; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.row .bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.row .bar i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: rgba(255, 255, 255, 0.5); border-radius: 4px; }
+.row.best path { fill: rgba(255, 255, 255, 0.9); stroke: #fff; }
+.row.best .bar i { background: #fff; }
+.row.best .win { color: #fff; font-weight: 600; }
+.row.out { color: var(--quiet); }
+.row.out path { fill: none; stroke-dasharray: 3 4; stroke: rgba(255, 255, 255, 0.28); }
+.row.out .win { display: block; font-size: 0.85rem; line-height: 1.25; color: var(--quiet); }
+.axis { display: grid; grid-template-columns: 118px minmax(0, 1fr) 128px; gap: 16px; color: var(--quiet); font-size: 0.84rem; padding-top: 14px; }
+.axis span:last-child { text-align: right; }
+.verdict { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 20px; min-height: 58px; }
+.verdict p { font-size: 1.02rem; line-height: 1.45; }
+.verdict b { font-weight: 600; }
+.verdict .flag { display: block; color: var(--muted); font-size: 0.93rem; }
+.verdict .flag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 1px; }
+.verdict .flag.low::before { background: var(--amber); }
+.again { flex: none; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-strong); font-weight: 600; font-size: 0.93rem; }
+.again:hover { border-color: #fff; }
+.fine { color: var(--quiet); font-size: 0.88rem; line-height: 1.5; margin-top: 14px; }
 
-  /* ─── PAGE BACKGROUND FADE ──────────────────────────────────── */
-  #page {
-    background: linear-gradient(180deg, rgba(5,5,5,0.07) 0vh, rgba(5,5,5,0.92) 120vh, rgba(5,5,5,0.98) 100%);
-  }
+.shot { display: block; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); transition: border-color 0.25s; }
+a.shot:hover { border-color: var(--line-strong); }
+.shot img { width: 100%; height: auto; }
+.suite { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 56px; align-items: center; margin-top: clamp(72px, 8vw, 104px); }
+.tries { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.tries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); transition: border-color 0.2s; }
+.tries li:hover { border-color: var(--line-strong); }
+.tries a { display: flex; align-items: center; min-height: 48px; padding: 0 14px; font-weight: 600; font-size: 0.97rem; }
+.tries .code { color: var(--quiet); font-weight: 500; font-size: 0.88rem; border-left: 1px solid var(--line); }
+.tries a:hover { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
 
-  /* ─── SCROLL PROGRESS BAR ───────────────────────────────────── */
-  #scroll-progress {
-    position: fixed; top: 0; left: 0; height: 3px; width: 100%;
-    transform: scaleX(0); transform-origin: left;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
-    z-index: 9999;
-    box-shadow: 0 0 12px var(--accent-glow);
-  }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: clamp(72px, 8vw, 104px); }
+.card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.card .art { aspect-ratio: 16 / 8.6; border-bottom: 1px solid var(--line); background: #08090b; overflow: hidden; }
+.card .art img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.card .art svg { width: 100%; height: 100%; }
+.card .body { padding: 26px 28px 22px; display: flex; flex-direction: column; flex: 1; }
+.card .go { margin-top: auto; padding-top: 16px; }
 
-  /* ─── CANVAS BACKGROUND ─────────────────────────────────────── */
-  #particle-canvas {
-    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0;
-    pointer-events: none;
-  }
+/* line drawings on the cards */
+.d-box { fill: #15171b; stroke: rgba(255, 255, 255, 0.3); }
+.d-hot { fill: #fff; }
+.d-line { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; }
+.d-flow { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 5 9; animation: flow 1.4s linear infinite; }
+.d-t { font: 500 14px 'Inter', sans-serif; fill: #f4f4f5; }
+.d-k { font: 600 14px 'Inter', sans-serif; fill: #050505; }
+.d-s { font: 400 12.5px 'Inter', sans-serif; fill: #a1a1ab; }
+.d-m { text-anchor: middle; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
 
-  /* ─── NOISE OVERLAY ─────────────────────────────────────────── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 0; opacity: 0.4;
-  }
+/* ─── EXPERIENCE ───────────────────────────────────────────── */
+.jobs { margin-top: 48px; }
+.job { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px; padding-block: 34px; border-top: 1px solid var(--line); }
+.job:last-child { border-bottom: 1px solid var(--line); }
+.job time { color: var(--quiet); font-size: 0.97rem; display: block; margin-top: 6px; }
+.job h3 span { display: block; font: 500 1.02rem/1.5 'Inter', sans-serif; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+.job .points { margin-top: 0; }
 
-  /* ─── LAYOUT ────────────────────────────────────────────────── */
-  .container { max-width: 1060px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+/* ─── SKILLS AND EDUCATION ─────────────────────────────────── */
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; margin-top: 40px; }
+.skills > div { padding-block: 26px; border-top: 1px solid var(--line); }
+.skills h3 { font-size: 1.2rem; }
+.skills p { color: var(--muted); margin-top: 8px; }
+.skills .used { font-size: 0.93rem; color: var(--quiet); }
+.skills .used a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.skills .used a:hover { text-decoration-color: #fff; }
 
-  /* ─── ANIMATED GRID BG ──────────────────────────────────────── */
-  .grid-bg {
-    position: fixed; inset: 0; z-index: 0;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-    background-size: 60px 60px;
-    pointer-events: none;
-    animation: grid-pan 25s linear infinite;
-  }
-  @keyframes grid-pan {
-    from { background-position: 0 0; }
-    to   { background-position: 60px 60px; }
-  }
+.study { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 56px; }
+.study .sub { margin-top: 20px; }
+.study dl { border-top: 1px solid var(--line); }
+.study dl div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; padding-block: 20px; border-bottom: 1px solid var(--line); }
+.study dt { color: var(--quiet); }
+.study dd b { font: 600 1.15rem/1.35 var(--display); display: block; }
+.study dd { color: var(--muted); }
+.study dd b { color: var(--white); }
 
-  /* floating ambient orbs */
-  .orb {
-    position: fixed; border-radius: 50%;
-    filter: blur(90px); z-index: 0; pointer-events: none;
-    opacity: 0.35;
-  }
-  .orb.o1 { width: 420px; height: 420px; background: var(--accent); top: -120px; left: -120px; animation: drift1 18s ease-in-out infinite; }
-  .orb.o2 { width: 360px; height: 360px; background: var(--accent-2); bottom: -120px; right: -100px; animation: drift2 22s ease-in-out infinite; }
-  .orb.o3 { width: 300px; height: 300px; background: var(--accent-3); top: 40%; right: 20%; opacity: 0.18; animation: drift1 26s ease-in-out infinite reverse; }
-  @keyframes drift1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(80px,60px); } }
-  @keyframes drift2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-70px,-50px); } }
+/* ─── CONTACT ──────────────────────────────────────────────── */
+.contact { background: linear-gradient(180deg, #0c0d0f, var(--bg)); }
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 34px; }
+.mail > a { font: 600 clamp(1.25rem, 3.6vw, 2.35rem)/1.2 var(--display); letter-spacing: -0.025em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--line-strong); text-underline-offset: 8px; transition: text-decoration-color 0.2s; }
+.mail > a:hover { text-decoration-color: #fff; }
+.more { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
 
-  /* ─── NAV ────────────────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 200;
-    background: rgba(6,7,16,0.6);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border-bottom: 1px solid var(--border);
-    transition: box-shadow 0.3s;
-  }
-  nav.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
-  nav .container { display: flex; justify-content: space-between; align-items: center; height: 68px; }
+footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--quiet); font-size: 0.92rem; }
 
-  .nav-logo-container {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: inherit;
-  }
-  .nav-brand-icon {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 800; font-size: 0.85rem;
-    width: 32px; height: 32px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    color: #ffffff;
-    text-shadow: 0 0 6px rgba(255,255,255,0.8);
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 0 12px rgba(255,255,255,0.3), inset 0 0 6px rgba(255,255,255,0.2);
-  }
-
-  .nav-logo {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; font-size: 1.25rem;
-    background: linear-gradient(135deg, #fff 20%, var(--accent-light) 60%, var(--accent-3));
-    background-size: 200% auto;
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: shimmer 5s linear infinite;
-  }
-  @keyframes shimmer { to { background-position: 200% center; } }
-
-  .nav-links { display: flex; gap: 4px; align-items: center; }
-  .nav-links a {
-    color: var(--text2); font-size: 0.9rem; font-weight: 500;
-    padding: 6px 14px; border-radius: 8px;
-    transition: color 0.2s;
-    position: relative;
-  }
-  /* smooth sliding underline */
-  .nav-links a:not(.nav-cta)::after {
-    content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px;
-    background: var(--accent); border-radius: 2px;
-    transform: scaleX(0); transform-origin: left;
-    transition: transform 0.3s ease;
-  }
-  .nav-links a:not(.nav-cta):hover { color: var(--text); }
-  .nav-links a:not(.nav-cta):hover::after,
-  .nav-links a:not(.nav-cta).active::after { transform: scaleX(1); }
-  .nav-links a.active { color: var(--text); }
-
-  .nav-cta {
-    background: var(--accent) !important;
-    color: #000 !important;
-    padding: 7px 18px !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
-    transition: opacity 0.2s, transform 0.2s !important;
-  }
-  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); background: var(--accent) !important; }
-
-  .hamburger {
-    display: none; flex-direction: column; justify-content: center; gap: 5px;
-    width: 40px; height: 40px; padding: 9px; border-radius: 8px;
-  }
-  .hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.3s, opacity 0.3s; }
-  .hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-  .hamburger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  /* ─── RIPPLE ────────────────────────────────────────────────── */
-  .ripple-host { position: relative; overflow: hidden; }
-  .ripple {
-    position: absolute; border-radius: 50%;
-    background: rgba(255,255,255,0.35);
-    transform: translate(-50%,-50%) scale(0);
-    animation: ripple-anim 0.6s ease-out forwards;
-    pointer-events: none;
-  }
-  @keyframes ripple-anim { to { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
-
-  /* ─── HERO ───────────────────────────────────────────────────── */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 80px 0 60px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; }
-
-  /* KINETIC STAGGERED REVEAL */
-  .hero-inner > * {
-    opacity: 0;
-    animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  .hero-inner .status-badge { animation-delay: 0.05s; }
-  .hero-inner h1 { animation-delay: 0.15s; }
-  .hero-inner .hero-role { animation-delay: 0.25s; }
-  .hero-inner .hero-tagline { animation-delay: 0.35s; }
-  .hero-inner .hero-btns { animation-delay: 0.45s; }
-
-  @keyframes hero-fade-up {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .status-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.15);
-    padding: 6px 16px; border-radius: 100px;
-    font-size: 0.85rem; color: #fff; font-weight: 500;
-    margin-bottom: 22px;
-    transition: border-color 0.3s, transform 0.3s;
-  }
-  .status-badge:hover { border-color: var(--border-hover); transform: translateY(-2px); }
-  .status-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: #22c55e; box-shadow: 0 0 8px #22c55e;
-    animation: blink 1.8s ease-in-out infinite;
-  }
-  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-  .hero h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(2.8rem, 6vw, 4.8rem);
-    font-weight: 800; line-height: 1.1; letter-spacing: -0.03em;
-    margin-bottom: 14px;
-    text-shadow: 0 2px 30px rgba(0,0,0,0.6);
-  }
-  .hero h1 .name-accent {
-    background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent-2) 50%, var(--accent) 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: shimmer 4s linear infinite;
-    display: inline-block;
-  }
-
-  .hero-role { font-size: 1.15rem; color: var(--text2); font-weight: 500; margin-bottom: 20px; min-height: 1.6em; }
-  .hero-role span { color: var(--accent-light); }
-  .type-caret { display: inline-block; width: 2px; height: 1.1em; background: var(--accent-light); margin-left: 2px; vertical-align: -0.15em; animation: caret 0.8s steps(1) infinite; }
-  @keyframes caret { 50% { opacity: 0; } }
-
-  .hero-tagline { color: var(--text2); font-size: 1.05rem; max-width: 560px; margin: 0 auto 36px; }
-
-  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 13px 28px; border-radius: 10px;
-    font-weight: 600; font-size: 0.95rem;
-    transition: transform 0.15s ease, box-shadow 0.2s, opacity 0.2s;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, #ffffff, #d1d5db);
-    color: #000; box-shadow: 0 4px 20px var(--accent-glow);
-  }
-  .btn-primary:hover { box-shadow: 0 8px 30px var(--accent-glow); color: #000; }
-  .btn-outline { background: rgba(0,0,0,0.25); border: 1px solid var(--border-hover); color: var(--accent-light); }
-  .btn-outline:hover { background: var(--accent-dim); color: var(--accent-light); }
-
-  .scroll-hint {
-    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    color: var(--text3); font-size: 0.75rem; letter-spacing: 0.1em;
-    animation: float 2.5s ease-in-out infinite;
-  }
-  .scroll-hint svg { opacity: 0.5; }
-  @keyframes float { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(6px); } }
-
-  /* ─── SECTION STYLES ─────────────────────────────────────────── */
-  section { padding: 90px 0; position: relative; scroll-margin-top: 68px; }
-  section + section { border-top: 1px solid var(--border); }
-
-  .section-label {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 14px;
-  }
-  .section-label::before { content: ''; display: block; width: 20px; height: 2px; background: var(--accent); }
-
-  .section-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
-    font-weight: 700; letter-spacing: -0.02em;
-    margin-bottom: 14px; line-height: 1.15;
-  }
-  .section-title span { color: var(--accent-light); }
-
-  .section-sub { color: var(--text2); font-size: 1rem; max-width: 600px; margin-bottom: 52px; }
-
-  .section-header { margin-bottom: 52px; }
-  .section-header.centered { text-align: center; }
-  .section-header.centered .section-label { justify-content: center; }
-  .section-header.centered .section-sub { margin: 0 auto 0; }
-
-  /* shared glass card */
-  .glass {
-    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: var(--radius-lg);
-  }
-
-  /* ─── ABOUT ──────────────────────────────────────────────────── */
-  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .about-text-block p { color: var(--text2); font-size: 1rem; line-height: 1.85; margin-bottom: 18px; }
-  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-  .stat-card {
-    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: var(--radius);
-    padding: 22px 20px;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    color: inherit;
-    text-decoration: none;
-    display: block;
-  }
-  .stat-card:hover {
-    border-color: rgba(255,255,255,0.2);
-    box-shadow: 0 16px 40px rgba(0,0,0,0.8), 0 0 20px rgba(255,255,255,0.03);
-    transform: translateY(-4px);
-    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
-  }
-  .stat-card .stat-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 2rem; font-weight: 700;
-    color: var(--accent-light); line-height: 1; margin-bottom: 4px;
-  }
-  .stat-card .stat-label { font-size: 0.82rem; color: var(--text3); font-weight: 500; }
-
-  /* ─── EDUCATION ──────────────────────────────────────────────── */
-  .edu-grid { display: grid; grid-template-columns: 1fr; max-width: 640px; }
-  .edu-card { padding: 30px; }
-  .edu-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 6px; }
-  .edu-degree { color: var(--text2); font-size: 0.98rem; margin-bottom: 4px; }
-  .edu-minor { color: var(--text3); font-size: 0.9rem; margin-bottom: 22px; }
-  .edu-facts { display: flex; flex-wrap: wrap; gap: 12px; }
-  .edu-fact { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 16px; }
-  .edu-fact b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; color: #fff; line-height: 1.2; }
-  .edu-fact span { font-size: 0.78rem; color: var(--text3); font-weight: 500; }
-
-  /* ─── SKILLS ─────────────────────────────────────────────────── */
-  .skills-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  .skill-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.08);
-    color: var(--text2); padding: 10px 20px; border-radius: 100px;
-    font-size: 0.88rem; font-weight: 600;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .skill-pill:hover, .skill-pill[aria-expanded="true"] {
-    border-color: rgba(255,255,255,0.3); color: #fff;
-    background: rgba(255,255,255,0.08); transform: translateY(-4px) scale(1.05);
-    box-shadow: 0 8px 22px rgba(255,255,255,0.05);
-  }
-  .skill-pill.zap { animation: zap 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-  @keyframes zap { 0% { transform: scale(1); } 40% { transform: scale(1.15); background: #fff; color: #000; border-color: #fff; } 100% { transform: scale(1); } }
-
-  /* skill description popup */
-  .skill-desc {
-    max-width: 620px; margin: 28px auto 0;
-    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: var(--radius); padding: 20px 24px;
-    text-align: center;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    animation: desc-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .skill-desc[hidden] { display: none; }
-  @keyframes desc-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  .skill-desc .sd-title {
-    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
-    font-size: 1.05rem; color: var(--accent-light); margin-bottom: 6px;
-  }
-  .skill-desc .sd-body { color: var(--text2); font-size: 0.92rem; line-height: 1.7; }
-
-  /* ─── PROJECTS (GLASSMORPHISM) ───────────────────────────────── */
-  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-  .project-card {
-    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: var(--radius-lg); padding: 14px 14px 26px;
-    display: flex; flex-direction: column;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative; overflow: hidden;
-    color: inherit;
-  }
-  .project-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-    opacity: 0; transition: opacity 0.4s ease;
-  }
-  /* moving spotlight that follows the mouse */
-  .project-card .glare {
-    position: absolute; inset: 0; pointer-events: none; opacity: 0;
-    background: radial-gradient(400px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.08), transparent 50%);
-    transition: opacity 0.4s;
-    z-index: 1;
-  }
-  .project-card:hover {
-    border-color: rgba(255,255,255,0.2);
-    box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 40px rgba(255,255,255,0.03);
-    transform: translateY(-8px) scale(1.01);
-    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
-  }
-  .project-card:hover::before { opacity: 1; }
-  .project-card:hover .glare { opacity: 1; }
-
-  .project-shot {
-    display: block; position: relative; z-index: 2;
-    border-radius: 12px; overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.08);
-    aspect-ratio: 8 / 5; background: #0b0d12;
-    margin-bottom: 22px;
-  }
-  .project-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-  .project-card:hover .project-shot img { transform: scale(1.04); }
-  .shot-grid .q { position: absolute; width: 50%; height: 50%; display: flex; align-items: flex-end; justify-content: flex-start; padding: 8px; transition: background 0.25s, box-shadow 0.25s; }
-  .shot-grid .q-tl { top: 0; left: 0; } .shot-grid .q-tr { top: 0; right: 0; }
-  .shot-grid .q-bl { bottom: 0; left: 0; } .shot-grid .q-br { bottom: 0; right: 0; }
-  .shot-grid .q span { font-size: 0.72rem; font-weight: 600; color: #fff; background: rgba(10,12,18,0.85); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 3px 8px; opacity: 0; transform: translateY(4px); transition: opacity 0.25s, transform 0.25s; }
-  .shot-grid .q:hover { background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 2px var(--accent-3); }
-  .shot-grid .q:hover span { opacity: 1; transform: none; }
-  .project-card:hover .shot-grid img { transform: none; }
-  .project-body { padding: 0 18px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 2; }
-  .project-kicker { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-3); margin-bottom: 6px; }
-  .project-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 10px; color: #fff; }
-  .project-card p { color: var(--text2); font-size: 0.93rem; line-height: 1.7; margin-bottom: 20px; }
-  .project-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-  .project-tag { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.05); color: #fff; padding: 4px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em; }
-  .project-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text2); font-size: 0.9rem; font-weight: 600; transition: all 0.3s; }
-  .project-link:hover { gap: 10px; color: #fff; }
-  .project-links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: auto; }
-  .project-link-demo { color: #fff; }
-  .link-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 0.88rem; }
-  .link-row .lr-label { color: var(--text3); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; width: 100%; }
-  .link-row a { color: var(--text2); font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.15); }
-  .link-row a:hover { color: #fff; border-color: #fff; }
-  .link-rows { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
-
-  /* ─── EXPERIENCE (GLASSMORPHISM) ─────────────────────────────── */
-  .timeline { position: relative; }
-  .timeline::before {
-    content: ''; position: absolute; left: 20px; top: 0; bottom: 0;
-    width: 2px; background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
-    opacity: 0.8;
-  }
-  .job-card {
-    padding: 28px 28px 28px 68px;
-    margin-bottom: 22px; position: relative;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .job-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(255,255,255,0.2);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 30px rgba(255,255,255,0.03);
-  }
-  .job-dot {
-    position: absolute; left: 12px; top: 32px;
-    width: 18px; height: 18px; border-radius: 50%;
-    background: #fff; border: 3px solid var(--bg);
-    box-shadow: 0 0 12px rgba(255,255,255,0.3);
-  }
-  .job-card:hover .job-dot { animation: dot-pulse 1.5s ease infinite; }
-  @keyframes dot-pulse { 0%,100% { box-shadow: 0 0 12px rgba(255,255,255,0.3); } 50% { box-shadow: 0 0 22px #fff, 0 0 8px rgba(255,255,255,0.8); } }
-  .job-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 2px; }
-  .job-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; color: #fff; }
-  .job-date { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.05); color: #fff; padding: 3px 12px; border-radius: 100px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
-  .job-company { color: var(--text2); font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
-  .job-points { padding-left: 18px; color: var(--text2); font-size: 0.92rem; margin-bottom: 16px; }
-  .job-points li { margin-bottom: 6px; line-height: 1.7; }
-  .job-card .project-tags { margin-bottom: 0; }
-  .job-company { display: flex; align-items: center; gap: 10px; }
-  .job-toggle { display: none; }
-  .js .job-toggle {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
-    color: var(--text2); transition: color 0.2s, border-color 0.2s, background 0.2s;
-  }
-  .js .job-card { cursor: pointer; }
-  .js .job-card .job-details { cursor: auto; }
-  .job-card:hover .job-toggle { color: #fff; border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); }
-  .job-toggle svg { transition: transform 0.25s ease; }
-  .job-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .job-details { margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--border); animation: desc-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-  .job-details[hidden] { display: none; }
-  .job-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
-  .job-detail-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-light); margin-bottom: 8px; }
-  .job-detail-list { padding-left: 18px; color: var(--text2); font-size: 0.9rem; }
-  .job-detail-list li { margin-bottom: 5px; line-height: 1.65; }
-  @media (max-width: 768px) { .job-detail-grid { grid-template-columns: 1fr; } }
-
-  /* ─── CONTACT ────────────────────────────────────────────────── */
-  .contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .contact-intro { color: var(--text2); font-size: 0.95rem; line-height: 1.8; }
-  .contact-card {
-    padding: 32px;
-    box-shadow: 0 30px 60px rgba(0,0,0,0.8);
-  }
-  .contact-links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .contact-link {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255,255,255,0.08);
-    padding: 14px 16px; border-radius: var(--radius);
-    color: var(--text2); font-size: 0.88rem; font-weight: 600;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .contact-link:hover {
-    border-color: rgba(255,255,255,0.3); color: #fff;
-    background: rgba(255,255,255,0.08); transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(255,255,255,0.05);
-  }
-  .contact-link .icon { display: flex; align-items: center; font-size: 1.1rem; flex-shrink: 0; color: #fff; }
-
-  .contact-email-block {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    margin-bottom: 32px;
-  }
-  .contact-email-block p { color: var(--text2); margin-bottom: 4px; font-size: 0.95rem; }
-  .contact-email-block .big-text {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-    font-weight: 700; color: var(--text);
-    word-break: break-all;
-    background: linear-gradient(135deg, var(--text), var(--accent-light));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-    transition: transform 0.2s;
-  }
-  .contact-email-block .big-text:hover { transform: scale(1.03); }
-  .copy-toast {
-    position: absolute;
-    top: -24px;
-    font-size: 0.78rem; color: var(--accent-3);
-    opacity: 0;
-    transition: opacity 0.3s, transform 0.3s;
-    transform: translateY(10px);
-    pointer-events: none;
-  }
-  .copy-toast.show { opacity: 1; transform: translateY(0); }
-
-  /* ─── FOOTER ─────────────────────────────────────────────────── */
-  footer { border-top: 1px solid var(--border); padding: 36px 0; text-align: center; position: relative; z-index: 1; }
-  footer p { color: var(--text3); font-size: 0.82rem; }
-  footer a { color: var(--text3); transition: color 0.2s; }
-  footer a:hover { color: var(--accent-light); }
-
-  /* ─── FADE-IN (only hidden when JS is running) ───────────────── */
-  .js .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
-  .js .fade-up.visible { opacity: 1; transform: translateY(0); }
-
-  /* ─── RESPONSIVE ─────────────────────────────────────────────── */
-  @media (hover: none), (pointer: coarse) {
-    body { cursor: auto; }
-    .orb { animation: none; }
-    .grid-bg { animation: none; }
-  }
-  @media (max-width: 768px) {
-    .hero { min-height: calc(100vh + 100px); padding-bottom: 100px; }
-    .hero-btns { gap: 18px; }
-    .scroll-hint { bottom: 10px; }
-    .nav-links { display: none; }
-    .nav-links.open {
-      display: flex; flex-direction: column;
-      position: absolute; top: 68px; left: 0; right: 0;
-      background: rgba(6,7,16,0.97);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 28px 24px; gap: 4px; z-index: 200;
-    }
-    .hamburger { display: flex; }
-    .about-grid, .edu-grid, .contact-wrapper { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 2.4rem; }
-    .hero-btns { flex-direction: column; align-items: center; }
-    .about-stats { grid-template-columns: 1fr 1fr; }
-    .timeline::before { left: 8px; }
-    .job-card { padding: 24px 22px 24px 44px; }
-    .job-dot { left: 0; }
-    .contact-links-grid { grid-template-columns: 1fr; }
-    .edu-card { padding: 24px 22px; }
-  }
-  @media (max-width: 480px) {
-    .container { padding: 0 18px; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .hero { padding: 80px 0 60px; }
-  }
-
-  /* ─── REDUCED MOTION ─────────────────────────────────────────── */
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-    .hero-inner > * { opacity: 1; }
-    .js .fade-up { opacity: 1; transform: none; }
-    #particle-canvas, .orb { display: none; }
-  }
+/* ─── SMALLER SCREENS ──────────────────────────────────────── */
+@media (max-width: 960px) {
+  .feature, .suite, .study { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .suite .shot { order: 2; }
+  .facts ul { grid-template-columns: 1fr 1fr; }
+  .facts li:nth-child(3) { border-left: 0; }
+  .facts li:nth-child(3) a { padding-left: 0; }
+  .facts li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 800px) {
+  body { font-size: 1.03rem; }
+  .menu { display: grid; align-content: center; justify-items: center; }
+  .links { display: none; }
+  .links.on { display: grid; position: absolute; left: 0; right: 0; top: 68px; padding: 12px 24px 24px; background: #0a0a0b; border-bottom: 1px solid var(--line-strong); font-size: 1.1rem; }
+  .links.on a { padding: 13px 0; }
+  .links .cta { margin: 10px 0 0; text-align: center; border-radius: 12px; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .portrait { order: -1; justify-self: center; width: min(400px, 100%); margin: 0; }
+  .intro { padding-block: 0 48px; margin-top: -52px; }
+  .cards, .skills { grid-template-columns: minmax(0, 1fr); }
+  .job { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 36px); }
+  h1 { font-size: clamp(2.7rem, 13.2vw, 3.6rem); }
+  .actions .btn { flex: 1 1 auto; justify-content: center; }
+  .facts a { padding: 20px 14px; }
+  .facts b { font-size: 1.7rem; }
+  .router { padding: 20px 16px; margin-inline: -8px; }
+  .seg button { font-size: 0.86rem; }
+  .row, .axis { grid-template-columns: 84px minmax(0, 1fr) 56px; gap: 10px; }
+  .row .win { grid-template-columns: minmax(0, 1fr); }
+  .row .bar { display: none; }
+  .row .name small { display: none; }
+  .verdict { flex-direction: column; align-items: stretch; }
+  .seen { flex-wrap: wrap; gap: 4px 16px; }
+  .seen input { flex-basis: 100%; }
+  .tries { grid-template-columns: minmax(0, 1fr); }
+  .card .body { padding: 22px 20px 18px; }
+  .study dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .nav, .hero canvas, .router { display: none; }
+}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<div class="fixed-bg"></div>
+<a class="skip" href="#main">Skip to content</a>
 
-<div id="scroll-progress"></div>
-<div class="grid-bg"></div>
-<div class="orb o1"></div>
-<div class="orb o2"></div>
-<div class="orb o3"></div>
-<canvas id="particle-canvas" aria-hidden="true"></canvas>
-
-<div id="page">
-
-<nav id="navbar" aria-label="Main">
-  <div class="container">
-    <a class="nav-logo-container" href="#home" aria-label="Mantavya Maan, back to top">
-      <div class="nav-brand-icon" aria-hidden="true">MM</div>
-      <div class="nav-logo">Mantavya Maan</div>
-    </a>
-    <div class="nav-links" id="nav-links">
-      <a href="#about">About</a>
-      <a href="#education">Education</a>
-      <a href="#skills">Skills</a>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Mantavya Maan, back to top"><span aria-hidden="true">MM</span>Mantavya Maan</a>
+    <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+    <div class="links" id="links">
       <a href="#projects">Projects</a>
       <a href="#experience">Experience</a>
-      <a href="#contact" class="nav-cta">Contact</a>
+      <a href="#skills">Skills</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a class="cta" href="mantavya_resume.pdf" target="_blank" rel="noopener">Resume</a>
     </div>
-    <button class="hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links" type="button">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </nav>
 
 <main id="main">
 
-<section class="hero" id="home">
-  <div class="container">
-    <div class="hero-inner">
-      <div class="status-badge">
-        <span class="status-dot"></span>
-        Open to Internships &amp; Collaborations
-      </div>
-
-      <h1>
-        Hi, I'm <span class="name-accent">Mantavya Maan</span>
-      </h1>
-      <p class="hero-role" id="hero-role">4th Year Mathematics Undergraduate · <span>IIT Bombay</span></p>
-      <p class="hero-tagline">
-        I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.
-      </p>
-
-      <div class="hero-btns">
-        <a class="btn btn-primary ripple-host" data-magnetic href="mantavya_resume.pdf" target="_blank" rel="noopener">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
-          Resume
-        </a>
-        <a class="btn btn-outline ripple-host" data-magnetic href="#contact">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Get in Touch
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="scroll-hint" aria-hidden="true">
-    <span>Scroll</span>
-    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-  </div>
-</section>
-
-<section id="about">
-  <div class="container">
-    <div class="about-grid">
-      <div class="about-text-block fade-up">
-        <div class="section-label">About Me</div>
-        <h2 class="section-title">Turning <span>equations</span> into impact</h2>
-        <p>
-          I'm a Mathematics undergraduate at IIT Bombay working on AI systems, mathematical modeling and data analytics.
-        </p>
-        <p>
-          I like taking the math seriously — Bayesian inference, optimization, probabilistic models — and turning it into software people can use: LLM routers, retrieval pipelines and explainable scoring models.
-        </p>
-      </div>
-
-      <div class="about-stats fade-up">
-        <a class="stat-card" href="#experience">
-          <div class="stat-num" data-count="3" data-suffix="+">3+</div>
-          <div class="stat-label">Internships Completed</div>
-        </a>
-        <a class="stat-card" href="https://github.com/mantavyamaan?tab=repositories" target="_blank" rel="noopener">
-          <div class="stat-num" data-count="15" data-suffix="+">15+</div>
-          <div class="stat-label">Projects on GitHub</div>
-        </a>
-        <a class="stat-card" href="#education">
-          <div class="stat-num">IIT</div>
-          <div class="stat-label">Bombay · Mathematics</div>
-        </a>
-        <a class="stat-card" href="#projects">
-          <div class="stat-num" data-count="100" data-suffix="+">100+</div>
-          <div class="stat-label">LLMs Routed by My Systems</div>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="education">
-  <div class="container">
-    <div class="section-header fade-up">
-      <div class="section-label">Education</div>
-      <h2 class="section-title">Academic <span>Background</span></h2>
-    </div>
-    <div class="edu-grid">
-      <div class="edu-card glass fade-up">
-        <h3>Indian Institute of Technology Bombay</h3>
-        <p class="edu-degree">B.S. in Mathematics</p>
-        <p class="edu-minor">Minor in Game Theory and Logic, Department of Computer Science and Engineering</p>
-        <div class="edu-facts">
-          <div class="edu-fact"><b>May 2027</b><span>Expected graduation</span></div>
+<!-- ─── HERO ─────────────────────────────────────────────── -->
+<div class="hero" id="home">
+  <canvas id="waves" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="intro">
+      <p class="open">Open to internships &amp; collaborations</p>
+      <h1>Hi, I'm Mantavya Maan</h1>
+      <p class="role">4th-year Mathematics undergraduate, <b>IIT Bombay</b></p>
+      <p class="lead">I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.</p>
+      <div class="actions">
+        <a class="btn solid" href="#projects">See my projects</a>
+        <a class="btn ghost" href="mantavya_resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <div class="icons">
+          <a href="https://github.com/mantavyamaan" target="_blank" rel="noopener" aria-label="GitHub"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+          <a href="https://www.linkedin.com/in/mantavya-maan-892304277" target="_blank" rel="noopener" aria-label="LinkedIn"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <a href="mailto:maanmantavya.iitb@gmail.com" aria-label="Email"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg></a>
         </div>
       </div>
     </div>
+    <div class="portrait"><img src="me.webp" width="777" height="768" alt="Portrait of Mantavya Maan in a dark suit and round glasses" fetchpriority="high"></div>
   </div>
-</section>
+</div>
 
-<section id="skills">
-  <div class="container">
-    <div class="section-header centered fade-up">
-      <div class="section-label">What I Use</div>
-      <h2 class="section-title">Skills &amp; <span>Technologies</span></h2>
-      <p class="section-sub">A toolkit built through coursework, internships and personal projects. Tap a skill to see how I've used it.</p>
-    </div>
-    <div class="skills-grid fade-up" id="skills-list">
-      <button type="button" class="skill-pill" data-skill="0" aria-expanded="false" aria-controls="skill-desc">Python</button>
-      <button type="button" class="skill-pill" data-skill="1" aria-expanded="false" aria-controls="skill-desc">LLM Engineering &amp; Orchestration</button>
-      <button type="button" class="skill-pill" data-skill="2" aria-expanded="false" aria-controls="skill-desc">RAG Systems</button>
-      <button type="button" class="skill-pill" data-skill="3" aria-expanded="false" aria-controls="skill-desc">Machine Learning &amp; Predictive Modeling</button>
-      <button type="button" class="skill-pill" data-skill="4" aria-expanded="false" aria-controls="skill-desc">Bayesian Inference &amp; Probabilistic Systems</button>
-      <button type="button" class="skill-pill" data-skill="5" aria-expanded="false" aria-controls="skill-desc">Vector Databases &amp; Semantic Search</button>
-      <button type="button" class="skill-pill" data-skill="6" aria-expanded="false" aria-controls="skill-desc">Mathematical Modeling &amp; Optimization</button>
-      <button type="button" class="skill-pill" data-skill="7" aria-expanded="false" aria-controls="skill-desc">FastAPI</button>
-      <button type="button" class="skill-pill" data-skill="8" aria-expanded="false" aria-controls="skill-desc">SQL &amp; Relational Databases</button>
-      <button type="button" class="skill-pill" data-skill="9" aria-expanded="false" aria-controls="skill-desc">Pandas &amp; NumPy</button>
-    </div>
-    <div class="skill-desc" id="skill-desc" role="region" aria-live="polite" hidden>
-      <div class="sd-title" id="sd-title"></div>
-      <div class="sd-body" id="sd-body"></div>
-    </div>
+<div class="facts">
+  <div class="wrap">
+    <ul>
+      <li><a href="#experience"><b>3</b><span>internships in AI, ML and data</span></a></li>
+      <li><a href="#projects"><b>110</b><span>AI models in my router's catalog</span></a></li>
+      <li><a href="#scoring"><b>4</b><span>scoring models you can run here</span></a></li>
+      <li><a href="#experience"><b>1M+</b><span>financial records analyzed</span></a></li>
+    </ul>
   </div>
-</section>
+</div>
 
+<!-- ─── PROJECTS ─────────────────────────────────────────── -->
 <section id="projects">
-  <div class="container">
-    <div class="section-header centered fade-up">
-      <div class="section-label">My Work</div>
-      <h2 class="section-title">Featured <span>Projects</span></h2>
-      <p class="section-sub">Each one has a live demo you can try in the browser.</p>
-    </div>
-    <div class="projects-grid" id="projects-list">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="sub">The first one runs right on this page. Change what matters and watch it decide.</p>
 
-      <article class="project-card tilt fade-up">
-        <div class="glare"></div>
-        <a class="project-shot" href="https://mantavyamaan.github.io/Neural-Gateway/demo/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="assets/projects/neural-gateway.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
-        </a>
-        <div class="project-body">
-          <div class="project-kicker">Successor to ATLAS Router</div>
-          <h3>Neural Gateway</h3>
-          <p>An AI inference platform that parses each request with a KNN embedding parser (FastEmbed + ONNX), plans execution across 100+ LLMs, verifies responses and learns from every request.</p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span><span class="project-tag">FastAPI</span><span class="project-tag">FastEmbed</span><span class="project-tag">ONNX Runtime</span><span class="project-tag">OpenRouter</span><span class="project-tag">SQLite</span>
-          </div>
-          <div class="project-links">
-            <a class="project-link project-link-demo" href="https://mantavyamaan.github.io/Neural-Gateway/demo/" target="_blank" rel="noopener">Live demo <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-            <a class="project-link" href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">GitHub <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-          </div>
+    <article class="feature">
+      <div>
+        <p class="kind">Built during my Palpx internship</p>
+        <h3>Neural Gateway</h3>
+        <p class="what">Picks which AI model should answer each request, when every model trades off quality, cost and speed.</p>
+        <ul class="points">
+          <li>Drops any model that breaks a hard limit or that another model beats outright.</li>
+          <li>Scores the rest on <b>seven factors</b>, from quality and cost to reliability and risk.</li>
+          <li>Runs <b>1,500 simulated draws</b> to say how sure it is, and flags close calls for a person.</li>
+        </ul>
+        <p class="stack">Python, FastAPI, NumPy, FastEmbed, ONNX Runtime, SQLite</p>
+        <div class="go">
+          <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">View the code</a>
+          <a class="code" href="https://mantavyamaan.github.io/Neural-Gateway/demo/" target="_blank" rel="noopener">Interface preview</a>
         </div>
-      </article>
+      </div>
 
-      <article class="project-card tilt fade-up">
-        <div class="glare"></div>
-        <a class="project-shot" href="https://mantavyamaan.github.io/Multi-Agent-Orchestrator/demo/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="assets/projects/multi-agent-orchestrator.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
-        </a>
-        <div class="project-body">
-          <div class="project-kicker">Agentic workflows</div>
+      <div class="router" id="router">
+        <h4 id="router-title">What matters most for this request?</h4>
+        <div class="seg" role="group" aria-labelledby="router-title">
+          <button type="button" data-p="quality" aria-pressed="false">Quality</button>
+          <button type="button" data-p="balanced" aria-pressed="true">Balance</button>
+          <button type="button" data-p="budget" aria-pressed="false">Cost</button>
+          <button type="button" data-p="latency" aria-pressed="false">Speed</button>
+        </div>
+        <div class="seen">
+          <label for="seen">Past results seen per model: <output id="seen-n">40</output></label>
+          <input type="range" id="seen" min="0" max="100" value="38" aria-describedby="seen-n">
+        </div>
+        <div class="axis" aria-hidden="true"><span>Model</span><span>How good it probably is</span><span>Wins</span></div>
+        <div class="rows" id="rows"><noscript><p class="fine">This demo needs JavaScript. The code is on GitHub.</p></noscript></div>
+        <div class="verdict">
+          <p id="verdict" aria-live="polite"></p>
+          <button class="again" id="again" type="button">Run again</button>
+        </div>
+        <p class="fine">The same scoring steps and weights as the real router, run in your browser on six made-up models.</p>
+      </div>
+    </article>
+
+    <article class="suite" id="scoring">
+      <a class="shot" href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener"><img src="assets/projects/employee-score.webp" width="1280" height="734" loading="lazy" alt="Employee score console: a gauge reading 73.11 beside a radar chart of twelve parameters"></a>
+      <div>
+        <p class="kind">Built during my Palpx internship</p>
+        <h3>Decision Scoring Suite</h3>
+        <p class="what">Four models that turn messy business inputs into one score, and show what moved it.</p>
+        <ul class="points">
+          <li>Lead and employee scores discount small samples, so <b>10 out of 10 ranks below 98 out of 100</b>.</li>
+          <li>They also use a Choquet integral, which captures how factors reinforce or repeat each other.</li>
+        </ul>
+        <ul class="tries">
+          <li><a href="https://mantavyamaan.github.io/Lead_Score/lead-score-console.html" target="_blank" rel="noopener">Try Lead</a><a class="code" href="https://github.com/mantavyamaan/Lead_Score" target="_blank" rel="noopener" aria-label="Lead Score code">Code</a></li>
+          <li><a href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener">Try Employee</a><a class="code" href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener" aria-label="Employee Score code">Code</a></li>
+          <li><a href="https://mantavyamaan.github.io/Project_Score/project-score-console.html" target="_blank" rel="noopener">Try Project</a><a class="code" href="https://github.com/mantavyamaan/Project_Score" target="_blank" rel="noopener" aria-label="Project Score code">Code</a></li>
+          <li><a href="https://mantavyamaan.github.io/Growth_Model/growth-model-console.html" target="_blank" rel="noopener">Try Growth</a><a class="code" href="https://github.com/mantavyamaan/Growth_Model" target="_blank" rel="noopener" aria-label="Growth Model code">Code</a></li>
+        </ul>
+        <p class="stack">Python, NumPy, Pandas, SciPy</p>
+      </div>
+    </article>
+
+    <div class="cards">
+      <article class="card">
+        <div class="art">
+          <svg viewBox="0 0 560 300" role="img" aria-label="A planner hands subtasks to a scheduler, which runs three workers in parallel and joins their results">
+            <path class="d-line" d="M124 150h40M262 150c30 0 20-84 50-84M262 150h50M262 150c30 0 20 84 50 84M424 66c30 0 14 84 44 84M424 150h44M424 234c30 0 14-84 44-84"/>
+            <path class="d-flow" d="M124 150h40M262 150c30 0 20-84 50-84M262 150h50M262 150c30 0 20 84 50 84M424 66c30 0 14 84 44 84M424 150h44M424 234c30 0 14-84 44-84"/>
+            <rect class="d-box" x="24" y="122" width="100" height="56" rx="12"/><text class="d-t d-m" x="74" y="155">Planner</text>
+            <rect class="d-box" x="164" y="122" width="98" height="56" rx="12"/><text class="d-t d-m" x="213" y="155">Scheduler</text>
+            <rect class="d-box" x="312" y="40" width="112" height="52" rx="12"/><text class="d-t d-m" x="368" y="71">Search</text>
+            <rect class="d-box" x="312" y="124" width="112" height="52" rx="12"/><text class="d-t d-m" x="368" y="155">Files</text>
+            <rect class="d-box" x="312" y="208" width="112" height="52" rx="12"/><text class="d-t d-m" x="368" y="239">Memory</text>
+            <rect class="d-hot" x="468" y="122" width="72" height="56" rx="12"/><text class="d-k d-m" x="504" y="155">Result</text>
+          </svg>
+        </div>
+        <div class="body">
           <h3>Multi-Agent Orchestrator</h3>
-          <p>A LangGraph platform where a coordinator routes tasks to specialized agents, with persistent graph state, live execution streaming over SSE, and switchable mock or live LLM providers.</p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span><span class="project-tag">LangGraph</span><span class="project-tag">FastAPI</span><span class="project-tag">Pydantic</span><span class="project-tag">SSE</span><span class="project-tag">SQLite</span>
-          </div>
-          <div class="project-links">
-            <a class="project-link project-link-demo" href="https://mantavyamaan.github.io/Multi-Agent-Orchestrator/demo/" target="_blank" rel="noopener">Live demo <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-            <a class="project-link" href="https://github.com/mantavyamaan/Multi-Agent-Orchestrator" target="_blank" rel="noopener">GitHub <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-          </div>
+          <p class="what">Give it an objective and a planner splits it into subtasks. Whatever is ready runs in parallel, each worker gets only the tools it needs, and sessions survive a server restart.</p>
+          <p class="stack">Python, LangGraph, FastAPI, Pydantic, ChromaDB, SQLite</p>
+          <div class="go"><a href="https://github.com/mantavyamaan/Multi-Agent-Orchestrator" target="_blank" rel="noopener">View the code</a><a class="code" href="https://mantavyamaan.github.io/Multi-Agent-Orchestrator/demo/" target="_blank" rel="noopener">Interface preview</a></div>
         </div>
       </article>
 
-      <article class="project-card tilt fade-up">
-        <div class="glare"></div>
-        <a class="project-shot" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="assets/projects/atlas-router.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
-        </a>
-        <div class="project-body">
-          <div class="project-kicker">LLM routing</div>
-          <h3>ATLAS Router</h3>
-          <p>An LLM routing engine that picks a model for each request using Bayesian inference and Thompson sampling, trading off cost, latency and response confidence.</p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span><span class="project-tag">Bayesian Inference</span><span class="project-tag">Thompson Sampling</span><span class="project-tag">Model Routing</span>
-          </div>
-          <div class="project-links">
-            <a class="project-link project-link-demo" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener">Live demo <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-            <a class="project-link" href="https://github.com/mantavyamaan/Atlas-Router" target="_blank" rel="noopener">GitHub <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-          </div>
+      <article class="card">
+        <div class="art">
+          <svg viewBox="0 0 560 300" role="img" aria-label="PDF, Word and PowerPoint files feed a search step, which returns an answer with its source named">
+            <path class="d-line" d="M134 78c40 0 26 72 62 72M134 150h62M134 222c40 0 26-72 62-72M288 150h40"/>
+            <path class="d-flow" d="M134 78c40 0 26 72 62 72M134 150h62M134 222c40 0 26-72 62-72M288 150h40"/>
+            <rect class="d-box" x="24" y="54" width="110" height="48" rx="12"/><text class="d-t d-m" x="79" y="83">PDF</text>
+            <rect class="d-box" x="24" y="126" width="110" height="48" rx="12"/><text class="d-t d-m" x="79" y="155">Word</text>
+            <rect class="d-box" x="24" y="198" width="110" height="48" rx="12"/><text class="d-t d-m" x="79" y="227">PowerPoint</text>
+            <rect class="d-box" x="196" y="122" width="92" height="56" rx="12"/><text class="d-t d-m" x="242" y="155">Search</text>
+            <rect class="d-box" x="328" y="56" width="208" height="188" rx="14"/><text class="d-t" x="350" y="90">Answer</text>
+            <g fill="rgba(255,255,255,.22)"><rect x="350" y="108" width="164" height="8" rx="4"/><rect x="350" y="128" width="146" height="8" rx="4"/><rect x="350" y="148" width="158" height="8" rx="4"/><rect x="350" y="168" width="92" height="8" rx="4"/></g>
+            <rect class="d-hot" x="350" y="196" width="134" height="30" rx="8"/><text class="d-k" x="362" y="216" style="font-size:13px">Source: page 12</text>
+          </svg>
         </div>
-      </article>
-
-      <article class="project-card tilt fade-up">
-        <div class="glare"></div>
-        <a class="project-shot" href="https://mantavyamaan.github.io/Prompt_optimizer/docs/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="assets/projects/prompt-optimizer.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
-        </a>
-        <div class="project-body">
-          <div class="project-kicker">LLMOps</div>
-          <h3>Prompt Optimizer</h3>
-          <p>A prompt optimization engine that evolves task-specific prompts with genetic algorithms, scores them with deterministic evaluation on synthetic datasets, and serves the winners through A/B tests.</p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span><span class="project-tag">FastAPI</span><span class="project-tag">Ollama</span><span class="project-tag">Genetic Algorithms</span><span class="project-tag">SQLite</span>
-          </div>
-          <div class="project-links">
-            <a class="project-link project-link-demo" href="https://mantavyamaan.github.io/Prompt_optimizer/docs/" target="_blank" rel="noopener">Live demo <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-            <a class="project-link" href="https://github.com/mantavyamaan/Prompt_optimizer" target="_blank" rel="noopener">GitHub <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="project-card tilt fade-up">
-        <div class="glare"></div>
-        <a class="project-shot" href="https://mantavyamaan.github.io/DocuMind-AI/static_demo/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <img src="assets/projects/documind-ai.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
-        </a>
-        <div class="project-body">
-          <div class="project-kicker">RAG</div>
+        <div class="body">
           <h3>DocuMind AI</h3>
-          <p>A RAG system with two modes: local and private through Ollama, or a cloud pipeline on AWS S3, Pinecone and OpenAI. The demo puts RAG answers side by side with a base model's.</p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span><span class="project-tag">LangChain</span><span class="project-tag">Pinecone</span><span class="project-tag">AWS S3</span><span class="project-tag">Ollama</span><span class="project-tag">Streamlit</span>
-          </div>
-          <div class="project-links">
-            <a class="project-link project-link-demo" href="https://mantavyamaan.github.io/DocuMind-AI/static_demo/" target="_blank" rel="noopener">Live demo <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-            <a class="project-link" href="https://github.com/mantavyamaan/DocuMind-AI" target="_blank" rel="noopener">GitHub <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>
-          </div>
+          <p class="what">Ask questions about your own files and get answers that name their source. It runs privately on a laptop, or on AWS S3, Pinecone and OpenAI for larger collections.</p>
+          <p class="stack">Python, LangChain, Ollama, ChromaDB, Pinecone, Streamlit</p>
+          <div class="go"><a href="https://github.com/mantavyamaan/DocuMind-AI" target="_blank" rel="noopener">View the code</a><a class="code" href="https://mantavyamaan.github.io/DocuMind-AI/static_demo/" target="_blank" rel="noopener">Interface preview</a></div>
         </div>
       </article>
 
-      <article class="project-card tilt fade-up">
-        <div class="glare"></div>
-        <div class="project-shot shot-grid">
-          <img src="assets/projects/scoring-suite.webp" alt="" width="800" height="500" loading="lazy" decoding="async">
-          <a class="q q-tl" href="https://mantavyamaan.github.io/Lead_Score/lead-score-console.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>Lead Score</span></a>
-          <a class="q q-tr" href="https://mantavyamaan.github.io/Project_Score/project-score-console.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>Project Score</span></a>
-          <a class="q q-bl" href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>Employee Score</span></a>
-          <a class="q q-br" href="https://mantavyamaan.github.io/Growth_Model/growth-model-console.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>Growth Model</span></a>
+      <article class="card">
+        <div class="art">
+          <svg viewBox="0 0 560 300" role="img" aria-label="A new prompt has to pass three checks, on quality, format and speed, before it replaces the current one">
+            <path class="d-line" d="M134 128h292"/><path class="d-flow" d="M134 128h292"/>
+            <rect class="d-box" x="24" y="98" width="110" height="60" rx="12"/><text class="d-t d-m" x="79" y="125">New</text><text class="d-t d-m" x="79" y="143">prompt</text>
+            <g class="d-box"><rect x="176" y="62" width="14" height="132" rx="7"/><rect x="272" y="62" width="14" height="132" rx="7"/><rect x="368" y="62" width="14" height="132" rx="7"/></g>
+            <text class="d-t d-m" x="183" y="222">Quality</text><text class="d-s d-m" x="183" y="241">unseen cases</text>
+            <text class="d-t d-m" x="279" y="222">Format</text><text class="d-s d-m" x="279" y="241">valid output</text>
+            <text class="d-t d-m" x="375" y="222">Speed</text><text class="d-s d-m" x="375" y="241">slowest 5%</text>
+            <rect class="d-hot" x="426" y="98" width="110" height="60" rx="12"/><text class="d-k d-m" x="481" y="133">Goes live</text>
+          </svg>
         </div>
-        <div class="project-body">
-          <div class="project-kicker">4 scoring models</div>
-          <h3>Decision Scoring Suite</h3>
-          <p>Four explainable scoring models for leads, projects, employees and long-term growth, built on Bayesian credible intervals, knockout gates and Choquet-integral aggregation. Each has an interactive console.</p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span><span class="project-tag">NumPy</span><span class="project-tag">Pandas</span><span class="project-tag">SciPy</span><span class="project-tag">Statistical Modeling</span><span class="project-tag">Optimization</span>
-          </div>
-          <div class="link-rows">
-            <div class="link-row"><span class="lr-label">Live demos</span>
-              <a href="https://mantavyamaan.github.io/Lead_Score/lead-score-console.html" target="_blank" rel="noopener">Lead</a>
-              <a href="https://mantavyamaan.github.io/Project_Score/project-score-console.html" target="_blank" rel="noopener">Project</a>
-              <a href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener">Employee</a>
-              <a href="https://mantavyamaan.github.io/Growth_Model/growth-model-console.html" target="_blank" rel="noopener">Growth</a>
-            </div>
-            <div class="link-row"><span class="lr-label">GitHub</span>
-              <a href="https://github.com/mantavyamaan/Lead_Score" target="_blank" rel="noopener">Lead</a>
-              <a href="https://github.com/mantavyamaan/Project_Score" target="_blank" rel="noopener">Project</a>
-              <a href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener">Employee</a>
-              <a href="https://github.com/mantavyamaan/Growth_Model" target="_blank" rel="noopener">Growth</a>
-            </div>
-          </div>
+        <div class="body">
+          <h3>Prompt Optimizer</h3>
+          <p class="what">Improves a prompt the way you'd run an experiment. It breeds new versions, tests them on cases they haven't seen, and promotes one only if it clears every check.</p>
+          <p class="stack">Python, FastAPI, Ollama, SQLite</p>
+          <div class="go"><a href="https://github.com/mantavyamaan/Prompt_optimizer" target="_blank" rel="noopener">View the code</a><a class="code" href="https://mantavyamaan.github.io/Prompt_optimizer/docs/" target="_blank" rel="noopener">Interface preview</a></div>
         </div>
       </article>
 
+      <article class="card">
+        <a class="art" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener"><img src="assets/projects/atlas-router.webp" width="1000" height="625" loading="lazy" alt="ATLAS Router after a run: the chosen model, its cost and speed, and a 29.2% confidence ring"></a>
+        <div class="body">
+          <h3>ATLAS Router</h3>
+          <p class="what">The prototype that became Neural Gateway. Type any request and it routes it across 101 simulated models, entirely in your browser.</p>
+          <p class="stack">Python, JavaScript, Bayesian inference, Thompson sampling</p>
+          <div class="go"><a href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener">Try it</a><a class="code" href="https://github.com/mantavyamaan/Atlas-Router" target="_blank" rel="noopener">View the code</a></div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
 
+<!-- ─── EXPERIENCE ───────────────────────────────────────── -->
 <section id="experience">
-  <div class="container">
-    <div class="section-header fade-up">
-      <div class="section-label">Career</div>
-      <h2 class="section-title">Work <span>Experience</span></h2>
-      <p class="section-sub">Internships where I built real products and solved real problems. Click a card for the full details.</p>
-    </div>
-    <div class="timeline" id="experience-list">
-
-      <article class="job-card glass fade-up">
-        <div class="job-dot"></div>
-        <div class="job-top">
-          <h3>Mathematical Modeling &amp; AI Intern</h3>
-          <span class="job-date">May '26 – Jul '26</span>
-        </div>
-        <div class="job-company">Palpx<button type="button" class="job-toggle" aria-expanded="false" aria-controls="job-details-0" aria-label="Show Palpx details"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-        <ul class="job-points">
-          <li>Formulated 4 predictive scoring models using statistical inference, probabilistic modeling and mathematical optimization.</li>
-          <li>Architected an LLM orchestration platform supporting 100+ AI models using Bayesian inference, utility scoring and routing.</li>
-          <li>Built a multi-agent runtime and a Retrieval-Augmented Generation (RAG) pipeline with source grounding and cited answers.</li>
+  <div class="wrap">
+    <h2>Experience</h2>
+    <div class="jobs">
+      <article class="job">
+        <div><h3>Palpx<span>Mathematical Modeling &amp; AI Intern</span></h3><time datetime="2026-05">May to July 2026</time></div>
+        <ul class="points">
+          <li>Built two routers that choose between <b>100+ AI models</b> using Bayesian quality estimates and utility scoring.</li>
+          <li>Designed <b>four explainable scoring models</b> for leads, projects, employees and growth.</li>
+          <li>Built a multi-agent runtime, and a document Q&amp;A system that cites its sources.</li>
         </ul>
-        <div class="project-tags">
-          <span class="project-tag">Python</span><span class="project-tag">FastAPI</span><span class="project-tag">NumPy</span><span class="project-tag">Pandas</span><span class="project-tag">SQLite</span><span class="project-tag">LLMs</span><span class="project-tag">RAG</span><span class="project-tag">Bayesian Inference</span>
-        </div>
-        <div class="job-details" id="job-details-0">
-          <div class="job-detail-grid">
-            <div class="job-detail-block">
-              <div class="job-detail-title">Projects Completed</div>
-              <ul class="job-detail-list"><li>ATLAS Router (100+ model routing)</li><li>Neural Gateway</li><li>DocuMind AI (RAG)</li><li>Lead Score Model</li><li>Project Score Model</li><li>Employee Score Model</li><li>Growth Score Model</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Impact</div>
-              <ul class="job-detail-list"><li>Delivered AI and mathematical modeling solutions used in decision-support workflows.</li><li>Built LLM infrastructure for intelligent routing, retrieval and semantic inference across 100+ AI models.</li><li>Used statistical reasoning and mathematical optimization to make AI systems more reliable, scalable and explainable.</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Skills Learned</div>
-              <ul class="job-detail-list"><li>Bayesian inference</li><li>LLM orchestration</li><li>Retrieval-Augmented Generation (RAG)</li><li>Decision intelligence</li><li>Prompt engineering</li><li>Mathematical optimization</li><li>Statistical modeling</li><li>AI system architecture</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Key Achievements</div>
-              <ul class="job-detail-list"><li>Built seven AI and mathematical modeling systems during the internship.</li><li>Built AI infrastructure spanning intelligent routing, retrieval-augmented generation and semantic inference for LLM applications.</li></ul>
-            </div>
-          </div>
-        </div>
       </article>
-
-      <article class="job-card glass fade-up">
-        <div class="job-dot"></div>
-        <div class="job-top">
-          <h3>Machine Learning &amp; Data Engineering Intern</h3>
-          <span class="job-date">Nov '25 – Dec '25</span>
-        </div>
-        <div class="job-company">Gradpipe<button type="button" class="job-toggle" aria-expanded="false" aria-controls="job-details-1" aria-label="Show Gradpipe details"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-        <ul class="job-points">
-          <li>Architected a high-dimensional talent discovery engine using vector databases and hybrid retrieval for semantic matching.</li>
-          <li>Engineered an AST-based analysis pipeline that scores repositories on complexity, concurrency and memory use.</li>
-          <li>Designed an LLM-as-a-Judge evaluation framework with standardized benchmarks and reproducible scoring.</li>
+      <article class="job">
+        <div><h3>Gradpipe<span>Machine Learning &amp; Data Engineering Intern</span></h3><time datetime="2025-11">November to December 2025</time></div>
+        <ul class="points">
+          <li>Built a talent search engine on vector databases, matching candidates by meaning as well as by keyword.</li>
+          <li>Engineered a pipeline that reads code structure and scores repositories on <b>complexity, concurrency and memory use</b>.</li>
+          <li>Designed an LLM-as-a-judge framework that scores developers against the same benchmarks every time.</li>
         </ul>
-        <div class="project-tags">
-          <span class="project-tag">Python</span><span class="project-tag">Vector Databases</span><span class="project-tag">Hybrid Search</span><span class="project-tag">AST Analysis</span><span class="project-tag">LLM Evaluation</span><span class="project-tag">Data Engineering</span>
-        </div>
-        <div class="job-details" id="job-details-1">
-          <div class="job-detail-grid">
-            <div class="job-detail-block">
-              <div class="job-detail-title">Projects Completed</div>
-              <ul class="job-detail-list"><li>Talent discovery engine</li><li>Hybrid semantic candidate search pipeline</li><li>AST-based code assessment workflow</li><li>LLM-powered technical benchmarking framework</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Impact</div>
-              <ul class="job-detail-list"><li>Streamlined technical screening through semantic matching and automated code analysis.</li><li>Made developer benchmarking more objective with AST analysis and LLM-judge evaluations.</li><li>Automated technical assessment workflows to support high-volume engineering recruitment.</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Skills Learned</div>
-              <ul class="job-detail-list"><li>LLM evaluation design</li><li>Semantic retrieval systems</li><li>Abstract Syntax Tree (AST) analysis</li><li>Judge-based benchmarking</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Key Achievements</div>
-              <ul class="job-detail-list"><li>Designed a talent discovery engine using vector databases and hybrid search.</li><li>Engineered an AST code analysis pipeline for in-depth technical assessment of developers.</li></ul>
-            </div>
-          </div>
-        </div>
       </article>
-
-      <article class="job-card glass fade-up">
-        <div class="job-dot"></div>
-        <div class="job-top">
-          <h3>Data Analyst Intern</h3>
-          <span class="job-date">Jun '25 – Jul '25</span>
-        </div>
-        <div class="job-company">Fino Payments Bank<button type="button" class="job-toggle" aria-expanded="false" aria-controls="job-details-2" aria-label="Show Fino Payments Bank details"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-        <ul class="job-points">
-          <li>Analyzed 1M+ financial records with SQL, Pandas and NumPy to identify market trends and changes in customer behavior.</li>
-          <li>Built interactive Tableau dashboards tracking 20+ KPIs for executive decision-making and business reporting.</li>
-          <li>Worked with cross-functional teams to strengthen data integrity and reporting pipelines.</li>
+      <article class="job">
+        <div><h3>Fino Payments Bank<span>Data Analyst Intern</span></h3><time datetime="2025-06">June to July 2025</time></div>
+        <ul class="points">
+          <li>Analyzed <b>1M+ financial records</b> with SQL, Pandas and NumPy to find market trends and changes in customer behavior.</li>
+          <li>Built Tableau dashboards tracking <b>20+ KPIs</b> for executive reporting.</li>
+          <li>Worked across teams to strengthen data integrity in the reporting pipelines.</li>
         </ul>
-        <div class="project-tags">
-          <span class="project-tag">Python</span><span class="project-tag">SQL</span><span class="project-tag">Pandas</span><span class="project-tag">Tableau</span><span class="project-tag">Excel</span><span class="project-tag">Matplotlib</span>
-        </div>
-        <div class="job-details" id="job-details-2">
-          <div class="job-detail-grid">
-            <div class="job-detail-block">
-              <div class="job-detail-title">Projects Completed</div>
-              <ul class="job-detail-list"><li>Customer segmentation dashboard</li><li>Transaction behavior analysis</li><li>Operational KPI reporting dashboards</li><li>Automated reporting workflows</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Impact</div>
-              <ul class="job-detail-list"><li>Supported executive decision-making with visualizations of 20+ KPIs.</li><li>Processed over 1 million financial records, surfacing market and customer trends.</li><li>Improved data integrity across cross-functional teams.</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Skills Learned</div>
-              <ul class="job-detail-list"><li>Financial data analysis</li><li>Tableau dashboard storytelling</li><li>Business KPI design</li><li>Large-scale data processing (1M+ records)</li></ul>
-            </div>
-            <div class="job-detail-block">
-              <div class="job-detail-title">Key Achievements</div>
-              <ul class="job-detail-list"><li>Analyzed 1M+ financial records to identify actionable market and customer behavior trends.</li><li>Deployed interactive Tableau dashboards that support executive decision-making.</li></ul>
-            </div>
-          </div>
-        </div>
       </article>
-
     </div>
   </div>
 </section>
 
-<section id="contact">
-  <div class="container">
-    <div class="contact-wrapper">
-      <div class="fade-up">
-        <div class="section-label">Let's Talk</div>
-        <h2 class="section-title">Get In <span>Touch</span></h2>
-        <p class="contact-intro">
-          I'm open to internships and collaborations. Whether it's a role, a research discussion, or just a chat — drop me a message.
-        </p>
+<!-- ─── SKILLS ───────────────────────────────────────────── -->
+<section id="skills">
+  <div class="wrap">
+    <h2>Skills</h2>
+    <div class="skills">
+      <div>
+        <h3>AI systems</h3>
+        <p>LLM routing and orchestration, RAG, vector search, prompt evaluation, LangChain, LangGraph, Ollama</p>
+        <p class="used">Used in <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">Neural Gateway</a>, <a href="https://github.com/mantavyamaan/Multi-Agent-Orchestrator" target="_blank" rel="noopener">Multi-Agent Orchestrator</a> and <a href="https://github.com/mantavyamaan/DocuMind-AI" target="_blank" rel="noopener">DocuMind AI</a></p>
       </div>
+      <div>
+        <h3>Math and statistics</h3>
+        <p>Bayesian inference, Thompson sampling, Monte Carlo methods, robust estimation, multi-objective optimization</p>
+        <p class="used">Used in <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">Neural Gateway</a>, <a href="https://github.com/mantavyamaan/Lead_Score" target="_blank" rel="noopener">Lead Score</a> and <a href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener">Employee Score</a></p>
+      </div>
+      <div>
+        <h3>Data and backend</h3>
+        <p>FastAPI, Pydantic, SQL, SQLite, Pinecone, ChromaDB, Pandas, NumPy, SciPy, scikit-learn, Tableau</p>
+        <p class="used">Used at Fino Payments Bank, Gradpipe and Palpx</p>
+      </div>
+      <div>
+        <h3>Languages</h3>
+        <p>Python, SQL, C++, C, Java, JavaScript</p>
+        <p class="used">Python is my main language</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-      <div class="contact-card glass fade-up">
-        <div class="contact-email-block">
-          <p>Reach me directly at</p>
-          <span class="copy-toast" id="copy-toast" role="status" aria-live="polite"></span>
-          <button type="button" class="big-text" id="email-copy" title="Click to copy">maanmantavya.iitb@gmail.com</button>
-        </div>
-        <div class="contact-links-grid" id="contact-links">
-          <a class="contact-link ripple-host" href="mailto:maanmantavya.iitb@gmail.com">
-            <span class="icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span>Email
-          </a>
-          <a class="contact-link ripple-host" href="https://www.linkedin.com/in/mantavya-maan-892304277" target="_blank" rel="noopener">
-            <span class="icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></span>LinkedIn
-          </a>
-          <a class="contact-link ripple-host" href="https://github.com/mantavyamaan" target="_blank" rel="noopener">
-            <span class="icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></span>GitHub
-          </a>
-          <a class="contact-link ripple-host" href="mantavya_resume.pdf" download="Mantavya_Maan_Resume.pdf">
-            <span class="icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>Download Resume
-          </a>
-        </div>
-      </div>
+<!-- ─── ABOUT AND EDUCATION ──────────────────────────────── -->
+<section id="about">
+  <div class="wrap study">
+    <div>
+      <h2>Turning equations into impact</h2>
+      <p class="sub">I like taking the math seriously, from Bayesian inference to optimization, and turning it into software people can use: LLM routers, retrieval pipelines and explainable scoring models.</p>
+    </div>
+    <dl>
+      <div><dt>Degree</dt><dd><b>B.S. in Mathematics, IIT Bombay</b>Graduating May 2027</dd></div>
+      <div><dt>Minor</dt><dd><b>Game Theory and Logic</b>Department of Computer Science and Engineering</dd></div>
+      <div><dt>Coursework</dt><dd>Probability, Measure Theory, Real Analysis, Linear Algebra, Optimization, Numerical Analysis, Game Theory, Functional Analysis, Partial Differential Equations, Mathematics of Deep Learning</dd></div>
+      <div><dt>Supervised project</dt><dd><b>Riemann Surfaces</b>January to April 2026</dd></div>
+      <div><dt>Entrance exams</dt><dd>Top 0.49% in JEE Main and top 0.97% in JEE Advanced, 2023</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ─── CONTACT ──────────────────────────────────────────── -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Let's talk</h2>
+    <p class="sub">I'm open to internships and collaborations. Whether it's a role, a research discussion, or just a chat, drop me a message.</p>
+    <div class="mail">
+      <a href="mailto:maanmantavya.iitb@gmail.com" id="email">maanmantavya.iitb@gmail.com</a>
+      <button class="again" id="copy" type="button">Copy email</button>
+      <span role="status" id="copied" class="stack" style="margin:0"></span>
+    </div>
+    <div class="more">
+      <a class="btn ghost" href="https://www.linkedin.com/in/mantavya-maan-892304277" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/mantavyamaan" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn ghost" href="mantavya_resume.pdf" download="Mantavya_Maan_Resume.pdf">Download resume</a>
     </div>
   </div>
 </section>
 
 </main>
 
-<footer>
-  <div class="container">
-    <p>© <span id="year">2026</span> · Designed &amp; Developed by Mantavya Maan · <a href="mailto:maanmantavya.iitb@gmail.com">maanmantavya.iitb@gmail.com</a></p>
-  </div>
-</footer>
-
-</div>
+<footer><div class="wrap">© <span id="year">2026</span> Mantavya Maan. Designed and built by me.</div></footer>
 
 <script>
-/* ── SETTINGS ─────────────────────────────────────────────── */
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const finePointer  = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const $ = id => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("year").textContent = new Date().getFullYear();
 
-/* ── SKILL DESCRIPTIONS (same order as the pills in the HTML) ── */
-const skills = [
-  { name: "Python",
-    desc: "<b>My main language.</b> I use it for everything from statistical scoring models to LLM routing engines and FastAPI services." },
-  { name: "LLM Engineering & Orchestration",
-    desc: "<b>Beyond basic API wrappers.</b> I build platforms with genetic prompt optimization, deterministic evaluation and model routing across 100+ LLMs." },
-  { name: "RAG Systems",
-    desc: "<b>Grounding answers in real documents.</b> I build retrieval pipelines that combine semantic search with LLM reasoning, so answers are grounded in the source documents." },
-  { name: "Machine Learning & Predictive Modeling",
-    desc: "<b>Turning raw data into decisions.</b> I design quantitative scoring frameworks for leads, projects and employees, built on statistical inference and explainable weighting." },
-  { name: "Bayesian Inference & Probabilistic Systems",
-    desc: "<b>Quantifying uncertainty with real math.</b> I use probabilistic reasoning and Thompson sampling to decide which model should answer each request." },
-  { name: "Vector Databases & Semantic Search",
-    desc: "<b>Giving AI long-term memory.</b> I implement retrieval infrastructure with Pinecone and ChromaDB to power intent-driven search." },
-  { name: "Mathematical Modeling & Optimization",
-    desc: "<b>Translating ambiguity into algorithms.</b> I turn messy real-world questions into mathematical frameworks, then optimize them for portfolio and project decisions." },
-  { name: "FastAPI",
-    desc: "<b>The connective tissue for AI.</b> I build modular, asynchronous REST APIs that serve ML models and LLM pipelines." },
-  { name: "SQL & Relational Databases",
-    desc: "<b>The data foundation.</b> I write queries to transform and analyze 1M+ record datasets, and design lightweight SQLite persistence layers for AI registries." },
-  { name: "Pandas & NumPy",
-    desc: "<b>The engine behind the math.</b> I write vectorized numerical pipelines that prepare tabular data for statistical modeling." }
-];
-
-/* ── FOOTER YEAR ──────────────────────────────────────────── */
-document.getElementById("year").textContent = new Date().getFullYear();
-
-/* ── TYPING ANIMATION FOR ROLE ────────────────────────────── */
-(function typeRole() {
-  if (reduceMotion) return;
-  const el = document.getElementById("hero-role");
-  const full = "4th Year Mathematics Undergraduate · IIT Bombay";
-  const caret = '<span class="type-caret"></span>';
-  const fmt = s => s.replace("IIT Bombay", "<span>IIT Bombay</span>");
-  let i = 0;
-  (function step() {
-    el.innerHTML = fmt(full.slice(0, i)) + caret;
-    if (i++ < full.length) setTimeout(step, 45);
-  })();
-})();
-
-/* ── FADE-UP + COUNT-UP ───────────────────────────────────── */
-const fadeEls = document.querySelectorAll(".fade-up");
-if ("IntersectionObserver" in window && !reduceMotion) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add("visible"), i * 80);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  fadeEls.forEach(el => observer.observe(el));
-
-  const countObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      const target = +el.dataset.count;
-      const suffix = el.dataset.suffix || "";
-      let cur = 0;
-      const tick = () => {
-        cur += Math.ceil(target / 30);
-        if (cur >= target) { el.textContent = target + suffix; }
-        else { el.textContent = cur + suffix; requestAnimationFrame(tick); }
-      };
-      tick();
-      countObserver.unobserve(el);
-    });
-  }, { threshold: 0.5 });
-  document.querySelectorAll("[data-count]").forEach(el => countObserver.observe(el));
-} else {
-  fadeEls.forEach(el => el.classList.add("visible"));
-}
-
-/* ── NAVBAR SHADOW + PROGRESS BAR ─────────────────────────── */
-const navbar = document.getElementById("navbar");
-const progress = document.getElementById("scroll-progress");
-let scrollQueued = false;
-window.addEventListener("scroll", () => {
-  if (scrollQueued) return;
-  scrollQueued = true;
-  requestAnimationFrame(() => {
-    const h = document.documentElement;
-    navbar.classList.toggle("scrolled", h.scrollTop > 30);
-    const max = h.scrollHeight - h.clientHeight;
-    progress.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
-    scrollQueued = false;
-  });
-}, { passive: true });
-
-/* ── SCROLLSPY ────────────────────────────────────────────── */
-const navAnchors = [...document.querySelectorAll(".nav-links a")];
-if ("IntersectionObserver" in window) {
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      navAnchors.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  document.querySelectorAll("section[id]").forEach(s => spy.observe(s));
-}
-
-/* ── HAMBURGER ────────────────────────────────────────────── */
-const hamburger = document.getElementById("hamburger");
-const navLinks  = document.getElementById("nav-links");
-function setMenu(open) {
-  navLinks.classList.toggle("open", open);
-  hamburger.setAttribute("aria-expanded", String(open));
-  hamburger.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
-}
-hamburger.addEventListener("click", () => setMenu(!navLinks.classList.contains("open")));
-navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && navLinks.classList.contains("open")) { setMenu(false); hamburger.focus(); }
-});
-
-/* ── WAVE BACKGROUND ──────────────────────────────────────── */
-(function waves() {
-  if (reduceMotion) return;
-  const pc = document.getElementById("particle-canvas");
-  const pctx = pc.getContext("2d");
-  let time = 0, w = 0, h = 0;
-  let mx = innerWidth / 2, my = innerHeight / 2;
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = innerWidth; h = innerHeight;
-    pc.width = Math.round(w * dpr);
-    pc.height = Math.round(h * dpr);
-    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener("resize", resize);
-  if (finePointer) {
-    window.addEventListener("mousemove", e => {
-      mx += (e.clientX - mx) * 0.05;
-      my += (e.clientY - my) * 0.05;
-    }, { passive: true });
-  }
-
-  const numLines = 8;
-  const step = innerWidth < 768 ? 28 : 20;
-  function draw() {
-    pctx.clearRect(0, 0, w, h);
-    time += 0.004;
-    const tx = mx / w, ty = my / h, baseY = h / 2;
-    for (let i = 0; i < numLines; i++) {
-      pctx.beginPath();
-      pctx.lineWidth = 1;
-      pctx.strokeStyle = `rgba(226, 232, 240, ${0.03 + i * 0.015})`;
-      const freq1 = 0.001 + i * 0.0003 + tx * 0.0015;
-      const freq2 = 0.0015 + ty * 0.001;
-      const shift = (i - numLines / 2) * 30;
-      for (let x = 0; x <= w + step; x += step) {
-        const y = baseY + Math.sin(x * freq1 + time + i) * 200 + Math.cos(x * freq2 - time * 1.2) * 150 + shift;
-        if (x === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
-      }
-      pctx.stroke();
-    }
-    requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-})();
-
-/* ── RIPPLE ON CLICKABLES ─────────────────────────────────── */
-if (!reduceMotion) {
-  document.addEventListener("click", e => {
-    const host = e.target.closest(".ripple-host");
-    if (!host) return;
-    const rect = host.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height) * 2;
-    const r = document.createElement("span");
-    r.className = "ripple";
-    r.style.width = r.style.height = size + "px";
-    r.style.left = (e.clientX - rect.left) + "px";
-    r.style.top = (e.clientY - rect.top) + "px";
-    host.appendChild(r);
-    setTimeout(() => r.remove(), 600);
-  });
-}
-
-/* ── 3D TILT ON CARDS + MAGNETIC BUTTONS (mouse only) ─────── */
-if (finePointer && !reduceMotion) {
-  document.querySelectorAll(".tilt").forEach(card => {
-    card.addEventListener("mousemove", e => {
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      card.style.transform = `perspective(800px) rotateX(${(0.5 - py) * 10}deg) rotateY(${(px - 0.5) * 10}deg) translateY(-6px)`;
-      card.style.setProperty("--mx", (px * 100) + "%");
-      card.style.setProperty("--my", (py * 100) + "%");
-    });
-    card.addEventListener("mouseleave", () => { card.style.transform = ""; });
-  });
-
-  document.querySelectorAll("[data-magnetic]").forEach(btn => {
-    btn.addEventListener("mousemove", e => {
-      const rect = btn.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      btn.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
-    });
-    btn.addEventListener("mouseleave", () => { btn.style.transform = ""; });
-  });
-}
-
-/* ── SKILL PILL CLICK = ZAP + DESCRIPTION ─────────────────── */
-const skillDesc = document.getElementById("skill-desc");
-const sdTitle   = document.getElementById("sd-title");
-const sdBody    = document.getElementById("sd-body");
-const pills     = [...document.querySelectorAll(".skill-pill")];
-let activeSkill = null;
-
-pills.forEach(pill => pill.addEventListener("click", () => {
-  pill.classList.remove("zap");
-  void pill.offsetWidth;
-  pill.classList.add("zap");
-
-  const idx = +pill.dataset.skill;
-  pills.forEach(p => p.setAttribute("aria-expanded", "false"));
-  if (activeSkill === idx) {
-    skillDesc.hidden = true;
-    activeSkill = null;
-  } else {
-    sdTitle.textContent = skills[idx].name;
-    sdBody.innerHTML = skills[idx].desc;
-    skillDesc.hidden = false;
-    pill.setAttribute("aria-expanded", "true");
-    activeSkill = idx;
-  }
-}));
-
-/* ── EXPERIENCE DETAILS: click the card (or the chevron) ───── */
-document.querySelectorAll(".job-card").forEach(card => {
-  const btn = card.querySelector(".job-toggle");
-  if (!btn) return;
-  const panel = document.getElementById(btn.getAttribute("aria-controls"));
-  const company = card.querySelector(".job-company").textContent.trim();
-  panel.hidden = true;
-  function toggle() {
-    const open = btn.getAttribute("aria-expanded") !== "true";
-    btn.setAttribute("aria-expanded", String(open));
-    btn.setAttribute("aria-label", (open ? "Hide " : "Show ") + company + " details");
-    panel.hidden = !open;
-  }
-  btn.addEventListener("click", e => { e.stopPropagation(); toggle(); });
-  card.addEventListener("click", e => {
-    if (e.target.closest(".job-details, a")) return;          // let people read/select details
-    if (String(window.getSelection())) return;              // don't toggle while selecting text
-    toggle();
-  });
-});
-
-/* ── EMAIL CLICK TO COPY ──────────────────────────────────── */
-const emailEl = document.getElementById("email-copy");
-const toast = document.getElementById("copy-toast");
-function showToast(msg) {
-  toast.textContent = msg;
-  toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 1800);
-}
-function legacyCopy(text) {
-  const ta = document.createElement("textarea");
-  ta.value = text; ta.setAttribute("readonly", "");
-  ta.style.position = "fixed"; ta.style.opacity = "0";
-  document.body.appendChild(ta); ta.select();
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch (_) {}
-  ta.remove();
-  return ok;
-}
-emailEl.addEventListener("click", () => {
-  const email = emailEl.textContent.trim();
-  const fallback = () => {
-    if (legacyCopy(email)) showToast("Copied to clipboard ✓");
-    else window.location.href = "mailto:" + email;
+/* ─── MENU ─────────────────────────────────────────────────── */
+{
+  const menu = $("menu"), links = $("links");
+  const open = on => {
+    links.classList.toggle("on", on);
+    menu.setAttribute("aria-expanded", on);
+    menu.setAttribute("aria-label", on ? "Close menu" : "Open menu");
   };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(email).then(() => showToast("Copied to clipboard ✓"), fallback);
-  } else {
-    fallback();
-  }
-});
+  menu.addEventListener("click", () => open(!links.classList.contains("on")));
+  links.addEventListener("click", e => { if (e.target.closest("a")) open(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && links.classList.contains("on")) { open(false); menu.focus(); }
+  });
 
-/* ── START AT TOP ON RELOAD (but respect #section links) ──── */
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-if (!location.hash) window.scrollTo(0, 0);
+  const anchors = [...links.querySelectorAll('a[href^="#"]')];
+  const spy = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    anchors.forEach(a => a.hash === "#" + en.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section[id], .hero").forEach(s => spy.observe(s));
+}
+
+/* ─── WAVES (hero only, paused when off screen) ────────────── */
+{
+  const canvas = $("waves"), ctx = canvas.getContext("2d");
+  let w = 0, h = 0, t = 0, seen = true, frame = 0;
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(226, 232, 240, ${0.04 + i * 0.016})`;
+      for (let x = 0; x <= w + 20; x += 20) {
+        const y = h / 2 + Math.sin(x * (0.0016 + i * 0.0003) + t + i) * h * 0.26 + Math.cos(x * 0.002 - t * 1.2) * h * 0.18 + (i - 4) * 28;
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+  };
+  const loop = () => { t += 0.003; draw(); frame = seen && !still ? requestAnimationFrame(loop) : 0; };
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    w = r.width; h = r.height;
+    canvas.width = w * d; canvas.height = h * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    draw();
+  }).observe(canvas);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !frame && !still) loop(); }).observe(canvas);
+}
+
+/* ─── THE ROUTER ───────────────────────────────────────────────
+   Same steps as Neural Gateway's app/core/scoring.py:
+   1. drop dominated models (Pareto, with a tight margin on cost)
+   2. weigh seven normalized factors into one utility
+   3. 1,500 Thompson sampling draws for the confidence
+   The six models and their numbers are made up. */
+{
+  const WEIGHTS = {
+    quality:  { quality: .36, spread: .16, cost: .10, speed: .08, reliability: .14, safety: .10, health: .06 },
+    balanced: { quality: .30, spread: .10, cost: .30, speed: .10, reliability: .10, safety: .05, health: .05 },
+    budget:   { quality: .30, spread: .05, cost: .45, speed: .10, reliability: .05, safety: .03, health: .02 },
+    latency:  { quality: .20, spread: .10, cost: .10, speed: .30, reliability: .10, safety: .08, health: .12 }
+  };
+  const MODELS = [
+    { name: "Large",     note: "best, but expensive", quality: .90, cost: .95, speed: .30, reliability: .96, safety: .90, health: .85 },
+    { name: "Old large", note: "last year's best",    quality: .84, cost: 1.0, speed: .25, reliability: .93, safety: .84, health: .78 },
+    { name: "Medium",    note: "nearly as good",      quality: .86, cost: .42, speed: .55, reliability: .95, safety: .86, health: .90 },
+    { name: "Fast",      note: "quick to answer",     quality: .81, cost: .34, speed: .90, reliability: .92, safety: .80, health: .92 },
+    { name: "Small",     note: "very cheap",          quality: .75, cost: .06, speed: .72, reliability: .90, safety: .76, health: .90 },
+    { name: "Tiny",      note: "cheapest",            quality: .60, cost: .03, speed: .88, reliability: .84, safety: .62, health: .86 }
+  ];
+  const DRAWS = 1500, SURE = 0.55;
+
+  /* random draws */
+  const normal = () => {
+    let u = 0; while (!u) u = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
+  };
+  const gamma = k => {
+    if (k < 1) return gamma(k + 1) * Math.pow(Math.random(), 1 / k);
+    const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+    for (;;) {
+      const x = normal(), v = (1 + c * x) ** 3;
+      if (v > 0 && Math.log(Math.random()) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
+    }
+  };
+  const beta = (a, b) => { const x = gamma(a); return x / (x + gamma(b)); };
+
+  function score(profile, n) {
+    const w = WEIGHTS[profile];
+    const all = MODELS.map(m => ({ ...m, spread: Math.sqrt(m.quality * (1 - m.quality) / (n + 1)) }));
+    const eps = [.02, .003, .02, .02, .02];
+    const axes = all.map(m => [m.quality, -m.cost, m.speed, m.reliability, m.health]);
+    all.forEach((m, j) => {
+      m.out = axes.some((v, i) => i !== j && v.every((x, k) => x - axes[j][k] >= -eps[k]) && v.some((x, k) => x - axes[j][k] > eps[k]));
+    });
+    const scaled = key => {
+      const v = all.map(m => m[key]), lo = Math.min(...v), hi = Math.max(...v);
+      return m => hi - lo < 1e-9 ? 0.5 : (m[key] - lo) / (hi - lo);
+    };
+    const s = Object.fromEntries(Object.keys(w).map(k => [k, scaled(k)]));
+    all.forEach(m => {
+      m.utility = w.quality * s.quality(m) - w.spread * s.spread(m) - w.cost * s.cost(m) + w.speed * s.speed(m)
+        + w.reliability * s.reliability(m) + w.safety * s.safety(m) + w.health * s.health(m);
+      m.wins = 0;
+    });
+    return all;
+  }
+
+  function draw(models, w, n, times) {
+    for (let i = 0; i < times; i++) {
+      let top = -Infinity, winner = null;
+      for (const m of models) {
+        if (m.out) continue;
+        const u = m.utility + w.quality * (beta(m.quality * n, (1 - m.quality) * n) - m.quality)
+          + 0.01 * (w.cost * normal() + w.reliability * normal() + w.health * normal());
+        if (u > top) { top = u; winner = m; }
+      }
+      winner.wins++;
+    }
+  }
+
+  /* shape of Beta(q·n, (1-q)·n) as an SVG path, 0.35 to 1 across */
+  function curve(q, n) {
+    const a = q * n, b = (1 - q) * n, pts = [];
+    for (let i = 0; i <= 90; i++) {
+      const x = Math.min(0.35 + 0.65 * i / 90, 0.9995);
+      pts.push((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x));
+    }
+    const max = Math.max(...pts);
+    return "M0 48" + pts.map((p, i) => `L${(i / 90 * 300).toFixed(1)} ${(48 - 44 * Math.exp(p - max)).toFixed(1)}`).join("") + "L300 48";
+  }
+
+  const rows = $("rows"), slider = $("seen"), verdict = $("verdict");
+  const buttons = [...document.querySelectorAll("#router .seg button")];
+  rows.innerHTML = MODELS.map(m => `<div class="row"><div class="name">${m.name}<small>${m.note}</small></div>
+    <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
+    <div class="win"><span class="bar"><i></i></span><span class="pct"></span></div></div>`).join("");
+  const view = [...rows.children].map(el => ({ el, path: el.querySelector("path"), win: el.querySelector(".win"), bar: el.querySelector("i"), pct: el.querySelector(".pct") }));
+
+  let profile = "balanced", job = 0;
+  const seenBefore = () => Math.round(10 * Math.pow(40, slider.value / 100));
+
+  function show(models, done) {
+    const best = models.filter(m => !m.out).reduce((a, b) => b.utility > a.utility ? b : a);
+    models.forEach((m, i) => {
+      const v = view[i];
+      v.el.classList.toggle("out", m.out);
+      v.el.classList.toggle("best", m === best);
+      if (m.out) { v.win.textContent = "dropped"; return; }
+      v.bar.style.transform = `scaleX(${m.wins / DRAWS})`;
+      v.pct.textContent = Math.round(100 * m.wins / DRAWS) + "%";
+    });
+    if (!done) return;
+    const p = best.wins / DRAWS;
+    verdict.innerHTML = `Routes to <b>${best.name}</b>, which wins ${Math.round(p * 100)}% of 1,500 draws.` +
+      `<span class="flag${p < SURE ? " low" : ""}">${p < SURE ? "Under 55%, so it flags this for a person to check." : "Sure enough to send without a check."}</span>`;
+  }
+
+  function run(animate) {
+    cancelAnimationFrame(job);
+    const n = seenBefore(), models = score(profile, n), w = WEIGHTS[profile];
+    $("seen-n").textContent = n;
+    models.forEach((m, i) => view[i].path.setAttribute("d", curve(m.quality, n)));
+    if (still || !animate) { draw(models, w, n, DRAWS); show(models, true); return; }
+    let left = DRAWS;
+    const step = () => {
+      draw(models, w, n, 50); left -= 50;
+      show(models, left <= 0);
+      if (left > 0) job = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  buttons.forEach(b => b.addEventListener("click", () => {
+    profile = b.dataset.p;
+    buttons.forEach(x => x.setAttribute("aria-pressed", x === b));
+    run(true);
+  }));
+  slider.addEventListener("input", () => run(false));
+  $("again").addEventListener("click", () => run(true));
+  run(false);
+}
+
+/* ─── COPY EMAIL ───────────────────────────────────────────── */
+$("copy").addEventListener("click", async () => {
+  const say = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 2200); };
+  try { await navigator.clipboard.writeText($("email").textContent); say("Copied"); }
+  catch { getSelection().selectAllChildren($("email")); say("Selected, press Ctrl+C"); }
+});
 </script>
 </body>
 </html>
