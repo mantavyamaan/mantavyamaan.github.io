@@ -9,6 +9,7 @@
    Each one fills an array with a position and a packed colour per point:
    x, y, z in about -1..1, then floor(light * 63) + hue. */
 const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
 const pack = (light, hue) => Math.floor(Math.max(0, Math.min(1, light)) * 63) + Math.min(0.98, ((hue % 1) + 1) % 1 * 0.98);
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
 
@@ -21,7 +22,7 @@ function belief(rows, steps) {
     table.push([0.6, 0.82].map(q => {
       const a = q * seen, b = (1 - q) * seen, f = x => (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x);
       let sum = 0; const top = f((a - 1) / (a + b - 2));
-      for (let i = 0; i < 600; i++) sum += Math.exp(f((i + 0.5) / 600) - top) / 600;
+      for (let i = 0; i < 300; i++) sum += Math.exp(f((i + 0.5) / 300) - top) / 300;
       return Float32Array.from({ length: steps + 1 }, (_, i) => Math.pow(Math.exp(f(Math.min(0.9985, 0.22 + 0.75 * i / steps)) - top) / sum / 21, 0.6));
     }));
   }
@@ -36,7 +37,7 @@ const FORMS = {
   /* What the router believes about two models, as Beta(qn, (1-q)n).
      Front to back: 6 results seen, up to 400. */
   belief(n) {
-    const out = new Float32Array(n * 4), lanes = 60, steps = 480, table = belief(lanes, steps);
+    const out = new Float32Array(n * 4), lanes = 60, steps = lite ? 240 : 480, table = belief(lanes, steps);
     for (let k = 0; k < n; k++) {
       const l = k % lanes, x = 0.22 + 0.75 * Math.random(), i = Math.min(steps, Math.round((x - 0.22) / 0.75 * steps));
       const a = table[l][0][i], b = table[l][1][i], h = Math.max(a, b), v = l / (lanes - 1);
@@ -280,10 +281,15 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
 if (!gl) { root.classList.add("no-gl"); return; }
 
-const small = Math.min(innerWidth, innerHeight) < 640;
-const COUNT = small ? 34000 : 80000;
+/* On a phone the page scrolls by itself, a moment ahead of any script. So here
+   nothing in the scene has to follow the page: each form holds one place on the
+   screen while the text slides over it. It also draws at a steady 30 frames a
+   second, and rests while the router's terrain fills the screen. */
+const lite = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
+const COUNT = lite ? 15000 : 80000, GRID = lite ? 120 : 180;
 const full = new URLSearchParams(location.search).has("full");
-let detail = 1, cap = 2, W = 0, H = 0, dpr = 1;
+const LEVELS = [[1.5, 30, 1], [1.25, 30, 0.6], [1.25, 20, 0.35]];   /* phones: resolution, frames a second, share of the points */
+let level = 0, detail = 1, cap = lite ? LEVELS[0][0] : 2, W = 0, H = 0, dpr = 1;
 
 function program(vs, fs) {
   const p = gl.createProgram();
@@ -347,32 +353,32 @@ function portrait(photo, map, n) {
 function surface(nu, nv, at) {
   const w = nu + 1, h = nv + 1, pos = new Float32Array(w * h * 3), nor = new Float32Array(w * h * 3), uv = new Float32Array(w * h * 2), tri = new Uint32Array(nu * nv * 6);
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) { pos.set(at(i / nu, j / nv), k * 3); uv[k * 2] = i / nu; uv[k * 2 + 1] = j / nv; }
-  const P = (i, j, c) => pos[(Math.max(0, Math.min(nv, j)) * w + Math.max(0, Math.min(nu, i))) * 3 + c];
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 3) {
-    const a = [0, 1, 2].map(c => P(i + 1, j, c) - P(i - 1, j, c)), b = [0, 1, 2].map(c => P(i, j + 1, c) - P(i, j - 1, c));
-    const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1;
-    nor[k] = n[0] / l; nor[k + 1] = n[1] / l; nor[k + 2] = n[2] / l;
+    const e = (j * w + Math.min(nu, i + 1)) * 3, f = (j * w + Math.max(0, i - 1)) * 3, g = (Math.min(nv, j + 1) * w + i) * 3, q = (Math.max(0, j - 1) * w + i) * 3;
+    const ax = pos[e] - pos[f], ay = pos[e + 1] - pos[f + 1], az = pos[e + 2] - pos[f + 2], bx = pos[g] - pos[q], by = pos[g + 1] - pos[q + 1], bz = pos[g + 2] - pos[q + 2];
+    const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.sqrt(x * x + y * y + z * z) || 1;
+    nor[k] = x / l; nor[k + 1] = y / l; nor[k + 2] = z / l;
   }
-  for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++, k += 6) { const q = j * w + i; tri.set([q, q + 1, q + w, q + 1, q + w + 1, q + w], k); }
+  for (let j = 0, k = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * w + i; tri[k++] = q; tri[k++] = q + 1; tri[k++] = q + w; tri[k++] = q + 1; tri[k++] = q + w + 1; tri[k++] = q + w; }
   return { pos, nor, uv, tri };
 }
 const SOLIDS = {
   belief() {
-    const rows = 110, cols = 420, table = belief(rows + 1, cols);
+    const rows = lite ? 70 : 110, cols = lite ? 200 : 420, table = belief(rows + 1, cols);
     return surface(cols, rows, (u, v) => {
       const row = table[Math.round(v * rows)], i = Math.round(u * cols), h = Math.max(row[0][i], row[1][i]);
       return [(0.22 + 0.75 * u - 0.6) * 3.2, h * 1.25 - 0.55, 0.95 - v * 1.9];
     });
   },
   index() {
-    return surface(240, 150, (u, v) => {
+    return surface(lite ? 140 : 240, lite ? 88 : 150, (u, v) => {
       const t = u * TAU, p = v * Math.PI, d = [Math.sin(p) * Math.cos(t), Math.cos(p), Math.sin(p) * Math.sin(t)];
       let r = 0.72; for (const c of CENTRES) r += 0.2 * Math.exp(26 * (c[0] * d[0] + c[1] * d[1] + c[2] * d[2] - 1));
       return d.map(x => x * r);
     });
   },
   riemann() {
-    return surface(540, 60, (u, v) => {
+    return surface(lite ? 270 : 540, lite ? 34 : 60, (u, v) => {
       const a = u * 3 * TAU, r = v * v * 0.35 + v * 0.65;
       return [r * Math.cos(a) * 1.05, Math.cbrt(r) * Math.cos(a / 3) * 0.72, r * Math.sin(a) * 1.05];
     });
@@ -384,7 +390,27 @@ const LINES = { belief: [39, 22], index: [24, 15], riemann: [72, 11] };
 const stages = [...document.querySelectorAll("[data-form]")].map(el => ({
   el, slot: el.querySelector(".slot"), form: el.dataset.form, photo: "photo" in el.dataset, text: el.querySelector(".words") || el
 }));
-const FIT = { face: 1, belief: 0.72, index: 0.92, riemann: 0.84 };
+const FIT = { face: 1, belief: 0.66, index: 0.92, riemann: 0.84 }, SHIFT = { belief: lite ? -0.2 : 0.1 };
+/* names that float over a shape, so that nobody has to guess what it is */
+const MARKS = {
+  belief: [["Model A", "right 6 in 10", [0, 0.6, -0.95], lite ? 70 : 50], ["Model B", "right 8 in 10", [0.704, 0.77, -0.95], lite ? 40 : 50]],
+  index: lite ? [] : [["Your search", "", [0.15, 0.24, 0.98], 50], ["A close match", "", CENTRES[3].map(c => c * 1.04), 50]]
+};
+const sheet = document.createElement("div"); sheet.id = "marks"; sheet.setAttribute("aria-hidden", "true"); canvas.after(sheet);
+const marks = Object.entries(MARKS).flatMap(([form, list]) => list.map(([name, note, at, lean]) => {
+  const el = document.createElement("p"); el.append(Object.assign(document.createElement("b"), { textContent: name }), note); sheet.append(el);
+  return { form, at, lean, el, shown: 0 };
+}));
+function mark(form, on, c, R) {
+  for (const m of marks) {
+    if (m.form !== form) continue;
+    const [x, y, z] = m.at, X = R[0] * x + R[3] * y + R[6] * z, Y = R[1] * x + R[4] * y + R[7] * z, Z = R[2] * x + R[5] * y + R[8] * z, w = 1 - Z * 0.28;
+    const o = clamp((on - 0.75) * 4) * (form === "index" ? clamp(Z * 4) : 1); m.now = true;
+    if (o !== m.shown) { m.shown = o; m.el.style.opacity = o.toFixed(2); }
+    if (o) m.el.style.transform = `translate(${(c.x + X / w * c.k).toFixed(1)}px, ${(c.y - Y / w * c.k).toFixed(1)}px) translate(-${m.lean}%, -100%)`;
+  }
+}
+const unmark = () => { for (const m of marks) { if (!m.now && m.shown) { m.shown = 0; m.el.style.opacity = 0; } m.now = false; } };
 const pose = (s, time, turn, px, py) => ({
   face: [px * 0.17 + 0.03 * Math.sin(time * 0.5), py * 0.09],
   belief: [-0.4 + px * 0.2 + turn * 0.5 + 0.06 * Math.sin(time * 0.3), 0.42 + py * 0.12],
@@ -395,7 +421,6 @@ const spin = ([yaw, pitch]) => {
   const c = Math.cos(yaw), s = Math.sin(yaw), C = Math.cos(pitch), S = Math.sin(pitch);
   return [c, S * s, -C * s, 0, C, S, s, -S * c, C * c];   /* columns */
 };
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
 
 function where() {
   const mid = H / 2, r = stages.map(s => s.el.getBoundingClientRect());
@@ -412,16 +437,24 @@ function where() {
   }
   return at;
 }
-const place = s => { const r = s.slot.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: (s.form === "face" ? r.width : Math.min(r.width, r.height * 1.25)) / 2 * FIT[s.form], r }; };
+const place = s => {
+  const r = s.slot.getBoundingClientRect(); let top = r.top;
+  /* on a phone: where the slot stands when its section reaches the top of the screen */
+  if (lite) top = s.form === "face" ? r.top - s.el.getBoundingClientRect().top : (s.form === "belief" ? 0.56 : 0.47) * H - r.height / 2;
+  const k = (s.form === "face" ? r.width : Math.min(r.width, r.height * 1.25)) / 2 * FIT[s.form];
+  return { x: r.left + r.width / 2 + k * (SHIFT[s.form] || 0), y: top + r.height / 2, k, top, height: r.height };
+};
 
 /* ─── RUN ──────────────────────────────────────────────────── */
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, seen: false };
 addEventListener("pointermove", e => { ptr.tx = e.clientX; ptr.ty = e.clientY; if (!ptr.seen) { ptr.x = ptr.tx; ptr.y = ptr.ty; } ptr.seen = e.pointerType === "mouse" || ptr.seen; }, { passive: true });
 const drop = { now: false, t: -99, w: null };
-addEventListener("pointerdown", () => { drop.now = true; }, { passive: true });
+addEventListener(lite ? "click" : "pointerdown", () => { drop.now = true; }, { passive: true });
 document.addEventListener("mouseleave", () => { ptr.seen = false; });
 
+let off = false, ending = new AbortController();
 async function start() {
+  const life = { signal: ending.signal };
   const [photo, map] = await Promise.all([bitmap("me.webp"), bitmap("me-depth.webp")]);
   const point = program(POINT_VS, POINT_FS), face = program(FACE_VS, FACE_FS), land = program(LAND_VS, LAND_FS), metal = program(METAL_VS, METAL_FS);
   texture(photo, 0); texture(map, 1); heights(map);
@@ -430,7 +463,7 @@ async function start() {
   const seedBuf = buffer(seeds), forms = { face: buffer(portrait(photo, map, COUNT)) };
   const make = name => forms[name] ||= buffer(FORMS[name](COUNT));
   const solids = {}, solid = name => solids[name] ||= (m => ({ pos: buffer(m.pos), nor: buffer(m.nor), uv: buffer(m.uv), tri: buffer(m.tri, gl.ELEMENT_ARRAY_BUFFER), n: m.tri.length }))(SOLIDS[name]());
-  const N = 180, grid = new Float32Array((N + 1) * (N + 1) * 2), tri = new Uint16Array(N * N * 6);
+  const N = GRID, grid = new Float32Array((N + 1) * (N + 1) * 2), tri = new Uint16Array(N * N * 6);
   for (let y = 0, k = 0; y <= N; y++) for (let x = 0; x <= N; x++) { grid[k++] = x / N; grid[k++] = y / N; }
   for (let y = 0, k = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * (N + 1) + x; tri.set([i, i + 1, i + N + 1, i + 1, i + N + 2, i + N + 1], k); k += 6; }
   const gridBuf = buffer(grid), triBuf = buffer(tri, gl.ELEMENT_ARRAY_BUFFER);
@@ -439,16 +472,25 @@ async function start() {
   const only = i => { for (let k = 0; k < 4; k++) if (k !== i) gl.disableVertexAttribArray(k); };
 
   function size() {
-    W = canvas.clientWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, cap);
+    W = canvas.clientWidth; H = lite ? canvas.clientHeight : innerHeight; dpr = Math.min(devicePixelRatio || 1, cap);
     const h = canvas.clientHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(h * dpr);
     size.h = h; dirty = true;
   }
-  let dirty = true, born = 0, last = 0, slow = 0, frames = 0;
-  addEventListener("resize", size); addEventListener("scroll", () => { dirty = true; }, { passive: true });
+  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, clock = 0, circle = null, melt = 0;
+  /* a phone's address bar opens and closes as you scroll; only a new width is a new size */
+  addEventListener("resize", () => { if (!lite || canvas.clientWidth !== W) size(); }, life);
+  addEventListener("scroll", () => { dirty = true; moved = performance.now(); }, { passive: true, ...life });
   size();
 
+  /* on a phone the words slide over the dust, so it dims as they do */
+  const shade = st => 1 - 0.65 * Math.max(st.a.photo ? melt / 0.6 * (1 - st.t) : 0, st.b.form === "face" && !st.b.photo ? clamp(-st.b.el.getBoundingClientRect().top / (0.35 * H)) : 0);
+
+  /* while the router's terrain is what you look at, this scene rests */
+  const arena = document.getElementById("arena");
+  const covered = () => { if (!arena) return false; const r = arena.getBoundingClientRect(); return r.top < 0.55 * H && r.bottom > 0.45 * H; };
+
   function draw(now) {
-    const time = still ? 6 : now / 1000, age = still ? 9 : (now - born) / 1000, Hc = size.h;
+    const time = still ? 6 : lite ? clock : now / 1000, age = still ? 9 : lite ? clock : (now - born) / 1000, Hc = size.h;
     const st = where(), A = place(st.a), B = st.b === st.a ? A : place(st.b);
     const px = ptr.seen ? (ptr.x / W - 0.5) * 2 : 0.5 * Math.sin(time * 0.4), py = ptr.seen ? (ptr.y / H - 0.5) * 2 : 0.4 * Math.cos(time * 0.33);
     const turn = (s, r) => { const b = s.el.getBoundingClientRect(); return clamp((H / 2 - b.top) / b.height) - 0.5; };
@@ -478,19 +520,21 @@ async function start() {
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); base = 0;
     };
     if (first < H + 60 && final > -240) {
-      const down = -ends[0].b.top / H;
+      let down = -ends[0].b.top / H;
+      if (lite) down = circle = circle === null || still ? down : circle + (down - circle) * 0.12;   /* it glides after the page */
       ground(W / 2, H * 0.95, H * 0.34, [1.55 + 0.3 * Math.sin(down * 0.7) - py * 0.1, 4.3, 0.24 + py * 0.015], down * 0.3 + time * 0.012,
         W < 800 ? 0.5 : 0.58, [first - 260, 300, final + 300, 360], [-9999, 0, 1, 1]);
     }
     for (const { s, b } of ends) {
       if (b.bottom < 0 || b.top > H) continue;
       const c = place(s), t = s.text.getBoundingClientRect();
-      ground(c.x, Math.min(b.height, H) * 0.95, c.r.top + c.r.height * 0.33, [1.3 - py * 0.12, 4.3, 0.2 + py * 0.015], 0,
+      ground(c.x, Math.min(b.height, H) * 0.95, c.top + c.height * 0.33, [1.3 - py * 0.12, 4.3, 0.2 + py * 0.015], 0,
         s.photo ? 1 : 0.8, [b.top - 80, 120, b.bottom, 320], [t.left + t.width / 2, t.top + t.height / 2, t.width * 0.42, t.height * 0.4]);
     }
 
     /* the photo; it breaks up from the shoulders to the hair as you scroll */
-    const cut = 0.8 - 1.25 * ease(clamp(Math.max(st.t, st.scatter) / 0.6));
+    melt = lite ? clamp((-ends[0].b.top - 30) / (0.6 * H)) * 0.6 : 0;
+    const cut = 0.8 - 1.25 * ease(clamp(Math.max(st.t, st.scatter, melt) / 0.6));
     if (st.a.photo && cut > -0.3) {
       gl.useProgram(face.p); const u = face.u;
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -505,13 +549,15 @@ async function start() {
     let set = 0; gl.enable(gl.DEPTH_TEST);
     for (const [s, at, R, amount] of [[st.a, A, Ra, 1 - st.t / 0.28 - st.scatter / 0.4], [st.b, B, Rb, st.a === st.b ? 0 : (st.t - 0.74) / 0.26]]) {
       const on = clamp(amount); if (!on || !SOLIDS[s.form]) continue;
-      const m = solid(s.form), u = metal.u; set = Math.max(set, on);
+      const m = solid(s.form), u = metal.u; set = Math.max(set, on); mark(s.form, on, at, R);
       gl.useProgram(metal.p); gl.disable(gl.BLEND); only(-1); attr(0, m.pos, 3); attr(1, m.nor, 3); attr(3, m.uv, 2);
       gl.uniformMatrix3fv(u.uRa, false, R); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, at.x, at.y); gl.uniform1f(u.uK1, at.k); gl.uniform1f(u.uSolid, on); gl.uniform1f(u.uTime, time);
       gl.uniform2f(u.uLines, ...LINES[s.form]); gl.uniform2f(u.uLook, px * 0.5 + 0.12 * Math.sin(time * 0.4), py * 0.12);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.tri); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
       gl.enable(gl.BLEND);
     }
+
+    unmark();
 
     /* the points */
     gl.depthMask(false);
@@ -524,7 +570,7 @@ async function start() {
       gl.uniform2f(u.uPhoto, st.a.photo ? 1 : 0, 0);
       const intro = still ? 0 : 1 - ease(clamp(age / 2.6));
       gl.uniform1f(u.uT, st.t); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uScatter, Math.max(st.scatter, intro * 1.4)); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uDpr, dpr);
-      gl.uniform1f(u.uSize, clamp(Math.max(A.k, B.k) / 330, 0.8, 1.35) * 1.5); gl.uniform1f(u.uAlpha, st.alpha * (0.85 - 0.5 * set) / Math.sqrt(detail) * clamp(age / 0.8));
+      gl.uniform1f(u.uSize, clamp(Math.max(A.k, B.k) / 330, 0.8, 1.35) * 1.5); gl.uniform1f(u.uAlpha, st.alpha * (0.85 - 0.5 * set) / Math.sqrt(detail) * clamp(age / 0.8) * (lite ? shade(st) : 1));
       gl.uniform1f(u.uGlow, 0); gl.drawArrays(gl.POINTS, 0, n);
       gl.uniform1f(u.uGlow, 1); gl.drawArrays(gl.POINTS, 0, Math.floor(n / 9));
     }
@@ -532,26 +578,45 @@ async function start() {
   }
 
   function loop(now) {
+    if (off) return;
     requestAnimationFrame(loop);
-    if (!born) { born = last = now; root.classList.add("gl"); }
-    if (still && !dirty) return;
-    const dt = Math.min(now - last, 100); last = now; dirty = false;
+    if (!born) { born = last = now; root.classList.add("gl"); root.classList.remove("no-gl"); }
+    if ((still && !dirty) || document.hidden) return;
+    if (lite && !still) { watch(now); if (now - last < 1000 / LEVELS[level][1] - 5) return; if (covered()) { last = now; return; } }
+    const dt = Math.min(now - last, 100); last = now; dirty = false; clock += dt / 1000;
     const k = 1 - Math.pow(0.002, dt / 1000);
     ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; ptr.on += ((ptr.seen ? 1 : 0) - ptr.on) * k;
     draw(now);
     /* on slower machines, draw fewer points at a lower resolution */
-    if (full || still) return;
+    if (full || still || lite) return;
     slow += dt; frames++;
     if (frames === 45) {
       const ms = slow / frames; slow = frames = 0;
       if (ms > 27 && detail > 0.3) { detail *= 0.62; cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; size(); }
     }
   }
-  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); root.classList.remove("gl"); root.classList.add("no-gl"); });
+  /* a phone that can't keep up gets a lighter scene, but never in the middle of a scroll */
+  let tick = 0;
+  function watch(now) {
+    const gap = now - tick; tick = now;
+    if (gap > 250 || full) { slow = frames = 0; return; }
+    slow += gap; frames++;
+    if (frames < 60 || now - moved < 400) return;
+    const ms = slow / frames; slow = frames = 0;
+    if (ms > 24 && level < LEVELS.length - 1) { [cap, , detail] = LEVELS[++level]; size(); }
+  }
   requestAnimationFrame(loop);
-  /* build the other forms while nothing else is happening */
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
-  ["belief", "index", "riemann"].forEach(f => { idle(() => make(f)); idle(() => solid(f)); });
+
+  /* build the other forms one at a time, while nothing else is happening */
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 120));
+  const jobs = ["belief", "index", "riemann"].flatMap(f => [() => make(f), () => solid(f)]);
+  const next = () => { if (off || !jobs.length) return; if (performance.now() - moved > 200) jobs.shift()(); idle(next); };
+  idle(next);
 }
-start().catch(err => { console.warn("Scene off:", err); root.classList.remove("gl"); root.classList.add("no-gl"); });
+/* a phone may take the 3D away from a page to save memory. The page then shows
+   its still pictures, and the scene comes back by itself when it can */
+const fail = err => { console.warn("Scene off:", err); root.classList.remove("gl"); root.classList.add("no-gl"); };
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); off = true; ending.abort(); root.classList.remove("gl"); root.classList.add("no-gl"); });
+canvas.addEventListener("webglcontextrestored", () => { off = false; ending = new AbortController(); start().catch(fail); });
+start().catch(fail);
 })();

@@ -6,6 +6,11 @@
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const all = (q, el = document) => [...el.querySelectorAll(q)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+/* a phone scrolls a moment ahead of any script, so there nothing is tied to the scroll:
+   things move once, by themselves, as they come into view */
+const lite = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
+let width = innerWidth;   /* a phone's address bar changes the height all the time; only a new width is a new layout */
+const resized = f => addEventListener("resize", () => { if (!lite || innerWidth !== width) f(); });
 
 /* ─── HEADINGS, LETTER BY LETTER ───────────────────────────── */
 const headings = all("[data-metal]");
@@ -38,7 +43,7 @@ fonts.then(() => {
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
   requestAnimationFrame(() => headings.forEach(h => seen.observe(h)));
 });
-addEventListener("resize", lay);
+resized(lay);
 
 /* ─── DRAWINGS GET A THICKNESS ─────────────────────────────── */
 all(".how svg").forEach(svg => all("rect.d-box, rect.d-hot, g.d-box rect", svg).forEach(r => {
@@ -46,23 +51,40 @@ all(".how svg").forEach(svg => all("rect.d-box, rect.d-hot, g.d-box rect", svg).
 }));
 
 /* ─── EVERYTHING THAT FOLLOWS THE SCROLL ───────────────────── */
-const foils = all(".foil"), jobs = all(".job"), wall = document.getElementById("wall"), panes = wall ? [...wall.children] : [];
-const touch = !matchMedia("(hover: hover) and (pointer: fine)").matches, narrow = matchMedia("(max-width: 800px)");
+const jobs = all(".job");
 let asked = false;
 function follow() {
   asked = false; const H = innerHeight;
   for (const h of headings) { const r = h.getBoundingClientRect(); if (r.bottom > -50 && r.top < H + 50) h.style.setProperty("--sheen", ((1 - (r.top + r.height / 2) / H) * 1.5 * Math.max(r.width, 300) - 120).toFixed(0) + "px"); }
-  if (touch) for (const f of foils) { const r = f.getBoundingClientRect(); if (r.bottom < -100 || r.top > H + 100) continue; f.style.setProperty("--my", (H * 0.46 - r.top).toFixed(0) + "px"); f.style.setProperty("--mx", (r.width * clamp(1.1 - (r.top + r.height * 0.5) / H, 0, 1)).toFixed(0) + "px"); }
-  if (!still) {
-    jobs.forEach((j, i) => { const next = jobs[i + 1]; if (!next) return; const a = j.getBoundingClientRect(), b = next.getBoundingClientRect(); j.style.setProperty("--back", clamp(1 - (b.top - a.top - 16) / a.height).toFixed(3)); });
-    if (narrow.matches && panes.length) { const w = wall.getBoundingClientRect(), mid = w.left + w.width / 2; for (const p of panes) { const x = clamp((p.offsetLeft - wall.scrollLeft + p.offsetWidth / 2 - w.width / 2) / p.offsetWidth, -1.2, 1.2); p.style.setProperty("--ring", x.toFixed(3)); } }
-  }
+  if (!still) jobs.forEach((j, i) => { const next = jobs[i + 1]; if (!next) return; const a = j.getBoundingClientRect(), b = next.getBoundingClientRect(); j.style.setProperty("--back", clamp(1 - (b.top - a.top - 16) / a.height).toFixed(3)); });
 }
 /* a job is pinned only where all of it fits on the screen, so nothing gets covered unread */
 const pin = () => jobs.forEach(j => j.classList.toggle("pin", !still && j.offsetHeight + 140 < innerHeight));
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(follow); } };
-addEventListener("scroll", ask, { passive: true }); addEventListener("resize", () => { pin(); ask(); }); if (wall) wall.addEventListener("scroll", ask, { passive: true });
-pin(); follow(); fonts.then(() => { pin(); ask(); });
+if (!lite) {
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", () => { pin(); ask(); });
+  pin(); follow(); fonts.then(() => { pin(); ask(); });
+} else if (!still) {
+  /* slabs below the fold lean back, and swing up once when you reach them */
+  const slabs = all(".card, .job, .steps li, .skills > div, .study dl div").filter(el => el.getBoundingClientRect().top > innerHeight);
+  const up = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("lean"); up.unobserve(e.target); } }));
+  slabs.forEach(el => { el.classList.add("lean"); up.observe(el); });
+}
+
+/* ─── NOTHING BELOW MAY JUMP ───────────────────────────────── */
+/* the four scoring models have texts of different lengths, so all four get the height of the longest */
+const suite = document.querySelector(".suite"), models = all(".model");
+function level() {
+  width = innerWidth; suite.style.removeProperty("--tall"); if (innerWidth > 800) return;
+  const was = models.map(m => m.hidden); models.forEach(m => { m.hidden = false; });
+  const tall = Math.max(...models.map(m => m.offsetHeight)); models.forEach((m, i) => { m.hidden = was[i]; });
+  suite.style.setProperty("--tall", tall + "px");
+}
+fonts.then(level); resized(level);
+
+/* the dots that run along the drawings move only while you can see them */
+const flows = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("run", e.isIntersecting)));
+all(".how svg").forEach(s => flows.observe(s));
 
 /* ─── FOUR SMALL FIGURES ───────────────────────────────────── */
 const seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -130,13 +152,13 @@ function ball(g, x, y, r, l) { r = Math.max(r, 0.5); const s = g.createRadialGra
 const VIEW = { net: [0.5, 0.18, 1.18], bell: [0.6, 0.5, 1.05], bars: [0.62, 0.5, 1.1], code: [0, 0.1, 1.05] };
 all("canvas[data-figure]").forEach((c, n) => {
   const kind = c.dataset.figure, g = c.getContext("2d"), figure = FIGURES[kind](seeded(41 + n * 7)), [yaw0, pitch, zoom] = VIEW[kind]; let W = 0, H = 0, on = false, t0 = n * 3;
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); paint(t0); };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); if (c.clientWidth === W && c.clientHeight === H) return; W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); paint(t0); };
   const paint = t => {
     const r = c.getBoundingClientRect(), roll = (r.top + H / 2) / innerHeight - 0.5, yaw = (kind === "code" ? 0.55 * Math.sin(t * 0.6) : yaw0 + 0.22 * Math.sin(t * 0.35)) + roll * 0.9, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W / 3.1, H / 1.75) * zoom;
     const P = (x, y, z) => { const x1 = x * cy + z * sy, z1 = z * cy - x * sy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = 4.4 / (4.4 - z2); return [W / 2 + x1 * k * S, H / 2 - y2 * k * S, z2, k * S / 90]; };
     g.clearRect(0, 0, W, H); figure(g, P, t, yaw);
   };
-  let last = 0; const loop = now => { if (!on) { last = 0; return; } requestAnimationFrame(loop); t0 += last ? Math.min(now - last, 100) / 1000 : 0; last = now; paint(t0); };
+  let last = 0; const loop = now => { if (!on) { last = 0; return; } requestAnimationFrame(loop); if (lite && last && now - last < 28) return; t0 += last ? Math.min(now - last, 100) / 1000 : 0; last = now; paint(t0); };
   new ResizeObserver(size).observe(c); size();
   if (!still) new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(loop); } else if (!v) on = false; }).observe(c);
 });

@@ -83,7 +83,9 @@ if (typeof module !== "undefined") { module.exports = { score, simulate, MODELS,
 /* ─── THE TERRAIN ──────────────────────────────────────────────
    x runs over quality, 0.35 to 1. Each model has its own lane from
    back to front. The same few lines place the labels and the metal. */
-const stage = $("arena"), canvas = $("arena-view"), tags = $("arena-tags");
+const stage = $("arena"), tags = $("arena-tags"); let canvas = $("arena-view");
+/* on a phone: 60 frames a second while the lights fall, 30 once they have landed */
+const lite = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
 if (!stage) return;
 const LOW = 0.35, D = 1.12, SIDE = 1, laneZ = i => ((i + 0.5) / LANES * 2 - 1) * D;
 const toX = q => (Math.max(q, LOW) - LOW) / (1 - LOW) * 2 - 1;
@@ -233,7 +235,7 @@ function metal() {
   };
   const sheet = program(SHEET_VS, SHEET_FS), grain = program(GRAIN_VS, GRAIN_FS);
   /* the surface, then walls along the front and both sides */
-  const nx = innerWidth < 700 ? 200 : 320, nz = LANES * (innerWidth < 700 ? 18 : 26), pts = [], tri = [];
+  const nx = lite ? 180 : 320, nz = LANES * (lite ? 16 : 26), pts = [], tri = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) pts.push(i / nx * 2 - 1, (j / nz * 2 - 1) * D, 0, 0);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const q = j * (nx + 1) + i; tri.push(q, q + 1, q + nx + 1, q + 1, q + nx + 2, q + nx + 1); }
   const wall = (count, at, side) => { for (let i = 0; i <= count; i++) { const [x, z] = at(i / count); pts.push(x, z, 0, side, x, z, 1, side); if (i < count) { const q = pts.length / 4 - 2; tri.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } };
@@ -332,13 +334,15 @@ function percents() {
 }
 function facts() {
   const w = WEIGHTS[profile];
-  FACTORS.forEach(([key]) => { const el = $("w-" + key); if (el && el.textContent !== w[key].toFixed(2)) { el.textContent = w[key].toFixed(2); el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); } });
+  const fresh = FACTORS.map(([key]) => [$("w-" + key), w[key].toFixed(2)]).filter(([el, v]) => el && el.textContent !== v);
+  fresh.forEach(([el, v]) => { el.textContent = v; el.classList.remove("flip"); });
+  if (fresh.length) { void stage.offsetWidth; fresh.forEach(([el]) => el.classList.add("flip")); }
   const gone = models.filter(m => m.out);
   $("say-drop").textContent = gone.map(m => `${m.name} is out. ${m.by} is better on quality, cost, speed, reliability and health.`).join(" ");
 }
 
 /* ─── RUN ──────────────────────────────────────────────────── */
-let view = null;
+let view = null, grains = null, from = null;
 const seen = () => Math.round(10 * Math.pow(40, $("seen").value / 100));
 function run(play) {
   want.n = seen(); $("seen-n").textContent = want.n;
@@ -348,7 +352,7 @@ function run(play) {
   draws = simulate(models, profile, want.n);
   const data = new Float32Array(DRAWS * 4);
   draws.forEach(([lane, q], i) => data.set([toX(q), lane, Math.random(), play ? RAIN + LENGTH * (i + Math.random()) / DRAWS : -9], i * 4));
-  if (view) view.rain(data);
+  grains = data; if (view) view.rain(data);
   began = clock; landed = 0; wins = MODELS.map(() => 0); settled = false; facts();
   if (!play || still) { draws.forEach(d => wins[d[0]]++); landed = DRAWS; settled = true; began = clock - 60; percents(); words(true); step(3); }
   else { percents(); words(false); step(0); }
@@ -359,13 +363,16 @@ function count(since) {
   while (landed < to) wins[draws[landed++][0]]++;
   step(since < RAIN * 0.6 ? 0 : since < RAIN + 0.3 ? 1 : 2);
   if (landed === DRAWS) { settled = true; step(3); }
-  percents(); words(settled);
+  else if (clock - told < 0.1) return;   /* numbers change ten times a second, which is as fast as anyone reads */
+  told = clock; percents(); words(settled);
 }
 
-let last = 0, visible = false, started = false, cap = 2, slow = 0, ticks = 0, sway = 0, held = 0, push = 0;
+let last = 0, visible = false, started = false, cap = 2, slow = 0, ticks = 0, sway = 0, held = 0, push = 0, told = 0, moved = 0, lost = false;
+addEventListener("scroll", () => { moved = performance.now(); }, { passive: true });
 function tick(t) {
   if (!visible) { last = 0; return; }
   requestAnimationFrame(tick);
+  if (document.hidden || (lite && settled && !from && clock - began > RAIN + FALL + LENGTH + 0.6 && last && t - last < 28)) return;
   const dt = last ? Math.min((t - last) / 1000, 0.1) : 0.016; last = t; clock += dt;
   const k = 1 - Math.pow(0.004, dt), near = (a, b) => a + (b - a) * k;
   now.n = Math.exp(near(Math.log(now.n), Math.log(want.n))); now.lift = near(now.lift, started ? 1 : 0);
@@ -376,9 +383,12 @@ function tick(t) {
   const box = canvas.getBoundingClientRect(), mid = (box.top + box.height / 2 - innerHeight / 2) / innerHeight;
   held = held === 2 ? 2 : held; if (held !== 2) push *= Math.pow(0.5, dt);
   sway = near(sway, push);
-  cam.yaw = clamp(sway + (cam.wide ? 0.1 * Math.sin(clock * 0.45) - 0.03 : 0.08 * Math.sin(clock * 0.45) - 0.05) + clamp(mid, cam.wide ? -0.2 : 0, 0.9) * -0.42, -0.8, 0.8); cam.pitch = cam.base + 0.03 * Math.sin(clock * 0.31) + clamp(mid, 0, 1) * 0.12;
-  const since = clock - began; count(since); view.draw(since); label();
-  slow += dt; if (++ticks === 50) { if (slow / ticks > 0.027 && cap > 1) { cap = cap > 1.5 ? 1.5 : 1; view.size(cap); } slow = ticks = 0; }
+  cam.yaw = clamp(sway + (cam.wide ? 0.1 * Math.sin(clock * 0.45) - 0.03 : 0.08 * Math.sin(clock * 0.45) - 0.05) + clamp(mid, cam.wide ? -0.2 : 0, 0.9) * (lite ? -0.2 : -0.42), -0.8, 0.8); cam.pitch = cam.base + 0.03 * Math.sin(clock * 0.31) + clamp(mid, 0, 1) * 0.12;
+  const since = clock - began; count(since); if (!lost) view.draw(since); label();
+  if (settled) { slow = ticks = 0; return; }
+  slow += dt; if (++ticks < 50 || t - moved < 400) return;
+  if (slow / ticks > 0.027 && cap > (lite ? 1.5 : 1)) { cap = cap > 1.5 ? 1.5 : 1; view.size(cap); }
+  slow = ticks = 0;
 }
 function wake(on) {
   if (on === visible) return; visible = on;
@@ -386,21 +396,23 @@ function wake(on) {
 }
 function fit() { frame(); view.size(cap); shape(); if (still) { now.lift = 1; now.n = want.n; now.alive = [...want.alive]; now.glow = [...want.glow]; shape(); cam.yaw = 0.12; cam.pitch = cam.base; } view.draw(clock - began); label(); }
 
-try { view = metal(); } catch (e) { console.warn("Terrain drawn flat:", e); const c = canvas.cloneNode(); canvas.replaceWith(c); }
+try { view = metal(); } catch (e) { console.warn("Terrain drawn flat:", e); const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; }
 if (!view) { view = paper(); stage.classList.add("flat"); }
 frame(); run(false); fit();
-canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); wake(false); });
-canvas.addEventListener("webglcontextrestored", () => location.reload());
-new ResizeObserver(fit).observe(canvas);
+/* a phone may take the 3D away to save memory: the terrain is then built again in place */
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; });
+canvas.addEventListener("webglcontextrestored", () => { try { view = metal(); lost = false; view.rain(grains); fit(); } catch (e) { console.warn("Terrain off:", e); } });
+new ResizeObserver(() => { if (canvas.clientWidth !== cam.W || canvas.clientHeight !== cam.H) fit(); }).observe(canvas);
 
 const goals = [...document.querySelectorAll("#router .seg button")];
 goals.forEach(b => b.addEventListener("click", () => { profile = b.dataset.p; goals.forEach(x => x.setAttribute("aria-pressed", x === b)); run(true); if (still) fit(); }));
-$("seen").addEventListener("input", () => { run(false); if (still) fit(); });
+let sliding = false;   /* a slider can report faster than the screen draws */
+$("seen").addEventListener("input", () => { if (sliding) return; sliding = true; requestAnimationFrame(() => { sliding = false; run(false); if (still) fit(); }); });
 $("seen").addEventListener("change", () => run(true));
 $("again").addEventListener("click", () => run(true));
-let from = null;
-canvas.addEventListener("pointerdown", e => { from = [e.clientX, push]; held = 2; });
-addEventListener("pointermove", e => { if (from) push = clamp(from[1] + (e.clientX - from[0]) / 260, -0.75, 0.75); }, { passive: true });
+/* a finger has to move sideways before it turns the block, so that scrolling past never does */
+canvas.addEventListener("pointerdown", e => { from = [e.clientX, push, e.pointerType === "mouse" ? 0 : 10]; held = 2; }, { passive: true });
+addEventListener("pointermove", e => { if (!from) return; const x = e.clientX - from[0]; if (Math.abs(x) < from[2]) return; from[2] = 0; push = clamp(from[1] + x / 260, -0.75, 0.75); }, { passive: true });
 ["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { from = null; held = 0; }, { passive: true }));
 
 if (!still) {
