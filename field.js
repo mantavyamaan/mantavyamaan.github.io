@@ -32,7 +32,7 @@ float solid(vec2 uv, float cut) {
 /* points: move from form A to form B */
 const POINT_VS = COMMON + `
 in vec4 a, b, s;
-uniform float uT, uTime, uScatter, uAlpha, uGlow, uSize, uDpr, uCut, uPull;
+uniform float uT, uTime, uScatter, uAlpha, uGlow, uSize, uDpr, uCut, uPull, uOpen;
 uniform vec2 uRes, uCa, uCb, uK, uPhoto;
 uniform mat3 uRa, uRb;
 out vec3 vCol;
@@ -47,6 +47,12 @@ void main() {
   p += air * (30. + 190. * s.z) * vec2(cos(w + p.y * .006 + uTime * .35), sin(w * 1.7 + p.x * .005 - uTime * .3));
   p += step(.93, s.w) * mix(10., 34., smoothstep(.0, .2, t)) * vec2(cos(w + uTime * .22), sin(w * 2.3 + uTime * .27)) + .7 * vec2(sin(uTime * 1.3 + w), cos(uTime * 1.1 + w * 2.));
   p.y += uPull * (.15 + s.z * s.z);
+  /* the opening: every point starts somewhere on the screen and spirals in to its place */
+  float own = clamp(uOpen * 1.55 - s.z * .55, 0., 1.), home = 1. - pow(1. - own, 3.);
+  if (uOpen < 1.) {
+    vec2 far = (vec2(fract(s.x * 7.31 + s.w * 3.7), fract(s.y * 5.77 + s.x * 2.3)) * 1.3 - .15) * uRes - p; float w = (1. - home) * (1.1 + 1.3 * s.y), cw = cos(w), sw = sin(w);
+    p += mat2(cw, sw, -sw, cw) * far * (1. - home);
+  }
   float z = mix(A.z, B.z, t), la = floor(a.w) / 63., lb = floor(b.w) / 63.;
   if (uPhoto.x > .5) la *= 1. - solid(a.xy * (1. / (1. - a.z * K)) * vec2(.5, -.5) + .5, uCut);
   float light = mix(la, lb, t) * clamp(.34 + .5 * (z + 1.), .1, 1.35) + air * .12;
@@ -137,7 +143,7 @@ void main() {
    height, dark and polished, with its level curves drawn on it. One of its
    zeros, a well in the surface, follows the cursor. */
 const LAND = `
-uniform float uTime; uniform vec2 uZ; uniform vec3 uDrop; uniform vec4 uTurn;
+uniform float uTime, uRise; uniform vec2 uZ; uniform vec3 uDrop; uniform vec4 uTurn;
 vec2 orbit(vec2 w) { w -= uTurn.zw; return vec2(uTurn.x * w.x - uTurn.y * w.y, uTurn.y * w.x + uTurn.x * w.y) + uTurn.zw; }
 const vec2 HOME[6] = vec2[6](vec2(0.), vec2(1.3, 1.15), vec2(2.7, .2), vec2(-1.05, 1.25), vec2(.3, 3.2), vec2(-3.1, 1.9));
 /* log f, and its derivative */
@@ -161,7 +167,7 @@ in vec2 uv; uniform vec2 uRes, uC; uniform float uF; uniform vec3 uCam; out vec3
 void main() {
   float d = .7 + 15. * uv.y * uv.y * (.35 + .65 * uv.y), z = uCam.y - d, x = (uv.x * 2. - 1.) * (1.2 + 1.45 * d), m, a; vec2 g;
   vec2 w = orbit(vec2(x, -z) * .5); field(w, m, a, g);
-  float h = (lift(m) + ripple(w)) * smoothstep(15., 10., d);
+  float h = (lift(m) + ripple(w)) * smoothstep(15., 10., d) * uRise;
   vec3 p = vec3(x, h - uCam.x, z - uCam.y); float c = cos(uCam.z), s = sin(uCam.z);
   p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c);
   vP = vec3(x, h, z); vD = -p.z;
@@ -180,7 +186,7 @@ void main() {
   /* bold lines, and a finer set between them where there is room */
   float la = rule(A, da) + .38 * rule(A * 3., da * 3.), lm = rule(M, dm) + .38 * rule(M * 3., dm * 3.);
   float q = 1. + .42 * abs(m), slope = 1.5 / (q * q), rp = (ripple(w + vec2(.01, 0.)) - ripple(w)) / .01, rq = (ripple(w + vec2(0., .01)) - ripple(w)) / .01;
-  vec2 up = vec2(slope * g.x + rp, slope * -g.y + rq); up = vec2(uTurn.x * up.x + uTurn.y * up.y, uTurn.x * up.y - uTurn.y * up.x);
+  vec2 up = vec2(slope * g.x + rp, slope * -g.y + rq); up = vec2(uTurn.x * up.x + uTurn.y * up.y, uTurn.x * up.y - uTurn.y * up.x) * uRise;
   vec3 n = normalize(vec3(-up.x * .5, 1., up.y * .5));
   vec3 v = normalize(vec3(0., uCam.x, uCam.y) - vP), r = reflect(-v, n);
   float fres = .08 + .92 * pow(1. - max(dot(n, v), 0.), 4.);
@@ -222,7 +228,7 @@ void main() {
 const root = document.documentElement, canvas = document.getElementById("field");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
-if (!gl) { root.classList.add("no-gl"); return; }
+if (!gl) { root.classList.add("no-gl"); dispatchEvent(new Event("scene")); return; }
 
 /* On a phone the page scrolls by itself, a moment ahead of any script. So here
    nothing in the scene has to follow the page: each form holds one place on the
@@ -390,11 +396,12 @@ function metalOf(s, at, st, dt) {
 const lamp = { x: 0.75, y: 0.5, z: 0.9, on: 0, tap: null, until: 0 };
 function aim(A, time, dt) {
   let x, y, z;
-  const at = ptr.seen ? ptr : time < lamp.until ? lamp.tap : null;
+  const at = ptr.seen ? ptr : clock < lamp.until ? lamp.tap : null;
   if (at) { x = clamp(((ptr.seen ? ptr.tx : at.x) - A.x) / A.k, -1.7, 1.5); y = clamp((A.y - (ptr.seen ? ptr.ty : at.y)) / A.k, -0.25, 1.3);   /* never from below */ z = 0.62 + 0.3 * Math.min(1, Math.hypot(x, y)); }
   else if (lite) { x = 1.15 * Math.sin(time * 0.55 + 0.7); y = 0.45 + 0.2 * Math.cos(time * 0.4); z = 0.85; }
   else { x = 0.75 + 0.45 * Math.sin(time * 0.45); y = 0.5 + 0.15 * Math.cos(time * 0.37); z = 0.9; }
-  const k = still ? 1 : 1 - Math.exp(-dt / (at ? 0.13 : 0.6)); lamp.x += (x - lamp.x) * k; lamp.y += (y - lamp.y) * k; lamp.z += (z - lamp.z) * k;
+  if (show < 1 && !at) x -= 1.9 * (1 - part(0.35, 1));   /* in the opening it sweeps in from the dark side */
+  const k = still || show < 0.35 ? 1 : 1 - Math.exp(-dt / (at ? 0.13 : 0.6)); lamp.x += (x - lamp.x) * k; lamp.y += (y - lamp.y) * k; lamp.z += (z - lamp.z) * k;
 }
 
 /* ─── RUN ──────────────────────────────────────────────────── */
@@ -403,6 +410,15 @@ addEventListener("pointermove", e => { ptr.tx = e.clientX; ptr.ty = e.clientY; i
 const drop = { now: false, t: -99, w: null };
 addEventListener(lite ? "click" : "pointerdown", e => { drop.now = true; lamp.tap = { x: e.clientX, y: e.clientY }; lamp.until = clock + 5; }, { passive: true });
 document.addEventListener("mouseleave", () => { ptr.seen = false; });
+
+/* ─── THE OPENING ──────────────────────────────────────────────
+   About two seconds: points of light gather into the portrait while the land
+   rises, the photo comes up inside them as the lamp is turned on, and then the
+   name appears (motion.js). It never holds anything up: a scroll, a key or a
+   click runs it straight to the end, and someone who has been here before gets
+   it at twice the pace. */
+let show = 1;   /* 0 at the first frame, 1 when it is over */
+const part = (a, b) => ease(clamp((show - a) / (b - a)));
 
 let clock = 0, off = false, ending = new AbortController();
 async function start() {
@@ -444,7 +460,7 @@ async function start() {
   const covered = () => { if (!arena) return false; const r = arena.getBoundingClientRect(); return r.top < 0.55 * H && r.bottom > 0.45 * H; };
 
   function draw(now, dt) {
-    const time = still ? 6 : lite ? clock : now / 1000, age = still ? 9 : lite ? clock : (now - born) / 1000, Hc = size.h;
+    const time = still ? 6 : lite ? clock : now / 1000, rise = show < 1 ? 1 - Math.pow(1 - clamp(show / 0.92), 3) : 1, Hc = size.h;
     const st = where(), A = place(st.a), B = st.b === st.a ? A : place(st.b);
     const px = ptr.seen ? (ptr.x / W - 0.5) * 2 : 0.5 * Math.sin(time * 0.4), py = ptr.seen ? (ptr.y / H - 0.5) * 2 : 0.4 * Math.cos(time * 0.33);
     const turn = (s, r) => { const b = s.el.getBoundingClientRect(); return clamp((H / 2 - b.top) / b.height) - 0.5; };
@@ -467,9 +483,9 @@ async function start() {
       const w = drop.w || [0, 0];
       gl.enable(gl.DEPTH_TEST); gl.useProgram(land.p); const u = land.u;
       if (base) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); }
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, alpha * ease(clamp(age / 1.8))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uF, F); gl.uniform1f(u.uBase, base);
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, alpha * (show < 1 ? part(0, 0.5) : 1)); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uF, F); gl.uniform1f(u.uBase, base);
       gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, c - px * 14, cy); gl.uniform2f(u.uZ, at[0], at[1]); gl.uniform4f(u.uEdge, ...edge); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
-      gl.uniform4f(u.uTurn, co, si, 0, 1); gl.uniform3f(u.uDrop, w[0], w[1], drop.w ? Math.min(time - drop.t, 9) : 9); gl.uniform4f(u.uText, ...text); gl.uniform2f(u.uRush, flow, rush);
+      gl.uniform4f(u.uTurn, co, si, 0, 1); gl.uniform3f(u.uDrop, w[0], w[1], drop.w ? Math.min(time - drop.t, 9) : 9); gl.uniform4f(u.uText, ...text); gl.uniform2f(u.uRush, flow, rush); gl.uniform1f(u.uRise, rise);
       only(3); attr(3, gridBuf, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); base = 0;
     };
@@ -491,14 +507,14 @@ async function start() {
 
     /* the photo; it breaks up from the shoulders to the hair as you scroll */
     melt = lite ? clamp((-ends[0].b.top - 30) / (0.6 * H)) * 0.6 : 0;
-    const cut = 0.8 - 1.25 * ease(clamp(Math.max(st.t, st.scatter, melt) * (1 - 0.75 * rush) / 0.6));   /* it stays whole while it leaves in a hurry */
+    const cut = 0.8 - 1.25 * ease(clamp(Math.max(st.t, st.scatter, melt) * (1 - 0.75 * rush) / 0.6)) - (show < 1 ? 1.15 * (1 - part(0.4, 0.86)) : 0);   /* it stays whole while it leaves in a hurry */
     if (st.a.photo && cut > -0.3) {
       aim(A, time, dt);
       gl.useProgram(face.p); const u = face.u;
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uMap, 1); gl.uniform1i(u.uHeight, 2); gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uK, A.k, A.k);
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uAlpha, ease(clamp(age / 0.5)));
-      gl.uniform1f(u.uOn, still ? 0 : ease(clamp(age / 1.2))); gl.uniform3f(u.uLamp, lamp.x, lamp.y, lamp.z);
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uAlpha, show < 1 ? part(0.4, 0.8) : 1);
+      gl.uniform1f(u.uOn, still ? 0 : 1); gl.uniform3f(u.uLamp, lamp.x, lamp.y, lamp.z);
       only(3); attr(3, gridBuf, 2);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
     }
@@ -528,9 +544,8 @@ async function start() {
       gl.uniformMatrix3fv(u.uRa, false, Ra); gl.uniformMatrix3fv(u.uRb, false, Rb);
       gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uCa, A.x, A.y); gl.uniform2f(u.uCb, B.x, B.y); gl.uniform2f(u.uK, A.k, B.k);
       gl.uniform2f(u.uPhoto, st.a.photo ? 1 : 0, 0);
-      const intro = still ? 0 : 1 - ease(clamp(age / 2.6));
-      gl.uniform1f(u.uT, st.t); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uScatter, Math.max(st.scatter, intro * 1.4)); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uPull, pull);
-      gl.uniform1f(u.uSize, clamp(Math.max(A.k, B.k) / 330, 0.8, 1.35) * 1.5); gl.uniform1f(u.uAlpha, st.alpha * (0.85 - 0.5 * set) / Math.sqrt(detail) * clamp(age / 0.8) * (lite ? shade(st) : 1));
+      gl.uniform1f(u.uT, st.t); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uScatter, st.scatter); gl.uniform1f(u.uCut, cut); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uPull, pull); gl.uniform1f(u.uOpen, show < 1 ? clamp(show / 0.72) : 1);
+      gl.uniform1f(u.uSize, clamp(Math.max(A.k, B.k) / 330, 0.8, 1.35) * 1.5); gl.uniform1f(u.uAlpha, st.alpha * (0.85 - 0.5 * set) / Math.sqrt(detail) * (show < 1 ? part(0, 0.12) * (1.8 - 1.3 * part(0.12, 0.5) + 0.5 * part(0.8, 1)) : 1) * (lite ? shade(st) : 1));
       gl.uniform1f(u.uGlow, 0); gl.drawArrays(gl.POINTS, 0, n);
       gl.uniform1f(u.uGlow, 1); gl.drawArrays(gl.POINTS, 0, Math.floor(n / 9));
     }
@@ -540,13 +555,18 @@ async function start() {
   function loop(now) {
     if (off) return;
     requestAnimationFrame(loop);
-    if (!born) { born = last = now; root.classList.add("gl"); root.classList.remove("no-gl"); }
+    if (!born) {
+      born = last = now; root.classList.add("gl"); root.classList.remove("no-gl");
+      if (root.classList.contains("opening") && !still) show = 0;
+      dispatchEvent(new Event("scene"));
+    }
     if ((still && !dirty) || document.hidden) return;
-    if (lite && !still) { watch(now); if (now - last < 1000 / LEVELS[level][1] - 5) return; if (covered()) { last = now; return; } }
+    if (lite && !still) { watch(now); if (now - last < 1000 / (show < 1 ? 60 : LEVELS[level][1]) - 5) return; if (covered()) { last = now; return; } }
     const dt = Math.min(now - last, 100); last = now; dirty = false; clock += dt / 1000;
     const k = 1 - Math.pow(0.002, dt / 1000);
     ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; ptr.on += ((ptr.seen ? 1 : 0) - ptr.on) * k;
     if (arrived.length) { const m = arrived.shift(); ready++; if (!forms[m.name]) forms[m.name] = buffer(m.points); if (!solids[m.name]) solids[m.name] = load(m.solid); }
+    if (show < 1) show = Math.min(1, show + Math.min(dt, 40) / 1000 / (root.classList.contains("opening") ? root.classList.contains("again") ? 0.95 : 1.9 : 0.35));
     pace(dt / 1000); draw(now, dt / 1000);
     /* on slower machines, draw fewer points at a lower resolution, but never switch in the middle of a scroll */
     if (full || still || lite) return;

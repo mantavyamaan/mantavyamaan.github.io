@@ -91,6 +91,7 @@ main { overflow-x: clip; }
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .quick .l { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 7ms), opacity 0.12s; }
+.now :is(.l, .w) { transition: none !important; }
 .ready:not(.in) .l { transform: rotateX(-88deg) translateY(0.4em) scale(0.9); opacity: 0; transition: none; }
 .cutting .l { transform: none !important; transition: none; }
 
@@ -141,7 +142,24 @@ h1 > span { display: block; }
 .gl .hint, .gl .contact .cap { display: block; }
 .portrait { align-self: end; justify-self: center; aspect-ratio: 777 / 768; width: min(820px, 60vw, 92svh); margin: 0 -14% -96px; pointer-events: none; }
 .portrait img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); mask-composite: intersect; transition: opacity 0.6s; }
-.gl .portrait img { opacity: 0; }
+.gl .portrait img, .opening:not(.no-gl) .portrait img { opacity: 0; }
+
+/* the opening: these wait for their moment, and come by themselves after four
+   seconds even if nothing ever calls them */
+.opening { --beat: 1; }
+.opening.again { --beat: 0.5; }
+.opening :is(.open, h1 small, .role, .lead, .actions, .hint, .facts li) { animation: arrive 0.6s var(--glide) 4s backwards; }
+.opening h1 [data-metal] { animation: shown 0.01s 4s backwards; }
+.opening.go h1 small { animation-delay: calc(var(--beat) * 1.05s); }
+.opening.go .open { animation-delay: calc(var(--beat) * 1.35s); }
+.opening.go .role { animation-delay: calc(var(--beat) * 1.4s); }
+.opening.go .lead { animation-delay: calc(var(--beat) * 1.47s); }
+.opening.go .actions { animation-delay: calc(var(--beat) * 1.54s); }
+.opening.go :is(.hint, .facts li) { animation-delay: calc(var(--beat) * (1.6s + var(--n, 0) * 0.05s)); }
+.opening.go h1 [data-metal] { animation: none; }
+.facts li:nth-child(2) { --n: 1; } .facts li:nth-child(3) { --n: 2; } .facts li:nth-child(4) { --n: 3; }
+@keyframes arrive { from { opacity: 0; transform: translateY(16px); } }
+@keyframes shown { from { opacity: 0; } }
 
 .facts { position: relative; z-index: 2; background: linear-gradient(rgba(3, 3, 5, 0), rgba(3, 3, 5, 0.86) 40% 68%, rgba(3, 3, 5, 0)); }
 .facts ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; padding-block: 20px 26px; }

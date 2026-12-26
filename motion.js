@@ -59,10 +59,10 @@ const waits = still ? [] : [
   ...all(".arena, .wall, .card, .steps li, .skills > div, .row").map(el => ({ el, kind: "slab" })),
   ...all(".lit:not(.lead)").map(el => ({ el, kind: "lit" }))
 ];
-const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick") : p.el.dataset.in = "wait"; };
+const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick", "now") : p.el.dataset.in = "wait"; };
 const enter = (p, how) => {
   p.waiting = false;
-  if (p.kind === "metal") { p.el.classList.toggle("quick", how === "fast"); p.el.classList.add("in"); }
+  if (p.kind === "metal") { p.el.classList.toggle("quick", how === "fast"); p.el.classList.toggle("now", how === "fast" && speed > 4200); p.el.classList.add("in"); }
   else if (how === "none" || (p.kind === "lit" && how === "fast")) delete p.el.dataset.in;
   else p.el.dataset.in = how;
 };
@@ -70,13 +70,31 @@ addEventListener("animationend", e => { const d = e.target.dataset; if (d && (d.
 const place = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };   /* where it lies, whatever it is doing */
 const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); };
 
+/* ─── THE OPENING ──────────────────────────────────────────────
+   The scene starts it (field.js), or a clock does if the scene is late. The name
+   swings in once the portrait stands. A scroll, a key or a click ends it at once. */
+const root = document.documentElement, hero = waits.find(p => p.el.closest("h1")); let named = !root.classList.contains("opening");
+const name = how => { if (named) return; named = true; if (hero) enter(hero, how); };
+const finish = () => { if (!root.classList.contains("opening")) return; name("fast"); root.classList.remove("opening", "again", "go"); stops.forEach(s => removeEventListener(s, finish)); };
+const stops = ["scroll", "wheel", "touchmove", "pointerdown", "keydown"];
+if (!named) {
+  const start = () => {
+    if (root.classList.contains("go") || !root.classList.contains("opening")) return;
+    const beat = root.classList.contains("no-gl") ? 0.3 : root.classList.contains("again") ? 0.5 : 1; root.style.setProperty("--beat", beat); root.classList.add("go");
+    setTimeout(() => cutting.then(() => name("slow")), 1150 * beat); setTimeout(finish, 2300 * beat + 500);
+  };
+  if (scrollY > innerHeight * 0.3) requestAnimationFrame(finish);
+  else { addEventListener("scene", start, { once: true }); setTimeout(start, 1100); stops.forEach(s => addEventListener(s, finish, { passive: true })); }
+}
+
 let y0 = scrollY, t0 = 0, speed = 0;
 function direct() {
   const y = scrollY, H = innerHeight, now = performance.now(), dy = y - y0, dt = Math.max(now - t0, 8);
   /* the first step of a scroll comes after a rest, so it says little about speed */
   speed = dt > 120 ? Math.abs(dy) / 0.12 : speed * 0.4 + Math.abs(dy) / dt * 1000 * 0.6; y0 = y; t0 = now;
-  const fast = speed > FAST || Math.abs(dy) > H * 0.8, line = y + H + (fast ? speed * 0.14 : -36);
+  const fast = speed > FAST || Math.abs(dy) > H * 0.8, line = y + H + (fast ? speed * 0.18 : -36);
   for (const p of waits) {
+    if (p === hero && !named) continue;
     if (p.waiting) { if (p.top < line) enter(p, p.top + p.tall < y ? "none" : fast ? "fast" : "slow"); }
     else if (p.top > y + H * 1.9) wait(p);
   }
@@ -105,13 +123,13 @@ function follow() {
 const relay = () => { measure(); moved = true; ask(); };
 cutting.then(() => {
   measure(); const y = scrollY + innerHeight;
-  waits.forEach(p => { if (p.top >= y) wait(p); else if (p.kind === "metal") requestAnimationFrame(() => enter(p, "slow")); });
+  waits.forEach(p => { if (p.top >= y) wait(p); else if (p.kind === "metal") { if (p === hero && !named) p.waiting = true; else requestAnimationFrame(() => enter(p, "slow")); } });
   if (still) headings.forEach(h => h.classList.add("in"));
   moved = true; ask();
   addEventListener("scroll", () => { moved = true; ask(); }, { passive: true });
   resized(relay); new ResizeObserver(relay).observe(document.querySelector("main"));
   /* whatever happens, nothing on the screen is left waiting */
-  const net = new IntersectionObserver(es => es.forEach(e => { const p = waits.find(p => p.el === e.target); if (e.isIntersecting && p.waiting) enter(p, "slow"); }), { rootMargin: "0px 0px -36px 0px" });
+  const net = new IntersectionObserver(es => es.forEach(e => { const p = waits.find(p => p.el === e.target); if (e.isIntersecting && p.waiting && (p !== hero || named)) enter(p, "slow"); }), { rootMargin: "0px 0px -36px 0px" });
   waits.forEach(p => net.observe(p.el));
 });
 
