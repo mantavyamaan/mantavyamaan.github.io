@@ -21,4 +21,6 @@ Source for my portfolio website: **[mantavyamaan.github.io](https://mantavyamaan
 | `mantavya_resume.pdf` | Resume linked from the site |
 | `sitemap.xml`, `robots.txt` | Search engine hints |
 
+On phones and tablets the same scene runs in a lighter form: the shapes hold still while the page slides over them, it draws at 30 frames a second, and it rests while the router is on screen.
+
 The router on the page is a small port of [Neural Gateway](https://github.com/mantavyamaan/Neural-Gateway)'s scoring step, running on made-up models.

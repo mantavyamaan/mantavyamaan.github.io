@@ -1,6 +1,6 @@
 /* What moves with the page: headings cut from metal, light that travels along
-   the edges as you scroll, the stack of jobs, the ring of consoles on a phone,
-   and four small 3D figures in Skills. No libraries. */
+   the edges as you scroll, the stack of jobs, and four small 3D figures in
+   Skills. No libraries. */
 (() => {
 "use strict";
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -71,7 +71,7 @@ main { overflow-x: clip; }
 /* loose text lies in a pool of shade, so that the landscape never runs through the words */
 .calm { position: relative; isolation: isolate; }
 .calm::before {
-  content: ''; position: absolute; inset: -30px -64px; z-index: -1; pointer-events: none; background: rgba(3, 3, 5, 0.84);
+  content: ''; position: absolute; inset: -30px -64px; z-index: -1; pointer-events: none; background: rgba(3, 3, 5, 0.9);
   -webkit-mask: linear-gradient(90deg, transparent, #000 64px calc(100% - 64px), transparent), linear-gradient(transparent, #000 30px calc(100% - 30px), transparent); -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent, #000 64px calc(100% - 64px), transparent), linear-gradient(transparent, #000 30px calc(100% - 30px), transparent); mask-composite: intersect;
 }
