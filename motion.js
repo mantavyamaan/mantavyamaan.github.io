@@ -56,7 +56,7 @@ all(".how svg").forEach(svg => all("rect.d-box, rect.d-hot, g.d-box rect", svg).
 const FAST = 1600;   /* px a second; one turn of a mouse wheel stays below it */
 const waits = still ? [] : [
   ...headings.map(el => ({ el, kind: "metal" })),
-  ...all(".arena, .wall, .card, .steps li, .skills > div, .row").map(el => ({ el, kind: "slab" })),
+  ...all(".arena, .wall, .card, .steps li, .skills > div, .study dl div" + (lite ? ", .job" : "")).map(el => ({ el, kind: "slab" })),
   ...all(".lit:not(.lead)").map(el => ({ el, kind: "lit" }))
 ];
 const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick", "now") : p.el.dataset.in = "wait"; };
@@ -66,9 +66,9 @@ const enter = (p, how) => {
   else if (how === "none" || (p.kind === "lit" && how === "fast")) delete p.el.dataset.in;
   else p.el.dataset.in = how;
 };
-addEventListener("animationend", e => { const d = e.target.dataset; if (d && (d.in === "slow" || d.in === "fast") && /^(rise|lit|rule)$/.test(e.animationName)) delete d.in; });
+addEventListener("animationend", e => { const d = e.target.dataset; if (d && (d.in === "slow" || d.in === "fast") && /^(rise|lit)$/.test(e.animationName)) delete d.in; });
 const place = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };   /* where it lies, whatever it is doing */
-const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); };
+const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); jobs.forEach(j => { j.at = place(j); }); };
 
 /* ─── THE OPENING ──────────────────────────────────────────────
    The scene starts it (field.js), or a clock does if the scene is late. The name
@@ -103,7 +103,7 @@ function direct() {
 /* ─── LIGHT THAT FOLLOWS THE SCROLL ────────────────────────── */
 /* one streak runs along each heading. It glides after the page, so it is still
    moving when you land */
-const glow = headings.map(el => ({ el, at: null }));
+const jobs = all(".job"), glow = headings.map(el => ({ el, at: null }));
 function streaks() {
   const H = innerHeight; let busy = false;
   for (const g of glow) {
@@ -114,15 +114,22 @@ function streaks() {
   }
   return busy;
 }
+function stack() {
+  const y = scrollY; if (still || !jobs.length || y + innerHeight < jobs[0].at - 200 || y > jobs[jobs.length - 1].at + 1200) return;
+  jobs.forEach((j, i) => { const next = jobs[i + 1]; if (!next) return; const a = j.getBoundingClientRect(), b = next.getBoundingClientRect(); j.style.setProperty("--back", clamp(1 - (b.top - a.top - 16) / a.height).toFixed(3)); });
+}
+/* a job is pinned only where all of it fits on the screen, so nothing gets covered unread */
+const pin = () => jobs.forEach(j => j.classList.toggle("pin", !lite && !still && j.offsetHeight + 140 < innerHeight));
+
 let asked = false, moved = false;
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(follow); } };
 function follow() {
-  asked = false; if (moved) { moved = false; direct(); }
+  asked = false; if (moved) { moved = false; direct(); if (!lite) stack(); }
   if (!lite && streaks()) ask();
 }
-const relay = () => { measure(); moved = true; ask(); };
+const relay = () => { pin(); measure(); moved = true; ask(); };
 cutting.then(() => {
-  measure(); const y = scrollY + innerHeight;
+  pin(); measure(); const y = scrollY + innerHeight;
   waits.forEach(p => { if (p.top >= y) wait(p); else if (p.kind === "metal") { if (p === hero && !named) p.waiting = true; else requestAnimationFrame(() => enter(p, "slow")); } });
   if (still) headings.forEach(h => h.classList.add("in"));
   moved = true; ask();
@@ -221,16 +228,12 @@ all("canvas[data-figure]").forEach((c, n) => {
   const kind = c.dataset.figure, g = c.getContext("2d"), figure = FIGURES[kind](seeded(41 + n * 7)), [yaw0, pitch, zoom] = VIEW[kind]; let W = 0, H = 0, on = false, t0 = n * 3;
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); if (c.clientWidth === W && c.clientHeight === H) return; W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); paint(t0); };
   const paint = t => {
-    const yaw = kind === "code" ? 0.55 * Math.sin(t * 0.6) : yaw0 + 0.22 * Math.sin(t * 0.35), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W / 3.1, H / 1.75) * zoom;
+    const r = c.getBoundingClientRect(), roll = (r.top + H / 2) / innerHeight - 0.5, yaw = (kind === "code" ? 0.55 * Math.sin(t * 0.6) : yaw0 + 0.22 * Math.sin(t * 0.35)) + roll * 0.9, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W / 3.1, H / 1.75) * zoom;
     const P = (x, y, z) => { const x1 = x * cy + z * sy, z1 = z * cy - x * sy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = 4.4 / (4.4 - z2); return [W / 2 + x1 * k * S, H / 2 - y2 * k * S, z2, k * S / 90]; };
     g.clearRect(0, 0, W, H); figure(g, P, t, yaw);
   };
   let last = 0; const loop = now => { if (!on) { last = 0; return; } requestAnimationFrame(loop); if (lite && last && now - last < 28) return; t0 += last ? Math.min(now - last, 100) / 1000 : 0; last = now; paint(t0); };
-  new ResizeObserver(size).observe(c); size(); if (still) return;
-  /* it stands still, and moves while the mouse is on its panel; on a touch screen, for a few seconds after a tap */
-  const box = c.parentElement, play = v => { c.classList.toggle("on", v); if (v && !on) { on = true; requestAnimationFrame(loop); } else if (!v) on = false; };
-  let nap; const tapped = e => { if (e.pointerType === "mouse") return; play(true); clearTimeout(nap); nap = setTimeout(() => play(false), 5000); };
-  box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") play(true); }); box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") play(false); });
-  box.addEventListener("click", tapped);
+  new ResizeObserver(size).observe(c); size();
+  if (!still) new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(loop); } else if (!v) on = false; }).observe(c);
 });
 })();

@@ -446,7 +446,7 @@ async function start() {
     const h = canvas.clientHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(h * dpr);
     size.h = h; dirty = true;
   }
-  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, circle = null, melt = 0, quiet = 0;
+  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, circle = null, melt = 0;
   /* a phone's address bar opens and closes as you scroll; only a new width is a new size */
   addEventListener("resize", () => { if (!lite || canvas.clientWidth !== W) size(); }, life);
   addEventListener("scroll", () => { dirty = true; moved = performance.now(); }, { passive: true, ...life });
@@ -489,14 +489,11 @@ async function start() {
       only(3); attr(3, gridBuf, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); base = 0;
     };
-    /* behind Experience, Skills and About it drops to a third, so the words stand clear */
-    const index = stages.find(s => s.form === "index"), hush = index ? Math.min(clamp((0.85 * H - index.el.getBoundingClientRect().top) / (0.6 * H)), clamp((final - 0.25 * H) / (0.6 * H))) : 0;
-    quiet = still ? hush : quiet + (hush - quiet) * (1 - Math.exp(-dt / 0.2));
     if (first < H + 60 && final > -240) {
       let down = -ends[0].b.top / H;
       down = circle = circle === null || still ? down : circle + (down - circle) * (1 - Math.exp(-dt / (lite ? 0.26 : 0.09)));   /* it glides after the page */
       ground(W / 2, H * 0.95, H * 0.34, [1.55 + 0.3 * Math.sin(down * 0.7) - py * 0.1, 4.3, 0.24 + py * 0.015], down * 0.3 + time * 0.012,
-        (W < 800 ? 0.5 : 0.58) * (1 - 0.66 * quiet), [first - 260, 300, final + 300, 360], [-9999, 0, 1, 1]);
+        W < 800 ? 0.5 : 0.58, [first - 260, 300, final + 300, 360], [-9999, 0, 1, 1]);
     }
     for (const { s, b } of ends) {
       if (b.bottom < 0 || b.top > H) continue;

@@ -77,7 +77,7 @@ main { overflow-x: clip; }
 .gl .contact .calm::before { display: none; }
 
 /* polished type */
-[data-metal], .facts b, .goes b, .model h4, .mail > a { background-image: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-metal], .facts b, .goes b, .job h3 b, .card h3, .skills h3, .model h4, .mail > a, .study dd b { background-image: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* headings cut from metal: a dark side, a polished face, and one streak of
    light that runs along the whole line as the page scrolls */
@@ -188,8 +188,8 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .go a { display: inline-flex; align-items: center; min-height: 44px; background: linear-gradient(#fff, #fff) 0 calc(100% - 7px) / 0 2px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 calc(100% - 7px) / 100% 1px no-repeat; transition: background-size 0.45s var(--glide); }
 .go a:hover { background-size: 100% 2px, 100% 1px; }
 .go .code { color: var(--muted); }
-.list { display: flex; flex-wrap: wrap; gap: 0.2em 0.45em; line-height: 1.6; color: #e2e4ec; }
-.list li:not(:last-child)::after { content: ','; color: var(--quiet); }
+.chips { display: flex; flex-wrap: wrap; gap: 9px 8px; }
+.chips li { padding: 5px 13px 6px; border-radius: 11px; font-size: 0.97rem; line-height: 1.4; font-weight: 500; color: #eceef4; background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04)), rgba(10, 10, 15, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #1e1f25, 0 4px 0 #0e0f13; }
 .slot { position: relative; }
 .no-gl .slot[data-still] { background: center / contain no-repeat #030305; -webkit-mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(transparent, #000 14% 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(transparent, #000 14% 86%, transparent); mask-composite: intersect; }
 .no-gl [data-form="belief"] .slot { background-image: url(assets/scene/belief.webp); }
@@ -323,7 +323,7 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .card .art img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08) brightness(1.18); transition: transform 0.7s var(--glide); }
 .card:hover .art img { transform: scale(1.025); }
 .card .body { padding: 28px 16px 22px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 1; }
-.card h3 { font-size: 1.85rem; letter-spacing: -0.035em; color: #fff; }
+.card h3 { font-size: 1.85rem; letter-spacing: -0.035em; }
 .card .how { margin-top: auto; padding-top: 22px; perspective: 900px; }
 .card .how svg { width: 100%; height: auto; overflow: visible; transform: rotateX(16deg); transform-origin: 50% 60%; }
 .card .stack { padding-top: 18px; border-top: 1px solid var(--line); }
@@ -344,39 +344,29 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .d-m { text-anchor: middle; }
 @keyframes flow { to { stroke-dashoffset: -14; } }
 
-/* ─── THE QUIET MIDDLE ─────────────────────────────────────────
-   Experience, Skills and About: words, thin lines and one shape each. The
-   landscape dims behind them (field.js), and the metal is kept for the titles. */
-.row { position: relative; border-top: 1px solid rgba(255, 255, 255, 0.16); }
-/* each line is drawn once, as you reach it */
-.row::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0.25) 70%, transparent); transform-origin: 0 50%; opacity: 0.75; }
-.row[data-in="wait"]::before { transform: scaleX(0); }
-.row[data-in="slow"]::before { animation: rule 1.1s var(--glide) backwards; }
-.row[data-in="fast"]::before { animation: rule 0.6s var(--glide) backwards; }
-@keyframes rule { from { transform: scaleX(0); } to { transform: none; } }
-
+/* ─── EXPERIENCE: slabs that stack as you scroll ───────────── */
 .beside { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: start; }
 .beside > .side { position: sticky; top: 92px; height: calc(100svh - 112px); max-height: 780px; display: grid; }
 .beside > .side .slot { width: 118%; margin-left: -9%; height: 100%; }
 .beside h2 + .cap { margin-top: 24px; }
-.jobs { margin-top: 56px; }
-.job { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 10px 32px; padding: 28px 0 40px; }
-.job:last-child { padding-bottom: 4px; }
-.job time { padding-top: 0.5em; color: var(--muted); font-size: 0.98rem; line-height: 1.45; font-weight: 500; }
-.job h3 { font-size: clamp(1.55rem, 2.1vw, 1.85rem); color: #fff; }
-.job h3 span { display: block; font: 500 1.06rem/1.5 'Mona Sans', sans-serif; font-stretch: 100%; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
-.job .points { margin-top: 16px; }
-.job .points li { padding-left: 20px; }
-.job .points li::before { top: 0.72em; width: 5px; height: 5px; background: rgba(255, 255, 255, 0.5); box-shadow: none; }
+.jobs { margin-top: 48px; display: grid; gap: 34px; }
+.job { --back: 0; padding: 30px 32px 32px; transform: perspective(1300px) translateY(calc(var(--back) * -10px)) rotateX(calc(var(--back) * 9deg)) scale(calc(1 - var(--back) * 0.07)); transform-origin: 50% 0; background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0.05)), rgba(9, 9, 14, 0.9); }
+.job::after { background: linear-gradient(rgba(3, 3, 5, calc(var(--back) * 0.72)), rgba(3, 3, 5, calc(var(--back) * 0.72))), radial-gradient(420px circle at var(--mx, 24%) var(--my, -40px), rgba(255, 255, 255, 0.1), transparent 70%); z-index: 2; }
+.job:nth-child(2) { --k: 1; } .job:nth-child(3) { --k: 2; }
+.job.pin { position: sticky; top: calc(96px + var(--k, 0) * 16px); }
+.job time { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 9px; font-size: 0.95rem; font-weight: 500; color: #eceef4; background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13); }
+.job h3 b { font-weight: inherit; }
+.job h3 { font-size: clamp(1.8rem, 2.6vw, 2.35rem); letter-spacing: -0.04em; }
+.job h3 span { display: block; font: 500 1.08rem/1.5 'Mona Sans', sans-serif; font-stretch: 100%; letter-spacing: 0; color: var(--muted); margin-top: 8px; }
+.year { position: absolute; right: 22px; top: 6px; font: 700 5.4rem/1 var(--display); font-stretch: 125%; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.17); pointer-events: none; -webkit-mask: linear-gradient(200deg, #000 20%, transparent 78%); mask: linear-gradient(200deg, #000 20%, transparent 78%); }
 
 /* ─── SKILLS AND EDUCATION ─────────────────────────────────── */
-.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
-.skills > div { padding: 10px 30px 28px; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 20px; background: rgba(5, 5, 8, 0.86); transition: border-color 0.35s; }
-.skills > div:hover { border-color: rgba(255, 255, 255, 0.34); }
-.skills canvas { width: calc(100% + 40px); max-width: none; margin-inline: -20px; height: 196px; opacity: 0.72; transition: opacity 0.4s; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
-.skills > div:hover canvas, .skills canvas.on { opacity: 1; }
-.skills h3 { margin: 4px 0 10px; color: #fff; }
-.skills .used { margin-top: 14px; font-size: 0.97rem; color: var(--muted); }
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 52px; }
+.skills > div { padding: 12px 30px 30px; }
+.skills canvas { width: calc(100% + 40px); max-width: none; margin-inline: -20px; height: 216px; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+.skills h3 { font-size: 1.75rem; letter-spacing: -0.035em; margin-bottom: 18px; }
+.skills p { color: var(--muted); margin-top: 18px; position: relative; z-index: 1; }
+.skills .used { font-size: 0.97rem; color: var(--muted); }
 .skills .used a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 .skills .used a:hover { text-decoration-color: #fff; }
 
@@ -384,12 +374,14 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .study h2 { font-size: clamp(2.4rem, 4.5vw, 4.1rem); }
 .study .side { display: grid; justify-items: center; }
 .study .side .slot { width: 116%; margin-left: -16%; height: min(78svh, 700px); }
-.study dl { margin-top: 44px; }
-.study dl .row { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 4px 32px; padding: 19px 0 21px; }
-.study dt { color: var(--muted); font-size: 0.98rem; font-weight: 500; padding-top: 0.12em; }
+.study dl { margin-top: 38px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.study dl div { padding: 20px 24px 22px; }
+.study dl div:nth-child(n + 3) { grid-column: 1 / -1; }
+.study dt { color: var(--muted); font-size: 0.95rem; margin-bottom: 4px; }
 .study dd { color: var(--muted); }
-.study dd b { display: block; font: 640 1.16rem/1.4 var(--display); font-stretch: 112%; letter-spacing: -0.02em; color: #fff; }
-.study dl + .cap { margin-top: 18px; }
+.study dd b { font: 640 1.24rem/1.3 var(--display); font-stretch: 114%; letter-spacing: -0.02em; display: block; }
+.study dd .chips { margin-top: 10px; }
+.study dl + .cap { margin-top: 26px; }
 
 /* ─── CONTACT ──────────────────────────────────────────────── */
 .contact { min-height: 100svh; display: grid; align-items: center; overflow: clip; }
@@ -418,13 +410,12 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
 /* slabs swing up into place, and the screens stand up out of them */
-:where(.arena, .wall, .card, .steps li, .skills > div) { --low: 90px; --deep: -160px; --lean: 38deg; --rise: 0.95s; }
+:where(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { --low: 90px; --deep: -160px; --lean: 38deg; --rise: 0.95s; }
 .arena { --lean: 26deg; }
-.skills > div { --low: 40px; --deep: 0px; --lean: 0deg; }
 [data-in] { transition: none !important; }
-[data-in="fast"]:where(.arena, .wall, .card, .steps li, .skills > div) { --low: 56px; --deep: -60px; --lean: 17deg; --rise: 0.62s; }
-[data-in="wait"]:is(.arena, .wall, .card, .steps li, .skills > div) { transform: perspective(1500px) translate3d(0, var(--low), var(--deep)) rotateX(var(--lean)); }
-:is([data-in="slow"], [data-in="fast"]):is(.arena, .wall, .card, .steps li, .skills > div) { animation: rise var(--rise) var(--glide) backwards; }
+[data-in="fast"]:where(.arena, .wall, .card, .steps li, .skills > div, .study dl div) { --low: 56px; --deep: -60px; --lean: 17deg; --rise: 0.62s; }
+[data-in="wait"]:is(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { transform: perspective(1500px) translate3d(0, var(--low), var(--deep)) rotateX(var(--lean)); }
+:is([data-in="slow"], [data-in="fast"]):is(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { animation: rise var(--rise) var(--glide) backwards; }
 @keyframes rise { from { transform: perspective(1500px) translate3d(0, var(--low), var(--deep)) rotateX(var(--lean)); } to { transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg); } }
 .card[data-in="slow"] .art { animation: stand 0.83s var(--glide) 0.12s backwards; }
 .card[data-in="fast"] .art { animation: stand 0.62s var(--glide) backwards; --up: 20deg; --small: 0.95; }
@@ -449,8 +440,6 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .beside > .side, .study .side { position: sticky; top: 0; height: 100svh; max-height: none; align-self: start; display: grid; align-items: center; }
   .beside > .side .slot, .study .side .slot { width: 128%; margin-left: -14%; height: min(74svh, 128vw); }
   .beside > div:first-child, .study > div:last-child { padding-top: 0; }
-  /* and gets a clear stretch of its own before the words slide over it */
-  .beside .jobs, .study dl { margin-top: min(50svh, 88vw); }
   /* a caption that has to be read over a shape gets its own slab */
   .beside .cap, .study .cap { padding: 18px 20px 20px; border-radius: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 50%), rgba(9, 9, 14, 0.93); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
   .study .cap::before { display: none; }
@@ -517,11 +506,11 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .card { margin-inline: -8px; padding: 12px 12px 0; }
   .card .body { padding: 24px 12px 18px; }
   .card h3 { font-size: 1.75rem; }
-  .job, .study dl .row { grid-template-columns: minmax(0, 1fr); }
-  .job { padding: 22px 0 32px; }
-  .job time { padding-top: 0; }
+  .job { margin-inline: -6px; padding: 24px 22px 26px; }
+  .year { font-size: 4.2rem; right: 16px; }
   .skills > div { padding: 8px 22px 26px; }
   .skills canvas { width: calc(100% + 28px); margin-inline: -14px; height: 200px; }
+  .study dl { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .formula { padding-left: 18px; }
   .formula math { font-size: 1.28rem; }
   .d-t, .d-k { font-size: 18px; }
@@ -549,11 +538,13 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .cutting .w { transform: none !important; transition: none; }
 
   /* the slabs swing up from a smaller angle */
-  :where(.arena, .wall, .card, .steps li, .skills > div), .arena { --low: 34px; --deep: 0px; --lean: 12deg; --rise: 0.75s; }
-  [data-in="fast"]:where(.arena, .wall, .card, .steps li, .skills > div) { --low: 26px; --deep: 0px; --lean: 8deg; --rise: 0.5s; }
+  :where(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job), .arena { --low: 34px; --deep: 0px; --lean: 12deg; --rise: 0.75s; }
+  [data-in="fast"]:where(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { --low: 26px; --deep: 0px; --lean: 8deg; --rise: 0.5s; }
+  .job { transform: none; }
   .card[data-in] .art { animation: none; }
   .steps li.on { transform: none; }
   .tilt { transform-style: flat; }
+  .job::after { background: radial-gradient(420px circle at 24% -40px, rgba(255, 255, 255, 0.1), transparent 70%); }
 
   /* sizes for a finger */
   .seen input { height: 52px; touch-action: pan-y; }
