@@ -226,6 +226,7 @@ a.shot:hover { border-color: var(--line-strong); }
 .d-t { font: 500 14px 'Inter', sans-serif; fill: #f4f4f5; }
 .d-k { font: 600 14px 'Inter', sans-serif; fill: #050505; }
 .d-s { font: 400 12.5px 'Inter', sans-serif; fill: #a1a1ab; }
+.d-src { font-size: 13px; }
 .d-m { text-anchor: middle; }
 @keyframes flow { to { stroke-dashoffset: -14; } }
 
@@ -303,6 +304,8 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
   .seen input { flex-basis: 100%; }
   .tries { grid-template-columns: minmax(0, 1fr); }
   .card .body { padding: 22px 20px 18px; }
+  .d-t, .d-k { font-size: 18px; }
+  .d-s, .d-src { font-size: 15px; }
   .study dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -403,7 +406,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
           <label for="seen">Past results seen per model: <output id="seen-n">40</output></label>
           <input type="range" id="seen" min="0" max="100" value="38" aria-describedby="seen-n">
         </div>
-        <div class="axis" aria-hidden="true"><span>Model</span><span>How good it probably is</span><span>Wins</span></div>
+        <div class="axis" aria-hidden="true"><span>Model</span><span>Likely quality</span><span>Wins</span></div>
         <div class="rows" id="rows"><noscript><p class="fine">This demo needs JavaScript. The code is on GitHub.</p></noscript></div>
         <div class="verdict">
           <p id="verdict" aria-live="polite"></p>
@@ -466,7 +469,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--qu
             <rect class="d-box" x="196" y="122" width="92" height="56" rx="12"/><text class="d-t d-m" x="242" y="155">Search</text>
             <rect class="d-box" x="328" y="56" width="208" height="188" rx="14"/><text class="d-t" x="350" y="90">Answer</text>
             <g fill="rgba(255,255,255,.22)"><rect x="350" y="108" width="164" height="8" rx="4"/><rect x="350" y="128" width="146" height="8" rx="4"/><rect x="350" y="148" width="158" height="8" rx="4"/><rect x="350" y="168" width="92" height="8" rx="4"/></g>
-            <rect class="d-hot" x="350" y="196" width="146" height="30" rx="8"/><text class="d-k" x="362" y="216" style="font-size:13px">Source: policy.pdf</text>
+            <rect class="d-hot" x="350" y="196" width="146" height="30" rx="8"/><text class="d-k d-src" x="362" y="216">Source: policy.pdf</text>
           </svg>
         </div>
         <div class="body">
