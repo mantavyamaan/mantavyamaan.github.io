@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset="utf-8"><title>look</title>
+<style>body{margin:0;background:#444;overflow:hidden}div{position:absolute;overflow:hidden;outline:1px solid #888}iframe{border:0;display:block;transform-origin:0 0}</style>
+<script>
+/* ?a=ref&s=w,h,scale;…  each view: w,h,selector-or-y,off,scale,way   way: jump | flick | click:<sel> | end | up */
+const q = new URLSearchParams(location.search), base = location.pathname.split("/").slice(0, 3).join("/");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let X = 0, Y = 0, R = 0;
+setTimeout(async () => {
+  const jobs = q.get("s").split(";").map(s => s.split(",")).map(([w, h, at, off, sc, way, ref]) => {
+    w = +w; h = +h; sc = +sc || 1; const d = document.createElement("div"), f = document.createElement("iframe");
+    if (X + w * sc > innerWidth + 1) { X = 0; Y += R; R = 0; }
+    d.style.cssText = `left:${X}px;top:${Y}px;width:${w * sc}px;height:${h * sc}px`; X += w * sc + 6; R = Math.max(R, h * sc + 6);
+    f.width = w; f.height = h; f.style.transform = `scale(${sc})`; d.append(f); document.body.append(d);
+    return (async () => {
+      f.src = base + "/" + (ref || q.get("a")) + "/index.html"; await new Promise(r => f.onload = r); await sleep(3600);
+      const win = f.contentWindow, doc = win.document; doc.documentElement.style.scrollBehavior = "auto";
+      const e = isNaN(at) ? doc.querySelector(at) : null; let y = e ? +off : +at + +off; if (e) for (let x = e; x; x = x.offsetParent) y += x.offsetTop;
+      if (way === "end") win.scrollTo(0, 1e6); else if (way && way.startsWith("click:")) { doc.documentElement.style.scrollBehavior = ""; doc.querySelector(way.slice(6)).click(); }
+      else if (way === "up") { win.scrollTo(0, 1e6); await sleep(1200); for (let p = y + 3500; p > y; p -= 90) { win.scrollTo(0, p); await new Promise(r => requestAnimationFrame(r)); } win.scrollTo(0, y); }
+      else win.scrollTo(0, y);
+      const o = doc.documentElement.scrollWidth - win.innerWidth; if (o > 0) d.style.outline = "3px solid #f66";
+    })();
+  });
+  await Promise.all(jobs); await sleep(+(q.get("after") || 1800)); document.title = "ready";
+}, 3000);
+</script>
