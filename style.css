@@ -231,7 +231,8 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 #flag { color: #fff; }
 #flag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin: 0 7px 1px 2px; }
 #flag.low::before { background: var(--amber); }
-#flag.busy::before { background: #fff; animation: beat 0.9s ease-out infinite; }
+#flag.busy::before { background: #fff; animation: wink 0.7s ease-in-out infinite alternate; }
+@keyframes wink { to { opacity: 0.2; } }
 .result .again { grid-column: 1 / -1; position: relative; z-index: 1; }
 .legend { margin-top: 38px; color: var(--muted); max-width: 62em; }
 .legend b { color: #fff; font-weight: 600; }
