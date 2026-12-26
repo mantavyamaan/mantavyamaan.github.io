@@ -103,8 +103,8 @@ main, footer { position: relative; z-index: 1; }
 }
 
 /* ─── NAV ──────────────────────────────────────────────────── */
-.nav { position: fixed; inset: 0 0 auto; z-index: 20; background: linear-gradient(rgba(3, 3, 5, 0.96), rgba(3, 3, 5, 0.88)); }
-.nav::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), #fff); transform: scaleX(0); transform-origin: left; }
+.nav { position: fixed; inset: 0 0 auto; z-index: 20; background: rgba(3, 3, 5, 0.8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.nav::after { content: ''; position: absolute; inset: auto 0 -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), #fff); transform: scaleX(0); transform-origin: left; }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .brand { display: flex; align-items: center; gap: 12px; font: 650 1.08rem var(--display); font-stretch: 118%; letter-spacing: -0.015em; }
 .brand span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font-size: 0.82rem; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.08); }
@@ -228,23 +228,54 @@ h3 { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; }
 .fine { color: var(--quiet); font-size: 0.9rem; line-height: 1.5; margin-top: 14px; }
 
 .tilt { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
-.shot { display: block; }
-.shot img { width: 100%; height: auto; border-radius: calc(var(--radius) - 1px); }
-.suite { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 60px; align-items: center; margin-top: clamp(80px, 9vw, 130px); }
-.tries { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
-.tries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-radius: 14px; }
-.tries a { position: relative; z-index: 1; display: flex; align-items: center; min-height: 50px; padding: 0 14px; font-weight: 600; font-size: 0.98rem; }
-.tries .code { color: var(--quiet); font-weight: 500; font-size: 0.9rem; border-left: 1px solid var(--line); }
-.tries a:hover { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
+/* four consoles on a curved wall: the chosen one faces you, the rest stand at an angle */
+.suite { margin-top: clamp(90px, 10vw, 150px); }
+.suite header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 60px; align-items: end; }
+.suite header .what { margin: 0; }
+.wall { --w: 56; container-type: inline-size; display: flex; gap: 16px; margin-top: 44px; perspective: 1700px; }
+.pane { --turn: 0deg; flex: 1 1 0; display: block; text-align: left; border: 1px solid var(--line); border-radius: 18px; background: #07070a; overflow: hidden; transform: rotateY(var(--turn)); transform-origin: var(--hinge, 50%) 50%; transition: flex-grow 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.75s; }
+.pane[aria-selected="true"] { flex-grow: 4.35; border-color: rgba(255, 255, 255, 0.42); box-shadow: 0 50px 90px -50px rgba(255, 255, 255, 0.26), 0 0 0 1px rgba(255, 255, 255, 0.05); cursor: default; }
+.pane:hover { border-color: rgba(255, 255, 255, 0.6); }
+.screen { display: block; position: relative; height: 34.6cqw; overflow: hidden; border-bottom: 1px solid var(--line); }
+.screen img { position: absolute; left: 0; top: 0; width: 57.6cqw; max-width: none; height: auto; transform: translateX(var(--to)); filter: grayscale(1) contrast(1.08) brightness(0.72); transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s; }
+.pane[aria-selected="true"] img { transform: none; filter: grayscale(1) contrast(1.08) brightness(1.08); }
+.pane:hover img { filter: grayscale(1) contrast(1.08) brightness(1.1); }
+.pane[aria-selected="true"]:hover img { filter: none; }
+#tab-lead img { --to: -41.6cqw; }
+#tab-employee img { --to: -8.6cqw; }
+#tab-project img { --to: -6.6cqw; }
+#tab-growth img { --to: -2.7cqw; }
+.plate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; padding: 14px 18px 16px; }
+.plate b { font: 640 1.12rem/1.3 var(--display); font-stretch: 118%; letter-spacing: -0.02em; }
+.plate span { color: var(--muted); font-size: 0.98rem; font-weight: 500; }
+.plate i { font-style: normal; color: var(--quiet); margin-left: 8px; font-weight: 400; }
+.pane:not([aria-selected="true"]) .plate i { display: none; }
+.model { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 60px; margin-top: 34px; animation: settle 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.model[hidden] { display: none; }
+.model h4 { font: 640 1.6rem/1.2 var(--display); font-stretch: 118%; letter-spacing: -0.035em; }
+.model > div > p { color: var(--muted); margin-top: 10px; }
+@keyframes settle { from { opacity: 0; transform: translateY(14px); } }
+.suite .fine { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+/* set like a page from a textbook */
+.formula { border-left: 1px solid var(--line-strong); padding: 4px 0 4px 26px; }
+.formula math { font-size: 1.42rem; color: #fff; width: fit-content; margin: 0; }
+.formula p { color: var(--muted); font-size: 0.97rem; line-height: 1.6; margin-top: 14px !important; }
+.formula b { color: var(--white); font-weight: 600; }
+.feature .formula { margin-top: 30px; }
+.feature .formula math { font-size: 1.3rem; }
 
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: clamp(80px, 9vw, 130px); }
 .card { display: flex; flex-direction: column; }
-.card .art { aspect-ratio: 16 / 8.6; border-bottom: 1px solid var(--line); transform-style: preserve-3d; background: radial-gradient(80% 130% at 50% 120%, rgba(255, 255, 255, 0.13), transparent), #050507; border-radius: 21px 21px 0 0; }
-.card .art img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 21px 21px 0 0; }
-.card .art svg, .card .body { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.card .art svg { width: 100%; height: 100%; }
-.card .body { padding: 28px 30px 22px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 1; }
-.card .go { margin-top: auto; padding-top: 16px; }
+.card .art { display: block; aspect-ratio: 1280 / 770; border-bottom: 1px solid var(--line); border-radius: 21px 21px 0 0; overflow: hidden; position: relative; z-index: 1; }
+.card .art img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08) brightness(1.02); transition: filter 0.45s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.card:hover .art img { filter: none; }
+.card .body { padding: 30px 32px 24px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 1; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.card h3 { font-size: 1.7rem; letter-spacing: -0.035em; }
+.card .how { margin-top: auto; padding-top: 22px; }
+.card .how svg { width: 100%; height: auto; }
+.card .stack { padding-top: 18px; border-top: 1px solid var(--line); }
+.card .go { margin-top: 10px; }
 
 /* line drawings on the cards */
 .d-box { fill: #0f1017; stroke: rgba(255, 255, 255, 0.34); }
@@ -300,11 +331,17 @@ h3 { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; }
 .more { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
 .contact .cap { margin-top: 44px; }
 
-footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--quiet); font-size: 0.95rem; background: var(--bg); }
+footer { border-top: 1px solid var(--line); padding-block: 48px 40px; color: var(--quiet); font-size: 0.97rem; background: var(--bg); }
+footer .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 34px 40px; align-items: start; }
+footer .brand { color: var(--white); width: fit-content; }
+footer .brand + p { margin-top: 14px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
+footer nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-weight: 500; }
+footer nav a:hover { color: var(--white); }
+footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid var(--line); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:hover .art svg { transform: translateZ(44px) scale(0.96); }
-  .card:hover .body { transform: translateZ(24px) scale(0.98); }
+  .card:hover .body { transform: translateZ(26px) scale(0.98); }
 }
 
 /* ─── MOTION ───────────────────────────────────────────────── */
@@ -313,20 +350,18 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @supports (animation-timeline: view()) {
   h2 { animation: widen linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; }
   .nav::after { animation: fill linear both; animation-timeline: scroll(); }
-  /* cards and the console screen swing up into place as they arrive */
+  /* cards and the wall of consoles swing up into place as they arrive */
   .cards, .suite { perspective: 1500px; }
   .card { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; transform-origin: 50% 100%; }
   @keyframes rise { from { rotate: x 32deg; translate: 0 70px -180px; } to { rotate: x 0deg; translate: 0 0 0; } }
-  .suite .shot { animation: swing linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
-  @keyframes swing { from { rotate: 0.3 1 0 38deg; translate: -40px 0 -160px; } to { rotate: 0.3 1 0 0deg; translate: 0 0 0; } }
+  .wall { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
 
 /* ─── SMALLER SCREENS ──────────────────────────────────────── */
 @media (hover: none), (pointer: coarse) { body { cursor: auto; } .hint span { display: none; } }
 @media (max-width: 1020px) {
-  .feature, .suite, .stage, .beside, .study, .contact .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .suite .shot { order: 2; }
+  .feature, .stage, .beside, .study, .contact .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .stage { min-height: 0; padding-block: 72px 56px; }
   .stage .slot { height: min(58svh, 78vw); order: 2; }
   .beside > .side, .study .side { order: -1; position: static; height: auto; }
@@ -345,6 +380,14 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .portrait { order: -1; width: min(480px, 112vw, 58svh); margin: 0 -20%; }
   .intro { padding-block: 0 32px; margin-top: -84px; }
   .cards, .skills { grid-template-columns: minmax(0, 1fr); }
+  .suite header, .model { grid-template-columns: minmax(0, 1fr); }
+  .wall { overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -20px; padding: 4px 20px 14px; scrollbar-width: none; perspective: none; animation: none; container-type: normal; }
+  .wall::-webkit-scrollbar { display: none; }
+  .pane, .pane[aria-selected="true"] { flex: 0 0 min(86%, 520px); scroll-snap-align: center; transform: none; cursor: pointer; }
+  .screen { height: auto; }
+  .screen img, .pane[aria-selected="true"] img { position: static; width: 100%; transform: none; }
+  .pane:not([aria-selected="true"]) .plate i { display: inline; }
+  footer .wrap { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .wrap { width: calc(100% - 40px); }
@@ -360,8 +403,10 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .verdict { flex-direction: column; align-items: stretch; }
   .seen { flex-wrap: wrap; gap: 4px 16px; }
   .seen input { flex-basis: 100%; }
-  .tries { grid-template-columns: minmax(0, 1fr); }
   .card .body, .skills > div { padding: 24px 22px 20px; }
+  .formula { padding-left: 18px; }
+  .formula math { font-size: 1.2rem; }
+  .feature .formula math { font-size: 1.08rem; }
   .d-t, .d-k { font-size: 18px; }
   .d-s, .d-src { font-size: 15px; }
   .study dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -454,6 +499,10 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
           <li>Scores the rest on <b>seven factors</b>, from quality and cost to reliability and risk.</li>
           <li>Runs <b>1,500 simulated draws</b> to say how sure it is, and flags close calls for a person.</li>
         </ul>
+        <div class="formula">
+          <math display="block"><mtable columnalign="right left"><mtr><mtd><mi>U</mi></mtd><mtd><mo>=</mo><msub><mi>w</mi><mi>q</mi></msub><mi>q</mi><mo>+</mo><msub><mi>w</mi><mi>s</mi></msub><mi>s</mi><mo>+</mo><msub><mi>w</mi><mi>r</mi></msub><mi>r</mi><mo>+</mo><msub><mi>w</mi><mi>f</mi></msub><mi>f</mi><mo>+</mo><msub><mi>w</mi><mi>h</mi></msub><mi>h</mi></mtd></mtr><mtr><mtd></mtd><mtd><mo>−</mo><mspace width=".3em"/><msub><mi>w</mi><mi>c</mi></msub><mi>c</mi><mo>−</mo><msub><mi>w</mi><mi>u</mi></msub><mi>u</mi></mtd></mtr></mtable></math>
+          <p>A model earns points for quality <b>q</b>, speed <b>s</b>, reliability <b>r</b>, risk fit <b>f</b> and current health <b>h</b>. It loses them for cost <b>c</b> and uncertainty <b>u</b>. The weights change with what matters to you.</p>
+        </div>
         <p class="stack">Python, FastAPI, NumPy, FastEmbed, ONNX Runtime, SQLite</p>
         <div class="go">
           <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">View the code</a>
@@ -484,29 +533,86 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
     </article>
 
     <article class="suite" id="scoring">
-      <a class="shot foil tilt" href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener"><img src="assets/projects/employee-score.webp" width="1280" height="734" loading="lazy" alt="Employee score console: a gauge reading 73.11 beside a radar chart of twelve parameters"></a>
-      <div>
-        <p class="kind">Built during my Palpx internship</p>
-        <h3>Decision Scoring Suite</h3>
-        <p class="what">Four models that turn messy business inputs into one score, and show what moved it.</p>
-        <ul class="points">
-          <li>Lead and employee scores discount small samples, so <b>10 out of 10 ranks below 98 out of 100</b>.</li>
-          <li>They also use a Choquet integral, which captures how factors reinforce or repeat each other.</li>
-        </ul>
-        <ul class="tries">
-          <li class="foil"><a href="https://mantavyamaan.github.io/Lead_Score/lead-score-console.html" target="_blank" rel="noopener">Try Lead</a><a class="code" href="https://github.com/mantavyamaan/Lead_Score" target="_blank" rel="noopener" aria-label="Lead Score code">Code</a></li>
-          <li class="foil"><a href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener">Try Employee</a><a class="code" href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener" aria-label="Employee Score code">Code</a></li>
-          <li class="foil"><a href="https://mantavyamaan.github.io/Project_Score/project-score-console.html" target="_blank" rel="noopener">Try Project</a><a class="code" href="https://github.com/mantavyamaan/Project_Score" target="_blank" rel="noopener" aria-label="Project Score code">Code</a></li>
-          <li class="foil"><a href="https://mantavyamaan.github.io/Growth_Model/growth-model-console.html" target="_blank" rel="noopener">Try Growth</a><a class="code" href="https://github.com/mantavyamaan/Growth_Model" target="_blank" rel="noopener" aria-label="Growth Model code">Code</a></li>
-        </ul>
-        <p class="stack">Python, NumPy, Pandas, SciPy</p>
+      <header>
+        <div>
+          <p class="kind">Built during my Palpx internship</p>
+          <h3>Decision Scoring Suite</h3>
+        </div>
+        <p class="what">Four models that turn messy business inputs into one score, and show what moved it. All four are live, so pick one, open it and change any input.</p>
+      </header>
+      <div class="wall" id="wall" role="tablist" aria-label="Scoring models">
+        <button class="pane" type="button" role="tab" id="tab-lead" aria-controls="model-lead" aria-selected="true">
+          <span class="screen"><img src="assets/projects/lead-score.webp" width="1600" height="962" loading="lazy" alt="Lead score console: a gauge reading 65.91, seven passed gates, five risk sliders and what each signal added"></span>
+          <span class="plate"><b>Lead</b><span>65.91<i>Qualified</i></span></span>
+        </button>
+        <button class="pane" type="button" role="tab" id="tab-employee" aria-controls="model-employee" aria-selected="false" tabindex="-1">
+          <span class="screen"><img src="assets/projects/employee-score.webp" width="1600" height="962" loading="lazy" alt="Employee score console: a gauge reading 73.11 beside a radar chart of twelve parameters"></span>
+          <span class="plate"><b>Employee</b><span>73.11<i>Solid</i></span></span>
+        </button>
+        <button class="pane" type="button" role="tab" id="tab-project" aria-controls="model-project" aria-selected="false" tabindex="-1">
+          <span class="screen"><img src="assets/projects/project-score.webp" width="1600" height="962" loading="lazy" alt="Project score console: a gauge reading 76.54 beside bars for fourteen weighted factors"></span>
+          <span class="plate"><b>Project</b><span>76.54<i>Strong</i></span></span>
+        </button>
+        <button class="pane" type="button" role="tab" id="tab-growth" aria-controls="model-growth" aria-selected="false" tabindex="-1">
+          <span class="screen"><img src="assets/projects/growth-model.webp" width="1600" height="962" loading="lazy" alt="Growth score console: a gauge reading 420 points beside the actions that earned them"></span>
+          <span class="plate"><b>Growth</b><span>420<i>Outstanding</i></span></span>
+        </button>
       </div>
+      <div class="model" role="tabpanel" id="model-lead" aria-labelledby="tab-lead">
+        <div>
+          <h4>Is this deal worth chasing?</h4>
+          <p>Weighs ten signals, from budget to momentum. Seven hard rules can end it on the spot, and five risk factors can shrink the result.</p>
+          <div class="go"><a href="https://mantavyamaan.github.io/Lead_Score/lead-score-console.html" target="_blank" rel="noopener">Open the lead model</a><a class="code" href="https://github.com/mantavyamaan/Lead_Score" target="_blank" rel="noopener" aria-label="Lead model code">View the code</a></div>
+        </div>
+        <div class="formula">
+          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>
+          <p><b>G</b> drops to zero if a hard rule fails, and <b>M</b> shrinks the score for risk. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
+        </div>
+      </div>
+      <div class="model" role="tabpanel" id="model-employee" aria-labelledby="tab-employee" hidden>
+        <div>
+          <h4>How well is someone really performing?</h4>
+          <p>Combines twelve parts of the job, from delivery to client impact. A few good results count for less than a long record of them.</p>
+          <div class="go"><a href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener">Open the employee model</a><a class="code" href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener" aria-label="Employee model code">View the code</a></div>
+        </div>
+        <div class="formula">
+          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>
+          <p><b>G</b> drops to zero if a hard rule fails, and <b>M</b> shrinks the score for risk. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
+        </div>
+      </div>
+      <div class="model" role="tabpanel" id="model-project" aria-labelledby="tab-project" hidden>
+        <div>
+          <h4>Should we take this project on?</h4>
+          <p>Checks fourteen factors, from scope to risk. Eleven yes-or-no rules must all pass before the score counts at all.</p>
+          <div class="go"><a href="https://mantavyamaan.github.io/Project_Score/project-score-console.html" target="_blank" rel="noopener">Open the project model</a><a class="code" href="https://github.com/mantavyamaan/Project_Score" target="_blank" rel="noopener" aria-label="Project model code">View the code</a></div>
+        </div>
+        <div class="formula">
+          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>14</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></math>
+          <p><b>G</b> multiplies eleven yes-or-no rules, so one failure means zero. <b>M</b> multiplies seven risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.</p>
+        </div>
+      </div>
+      <div class="model" role="tabpanel" id="model-growth" aria-labelledby="tab-growth" hidden>
+        <div>
+          <h4>Is someone growing, month after month?</h4>
+          <p>Adds up points for real actions across eight areas, with separate lists for six roles. Caps stop easy, repeated tasks from inflating it.</p>
+          <div class="go"><a href="https://mantavyamaan.github.io/Growth_Model/growth-model-console.html" target="_blank" rel="noopener">Open the growth model</a><a class="code" href="https://github.com/mantavyamaan/Growth_Model" target="_blank" rel="noopener" aria-label="Growth model code">View the code</a></div>
+        </div>
+        <div class="formula">
+          <math display="block"><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>R</mi><mo>−</mo><mi>D</mi></math>
+          <p>Each month <b>t</b> starts from the last total, adds the points <b>P</b> from eight areas and any recognition <b>R</b>, and takes off deductions <b>D</b>.</p>
+        </div>
+      </div>
+      <p class="fine">The scores shown are each model's sample input. Built with Python, NumPy, Pandas and SciPy.</p>
     </article>
 
     <div class="cards">
       <article class="card foil tilt">
-        <div class="art">
-          <svg viewBox="0 0 560 300" role="img" aria-label="A planner hands subtasks to a scheduler, which runs three workers in parallel and joins their results">
+        <a class="art" href="https://mantavyamaan.github.io/Multi-Agent-Orchestrator/demo/" target="_blank" rel="noopener"><img src="assets/projects/multi-agent-orchestrator.webp" width="1280" height="770" loading="lazy" alt="Orchestrator interface after a sample run: the objective, and the trace from planner to scheduler to workers"></a>
+        <div class="body">
+          <h3>Multi-Agent Orchestrator</h3>
+          <p class="what">Give it an objective and a planner splits it into subtasks. Whatever is ready runs in parallel, each worker gets only the tools it needs, and sessions survive a server restart.</p>
+          <div class="how">
+          <svg viewBox="0 22 560 256" role="img" aria-label="A planner hands subtasks to a scheduler, which runs three workers in parallel and joins their results">
             <path class="d-line" d="M124 150h40M262 150c30 0 20-84 50-84M262 150h50M262 150c30 0 20 84 50 84M424 66c30 0 14 84 44 84M424 150h44M424 234c30 0 14-84 44-84"/>
             <path class="d-flow" d="M124 150h40M262 150c30 0 20-84 50-84M262 150h50M262 150c30 0 20 84 50 84M424 66c30 0 14 84 44 84M424 150h44M424 234c30 0 14-84 44-84"/>
             <rect class="d-box" x="24" y="122" width="100" height="56" rx="12"/><text class="d-t d-m" x="74" y="155">Planner</text>
@@ -516,18 +622,19 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
             <rect class="d-box" x="312" y="208" width="112" height="52" rx="12"/><text class="d-t d-m" x="368" y="239">Memory</text>
             <rect class="d-hot" x="468" y="122" width="72" height="56" rx="12"/><text class="d-k d-m" x="504" y="155">Result</text>
           </svg>
-        </div>
-        <div class="body">
-          <h3>Multi-Agent Orchestrator</h3>
-          <p class="what">Give it an objective and a planner splits it into subtasks. Whatever is ready runs in parallel, each worker gets only the tools it needs, and sessions survive a server restart.</p>
+          </div>
           <p class="stack">Python, LangGraph, FastAPI, Pydantic, ChromaDB, SQLite</p>
           <div class="go"><a href="https://github.com/mantavyamaan/Multi-Agent-Orchestrator" target="_blank" rel="noopener">View the code</a><a class="code" href="https://mantavyamaan.github.io/Multi-Agent-Orchestrator/demo/" target="_blank" rel="noopener">Interface preview</a></div>
         </div>
       </article>
 
       <article class="card foil tilt">
-        <div class="art">
-          <svg viewBox="0 0 560 300" role="img" aria-label="PDF, Word and PowerPoint files feed a search step, which returns an answer with its source named">
+        <a class="art" href="https://mantavyamaan.github.io/DocuMind-AI/static_demo/" target="_blank" rel="noopener"><img src="assets/projects/documind-ai.webp" width="1280" height="770" loading="lazy" alt="DocuMind interface: document upload on the left, and answers with and without your files side by side"></a>
+        <div class="body">
+          <h3>DocuMind AI</h3>
+          <p class="what">Ask questions about your own files and get answers that name their source. It runs privately on a laptop, or on AWS S3, Pinecone and OpenAI for larger collections.</p>
+          <div class="how">
+          <svg viewBox="0 36 560 228" role="img" aria-label="PDF, Word and PowerPoint files feed a search step, which returns an answer with its source named">
             <path class="d-line" d="M134 78c40 0 26 72 62 72M134 150h62M134 222c40 0 26-72 62-72M288 150h40"/>
             <path class="d-flow" d="M134 78c40 0 26 72 62 72M134 150h62M134 222c40 0 26-72 62-72M288 150h40"/>
             <rect class="d-box" x="10" y="54" width="126" height="48" rx="12"/><text class="d-t d-m" x="73" y="83">PDF</text>
@@ -538,18 +645,19 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
             <g fill="rgba(255,255,255,.22)"><rect x="350" y="108" width="164" height="8" rx="4"/><rect x="350" y="128" width="146" height="8" rx="4"/><rect x="350" y="148" width="158" height="8" rx="4"/><rect x="350" y="168" width="92" height="8" rx="4"/></g>
             <rect class="d-hot" x="350" y="195" width="168" height="32" rx="8"/><text class="d-k d-src d-m" x="434" y="216">Source: policy.pdf</text>
           </svg>
-        </div>
-        <div class="body">
-          <h3>DocuMind AI</h3>
-          <p class="what">Ask questions about your own files and get answers that name their source. It runs privately on a laptop, or on AWS S3, Pinecone and OpenAI for larger collections.</p>
+          </div>
           <p class="stack">Python, LangChain, Ollama, ChromaDB, Pinecone, Streamlit</p>
           <div class="go"><a href="https://github.com/mantavyamaan/DocuMind-AI" target="_blank" rel="noopener">View the code</a><a class="code" href="https://mantavyamaan.github.io/DocuMind-AI/static_demo/" target="_blank" rel="noopener">Interface preview</a></div>
         </div>
       </article>
 
       <article class="card foil tilt">
-        <div class="art">
-          <svg viewBox="0 0 560 300" role="img" aria-label="A new prompt has to pass three checks, on quality, format and speed, before it replaces the current one">
+        <a class="art" href="https://mantavyamaan.github.io/Prompt_optimizer/docs/" target="_blank" rel="noopener"><img src="assets/projects/prompt-optimizer.webp" width="1280" height="770" loading="lazy" alt="Prompt Optimizer interface: a workspace that turns an idea into a prompt, with session details on the right"></a>
+        <div class="body">
+          <h3>Prompt Optimizer</h3>
+          <p class="what">Improves a prompt the way you'd run an experiment. It breeds new versions, tests them on cases they haven't seen, and promotes one only if it clears every check.</p>
+          <div class="how">
+          <svg viewBox="0 42 560 216" role="img" aria-label="A new prompt has to pass three checks, on quality, format and speed, before it replaces the current one">
             <path class="d-line" d="M134 128h292"/><path class="d-flow" d="M134 128h292"/>
             <rect class="d-box" x="24" y="98" width="110" height="60" rx="12"/><text class="d-t d-m" x="79" y="125">New</text><text class="d-t d-m" x="79" y="143">prompt</text>
             <g class="d-box"><rect x="176" y="62" width="14" height="132" rx="7"/><rect x="272" y="62" width="14" height="132" rx="7"/><rect x="368" y="62" width="14" height="132" rx="7"/></g>
@@ -558,20 +666,28 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
             <text class="d-t d-m" x="375" y="222">Speed</text><text class="d-s d-m" x="375" y="241">slowest 5%</text>
             <rect class="d-hot" x="426" y="98" width="110" height="60" rx="12"/><text class="d-k d-m" x="481" y="133">Goes live</text>
           </svg>
-        </div>
-        <div class="body">
-          <h3>Prompt Optimizer</h3>
-          <p class="what">Improves a prompt the way you'd run an experiment. It breeds new versions, tests them on cases they haven't seen, and promotes one only if it clears every check.</p>
+          </div>
           <p class="stack">Python, FastAPI, Ollama, SQLite</p>
           <div class="go"><a href="https://github.com/mantavyamaan/Prompt_optimizer" target="_blank" rel="noopener">View the code</a><a class="code" href="https://mantavyamaan.github.io/Prompt_optimizer/docs/" target="_blank" rel="noopener">Interface preview</a></div>
         </div>
       </article>
 
       <article class="card foil tilt">
-        <a class="art" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener"><img src="assets/projects/atlas-router.webp" width="1100" height="599" loading="lazy" alt="ATLAS Router after a run: the chosen model, its cost and speed, and a 29.2% confidence ring"></a>
+        <a class="art" href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener"><img src="assets/projects/atlas-router.webp" width="1280" height="770" loading="lazy" alt="ATLAS Router after a run: the chosen model, its cost and speed, and a 29.2% confidence ring"></a>
         <div class="body">
           <h3>ATLAS Router</h3>
           <p class="what">The prototype that became Neural Gateway. Type any request and it routes it across 101 simulated models, entirely in your browser.</p>
+          <div class="how">
+          <svg viewBox="0 64 560 172" role="img" aria-label="A request meets 101 models, the outclassed ones drop out, 1,500 draws are run, and one model is picked">
+            <path class="d-line" d="M118 150h42M272 150h42M424 150h42"/><path class="d-flow" d="M118 150h42M272 150h42M424 150h42"/>
+            <rect class="d-box" x="18" y="122" width="100" height="56" rx="12"/><text class="d-t d-m" x="68" y="155">Request</text>
+            <rect class="d-box" x="160" y="92" width="112" height="116" rx="12"/><text class="d-t d-m" x="216" y="118">101 models</text>
+            <g fill="rgba(255,255,255,.2)"><circle cx="184" cy="140" r="4"/><circle cx="205" cy="140" r="4"/><circle cx="247" cy="140" r="4"/><circle cx="184" cy="161" r="4"/><circle cx="226" cy="161" r="4"/><circle cx="205" cy="182" r="4"/><circle cx="226" cy="182" r="4"/><circle cx="247" cy="182" r="4"/></g>
+            <g fill="#fff"><circle cx="226" cy="140" r="4.5"/><circle cx="205" cy="161" r="4.5"/><circle cx="247" cy="161" r="4.5"/><circle cx="184" cy="182" r="4.5"/></g>
+            <rect class="d-box" x="314" y="108" width="110" height="84" rx="12"/><path d="M328 166c22 0 24-34 41-34s19 34 41 34" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M328 166c12 0 12-20 23-20s12 20 23 20" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/><text class="d-s d-m" x="369" y="184">1,500 draws</text>
+            <rect class="d-hot" x="466" y="122" width="78" height="56" rx="12"/><text class="d-k d-m" x="505" y="155">Pick</text>
+          </svg>
+          </div>
           <p class="stack">Python, JavaScript, Bayesian inference, Thompson sampling</p>
           <div class="go"><a href="https://mantavyamaan.github.io/Atlas-Router/atlas_router.html" target="_blank" rel="noopener">Try it</a><a class="code" href="https://github.com/mantavyamaan/Atlas-Router" target="_blank" rel="noopener">View the code</a></div>
         </div>
@@ -692,7 +808,18 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 </main>
 
-<footer><div class="wrap">© <span id="year">2026</span> Mantavya Maan. Designed and built by me.</div></footer>
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#home" aria-label="Mantavya Maan, back to top"><span aria-hidden="true">MM</span>Mantavya Maan</a>
+      <p>Mathematics and AI systems. IIT Bombay, class of 2027.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <p>© <span id="year">2026</span> Mantavya Maan. Designed and built by me.</p>
+  </div>
+</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -742,6 +869,44 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     });
     el.addEventListener("pointerleave", () => { el.style.transform = ""; });
   });
+}
+
+/* ─── THE WALL OF CONSOLES ─────────────────────────────────── */
+{
+  const wall = $("wall"), panes = [...wall.children], narrow = matchMedia("(max-width: 800px)");
+  const pick = (at, focus) => {
+    panes.forEach((p, i) => {
+      const on = i === at;
+      p.setAttribute("aria-selected", on); p.tabIndex = on ? 0 : -1;
+      p.style.setProperty("--turn", (on ? 0 : i < at ? 30 : -30) + "deg");
+      p.style.setProperty("--hinge", i < at ? "100%" : i > at ? "0%" : "50%");
+      $(p.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) panes[at].focus({ preventScroll: true });
+  };
+  let held = 0;
+  panes.forEach((p, i) => {
+    p.addEventListener("click", () => {
+      if (narrow.matches) { held = performance.now() + 900; wall.scrollTo({ left: p.offsetLeft - (wall.clientWidth - p.clientWidth) / 2, behavior: still ? "auto" : "smooth" }); }
+      pick(i);
+    });
+    p.addEventListener("keydown", e => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: panes.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); pick((to + panes.length) % panes.length, true);
+    });
+  });
+  /* on a phone the screens slide past, and the words follow */
+  let wait;
+  wall.addEventListener("scroll", () => {
+    if (!narrow.matches || performance.now() < held) return;
+    clearTimeout(wait); wait = setTimeout(() => {
+      const mid = wall.scrollLeft + wall.clientWidth / 2;
+      const near = panes.map((p, i) => [Math.abs(p.offsetLeft + p.clientWidth / 2 - mid), i]).sort((a, b) => a[0] - b[0])[0][1];
+      if (panes[near].getAttribute("aria-selected") !== "true") pick(near);
+    }, 90);
+  }, { passive: true });
+  pick(0);
 }
 
 /* ─── THE ROUTER ───────────────────────────────────────────────

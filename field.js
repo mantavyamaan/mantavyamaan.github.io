@@ -281,7 +281,7 @@ if (!gl) { root.classList.add("no-gl"); return; }
 const small = Math.min(innerWidth, innerHeight) < 640;
 const COUNT = small ? 34000 : 80000;
 const full = new URLSearchParams(location.search).has("full");
-let detail = 1, cap = 1.6, W = 0, H = 0, dpr = 1;
+let detail = 1, cap = 2, W = 0, H = 0, dpr = 1;
 
 function program(vs, fs) {
   const p = gl.createProgram();
@@ -529,7 +529,7 @@ async function start() {
     slow += dt; frames++;
     if (frames === 45) {
       const ms = slow / frames; slow = frames = 0;
-      if (ms > 27 && detail > 0.3) { detail *= 0.62; cap = cap > 1.25 ? 1.25 : 1; size(); }
+      if (ms > 27 && detail > 0.3) { detail *= 0.62; cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; size(); }
     }
   }
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); root.classList.remove("gl"); root.classList.add("no-gl"); });
