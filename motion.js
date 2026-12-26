@@ -40,7 +40,7 @@ fonts.then(() => {
   /* measure with the letters at rest */
   document.documentElement.classList.add("cutting"); headings.forEach(cut); lay(); document.documentElement.classList.remove("cutting");
   if (still) { headings.forEach(h => h.classList.add("in")); return; }
-  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: lite ? "0px" : "0px 0px -12% 0px" });
   requestAnimationFrame(() => headings.forEach(h => seen.observe(h)));
 });
 resized(lay);

@@ -143,7 +143,7 @@ h1 > span { display: block; }
 .portrait img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); mask-composite: intersect; transition: opacity 0.6s; }
 .gl .portrait img { opacity: 0; }
 
-.facts { position: relative; z-index: 2; background: linear-gradient(rgba(3, 3, 5, 0), rgba(3, 3, 5, 0.86) 45%); }
+.facts { position: relative; z-index: 2; background: linear-gradient(rgba(3, 3, 5, 0), rgba(3, 3, 5, 0.86) 40% 68%, rgba(3, 3, 5, 0)); }
 .facts ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; padding-block: 20px 26px; }
 .facts a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; height: 100%; }
 .facts b { font: 680 2.6rem/1.1 var(--display); font-stretch: 125%; letter-spacing: -0.045em; padding-right: 0.06em; }
@@ -410,6 +410,9 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .beside > .side, .study .side { position: sticky; top: 0; height: 100svh; max-height: none; align-self: start; display: grid; align-items: center; }
   .beside > .side .slot, .study .side .slot { width: 128%; margin-left: -14%; height: min(74svh, 128vw); }
   .beside > div:first-child, .study > div:last-child { padding-top: 0; }
+  /* a caption that has to be read over a shape gets its own slab */
+  .beside .cap, .study .cap { padding: 18px 20px 20px; border-radius: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 50%), rgba(9, 9, 14, 0.93); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .study .cap::before { display: none; }
   .contact .slot { align-self: start; width: min(620px, 112vw); margin: 0 -8%; }
   .contact .words { --drop: min(400px, 66vw); padding-top: var(--drop); }
   .contact .calm::before { top: calc(var(--drop) - 30px); }
@@ -432,7 +435,9 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .stage > * { grid-area: 1 / 1; }
   .stage > div:first-child { position: relative; z-index: 1; }
   .stage .slot { width: 122%; margin: 190px -11% 0; height: min(64svh, 118vw); }
-  .stage .cap { margin: min(66svh, 124vw) 0 0; }
+  .stage .cap { margin: min(66svh, 124vw) 0 0; padding: 18px 20px 20px; border-radius: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 50%), rgba(9, 9, 14, 0.93); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .stage .cap::before { display: none; }
+  .stage .cap, .beside .cap, .study .cap { max-width: none; }
   .cards, .skills { grid-template-columns: minmax(0, 1fr); }
   .suite header, .model { grid-template-columns: minmax(0, 1fr); }
   .tag i { display: none; }
@@ -447,7 +452,6 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .pane:not([aria-selected="true"]) .plate { flex-direction: row; align-items: center; }
   .pane:not([aria-selected="true"]) .plate i { display: inline; }
   .model { margin-top: 0; padding: 26px 24px 24px; min-height: var(--tall, 0); align-content: start; }
-  .because { min-height: 6em; }
   .goes #pick-note { min-height: 2.8em; }
   footer .wrap { grid-template-columns: minmax(0, 1fr); }
 }
@@ -488,7 +492,7 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
    nothing repaints while it stands still. */
 @media (max-width: 800px), (hover: none) and (pointer: coarse) {
   .foil { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02) 36%, rgba(255, 255, 255, 0.05)), rgba(9, 9, 14, 0.93); }
-  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 5, 8, 0.95); }
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #050508; }
   .foil::before { background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 24%, rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.34)); }
   .foil::after { background: radial-gradient(420px circle at 24% -40px, rgba(255, 255, 255, 0.1), transparent 70%); }
   [data-metal].ready { --sheen: 90px; }
@@ -518,10 +522,6 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .seg button { min-height: 50px; }
   footer nav a { min-height: 46px; }
   #arena-view { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-
-  /* a caption that has to be read over a shape gets its own slab */
-  .stage .cap, .beside .cap, .study .cap { padding: 18px 20px 20px; border-radius: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 50%), rgba(9, 9, 14, 0.93); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); max-width: none; }
-  .stage .cap::before, .study .cap::before { display: none; }
   .gl .contact .calm::before { display: block; }
 }
 @media (hover: none) {
