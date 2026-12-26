@@ -83,6 +83,7 @@ const FORMS = {
 /* ─── SHADERS ──────────────────────────────────────────────── */
 const COMMON = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 const vec3 P[6] = vec3[6](vec3(.35,.93,1.), vec3(.25,.45,1.), vec3(.72,.36,1.), vec3(1.,.3,.52), vec3(1.,.55,.22), vec3(1.,.88,.45));
 vec3 phase(float h) { float f = fract(h) * 6.; int i = int(f); float t = fract(f); return mix(P[i % 6], P[(i + 1) % 6], t * t * (3. - 2. * t)); }
 float solid(vec2 uv, float cut) {
@@ -232,7 +233,10 @@ const pixels = (img, w, h) => {
   const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
   return x.getImageData(0, 0, w, h).data;
 };
-const bitmap = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob()); };
+const bitmap = async url => {
+  try { const r = await fetch(url); if (r.ok) return await createImageBitmap(await r.blob()); } catch { /* try it as a plain image */ }
+  const img = new Image(); img.src = url; await img.decode(); return img;
+};
 
 /* heights averaged down to 96 x 96, as floats, so the surface has no steps */
 function heights(map) {

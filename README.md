@@ -8,7 +8,10 @@ Source for my portfolio website: **[mantavyamaan.github.io](https://mantavyamaan
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole site — HTML, CSS and a little vanilla JS, no build step |
+| `index.html` | The page: HTML, CSS and a little vanilla JS, no build step |
+| `field.js` | The scene behind the page: a point cloud and shaders in plain WebGL2, no libraries |
+| `me-depth.webp` | Height map and cut-out for the portrait in the scene |
+| `assets/scene/` | Still pictures shown where WebGL2 isn't available |
 | `assets/projects/` | Screenshots of the scoring console and ATLAS Router |
 | `me.webp`, `me.jpg` | Portrait in the hero, and the copy search engines read |
 | `og-image.jpg` | 1200×630 preview card used when the link is shared |
