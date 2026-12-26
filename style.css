@@ -449,6 +449,8 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .beside > .side, .study .side { position: sticky; top: 0; height: 100svh; max-height: none; align-self: start; display: grid; align-items: center; }
   .beside > .side .slot, .study .side .slot { width: 128%; margin-left: -14%; height: min(74svh, 128vw); }
   .beside > div:first-child, .study > div:last-child { padding-top: 0; }
+  /* and gets a clear stretch of its own before the words slide over it */
+  .beside .jobs, .study dl { margin-top: min(50svh, 88vw); }
   /* a caption that has to be read over a shape gets its own slab */
   .beside .cap, .study .cap { padding: 18px 20px 20px; border-radius: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 50%), rgba(9, 9, 14, 0.93); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
   .study .cap::before { display: none; }
