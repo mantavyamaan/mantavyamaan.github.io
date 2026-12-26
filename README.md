@@ -8,7 +8,10 @@ Source for my portfolio website: **[mantavyamaan.github.io](https://mantavyamaan
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The page: HTML, CSS and a little vanilla JS, no build step |
+| `index.html` | The page, with no build step |
+| `style.css` | All of the styling |
+| `router.js` | The live router demo: the same scoring and simulation as Neural Gateway, drawn as a metal terrain in plain WebGL2 |
+| `motion.js` | Headings, light on the glass edges, the stack of jobs and the small 3D figures in Skills |
 | `field.js` | The 3D scene behind the page: a point cloud, metal surfaces and a landscape in plain WebGL2, no libraries |
 | `me-depth.webp` | Height map and cut-out for the portrait in the scene |
 | `assets/scene/` | Still pictures shown where WebGL2 isn't available |

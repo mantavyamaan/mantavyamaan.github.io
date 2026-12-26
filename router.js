@@ -101,13 +101,14 @@ const project = (x, y, z) => {
   const x1 = x * c + z * s, z1 = z * c - x * s, y2 = y * C - z1 * S, w = cam.dist - (y * S + z1 * C);
   return [cam.x + cam.F * x1 / w, cam.y - cam.F * y2 / w, w];
 };
+const beside = matchMedia("(min-width: 1021px)"); /* the controls lie over the left of the stage */
 function frame() {
-  const W = cam.W = canvas.clientWidth, H = cam.H = canvas.clientHeight, wide = W > 760;
+  const W = cam.W = canvas.clientWidth, H = cam.H = canvas.clientHeight, wide = cam.wide = beside.matches;
   cam.base = wide ? 0.5 : 0.7;
   const S = Math.sin(cam.base), C = Math.cos(cam.base), front = cam.dist - D * C;
   const side = wide ? 400 : 0, room = W - side;
-  cam.F = Math.min((room - (wide ? 150 : 58)) / 2 * front, H * (wide ? 0.8 : 0.84) / ((D * S * 2 + 0.95 * C) / cam.dist * 1.02));
-  cam.x = side + room / 2 - (wide ? 6 : 14);
+  cam.F = Math.min((room - (wide ? 150 : 82)) / 2 * front, H * (wide ? 0.8 : 0.84) / ((D * S * 2 + 0.95 * C) / cam.dist * 1.02));
+  cam.x = side + room / 2 - (wide ? 6 : 20);
   cam.y = H * (wide ? 0.6 : 0.56);
 }
 
@@ -370,11 +371,12 @@ function tick(t) {
   now.n = Math.exp(near(Math.log(now.n), Math.log(want.n))); now.lift = near(now.lift, started ? 1 : 0);
   for (let i = 0; i < LANES; i++) { now.alive[i] = near(now.alive[i], want.alive[i]); now.glow[i] = near(now.glow[i], want.glow[i]); }
   shape();
-  /* the block swings round as it scrolls into view, then sways a little; a finger or the mouse turns it */
+  /* the block swings round as it scrolls into view, then sways a little; a finger or the mouse turns it.
+     It never leans so far by itself that a front hill hides a win rate behind it */
   const box = canvas.getBoundingClientRect(), mid = (box.top + box.height / 2 - innerHeight / 2) / innerHeight;
   held = held === 2 ? 2 : held; if (held !== 2) push *= Math.pow(0.5, dt);
   sway = near(sway, push);
-  cam.yaw = clamp(sway + 0.1 * Math.sin(clock * 0.45) + clamp(mid, -0.7, 0.9) * 0.42, -0.8, 0.8); cam.pitch = cam.base + 0.03 * Math.sin(clock * 0.31) + clamp(mid, 0, 1) * 0.12;
+  cam.yaw = clamp(sway + (cam.wide ? 0.1 * Math.sin(clock * 0.45) - 0.03 : 0.08 * Math.sin(clock * 0.45) - 0.05) + clamp(mid, cam.wide ? -0.2 : 0, 0.9) * -0.42, -0.8, 0.8); cam.pitch = cam.base + 0.03 * Math.sin(clock * 0.31) + clamp(mid, 0, 1) * 0.12;
   const since = clock - began; count(since); view.draw(since); label();
   slow += dt; if (++ticks === 50) { if (slow / ticks > 0.027 && cap > 1) { cap = cap > 1.5 ? 1.5 : 1; view.size(cap); } slow = ticks = 0; }
 }
