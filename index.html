@@ -262,6 +262,7 @@ h3 { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; }
 /* set like a page from a textbook */
 .formula { border-left: 1px solid var(--line-strong); padding: 4px 0 4px 26px; }
 .formula math { font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', math; font-size: 1.55rem; color: #fff; width: fit-content; margin: 0; }
+.formula mtd { text-align: left; padding: 0.2em 0.1em; }
 .formula p { color: var(--muted); font-size: 0.97rem; line-height: 1.6; margin-top: 14px !important; }
 .formula b { color: var(--white); font-weight: 600; }
 .feature .formula { margin-top: 30px; }
@@ -888,9 +889,10 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     if (focus) panes[at].focus({ preventScroll: true });
   };
   let held = 0;
+  const slide = (p, behavior) => { held = performance.now() + 900; wall.scrollTo({ left: p.offsetLeft - (wall.clientWidth - p.clientWidth) / 2, behavior }); };
   panes.forEach((p, i) => {
     p.addEventListener("click", () => {
-      if (narrow.matches) { held = performance.now() + 900; wall.scrollTo({ left: p.offsetLeft - (wall.clientWidth - p.clientWidth) / 2, behavior: still ? "auto" : "smooth" }); }
+      if (narrow.matches) slide(p, still ? "auto" : "smooth");
       pick(i);
     });
     p.addEventListener("keydown", e => {
@@ -909,6 +911,8 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
       if (panes[near].getAttribute("aria-selected") !== "true") pick(near);
     }, 90);
   }, { passive: true });
+  /* turning the phone or resizing keeps the chosen screen in view */
+  narrow.addEventListener("change", () => { if (narrow.matches) requestAnimationFrame(() => slide(panes.find(p => p.getAttribute("aria-selected") === "true"), "auto")); });
   pick(0);
 }
 
