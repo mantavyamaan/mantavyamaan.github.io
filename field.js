@@ -193,7 +193,8 @@ void main() {
    height, dark and polished, with its level curves drawn on it. One of its
    zeros, a well in the surface, follows the cursor. */
 const LAND = `
-uniform float uTime; uniform vec2 uZ; uniform vec3 uDrop;
+uniform float uTime; uniform vec2 uZ; uniform vec3 uDrop; uniform vec4 uTurn;
+vec2 orbit(vec2 w) { w -= uTurn.zw; return vec2(uTurn.x * w.x - uTurn.y * w.y, uTurn.y * w.x + uTurn.x * w.y) + uTurn.zw; }
 const vec2 HOME[6] = vec2[6](vec2(0.), vec2(1.3, 1.15), vec2(2.7, .2), vec2(-1.05, 1.25), vec2(.3, 3.2), vec2(-3.1, 1.9));
 /* log f, and its derivative */
 void field(vec2 w, out float mod_, out float arg, out vec2 g) {
@@ -215,7 +216,7 @@ const LAND_VS = COMMON + LAND + `
 in vec2 uv; uniform vec2 uRes, uC; uniform float uF; uniform vec3 uCam; out vec3 vP; out float vD;
 void main() {
   float d = .7 + 15. * uv.y * uv.y * (.35 + .65 * uv.y), z = uCam.y - d, x = (uv.x * 2. - 1.) * (1.2 + 1.45 * d), m, a; vec2 g;
-  vec2 w = vec2(x, -z) * .5; field(w, m, a, g);
+  vec2 w = orbit(vec2(x, -z) * .5); field(w, m, a, g);
   float h = (lift(m) + ripple(w)) * smoothstep(15., 10., d);
   vec3 p = vec3(x, h - uCam.x, z - uCam.y); float c = cos(uCam.z), s = sin(uCam.z);
   p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c);
@@ -224,9 +225,9 @@ void main() {
 }`;
 const LAND_FS = COMMON + LAND + `
 float rule(float x, float w) { return (1. - smoothstep(.5, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.42, .1, w); }
-in vec3 vP; in float vD; uniform float uAlpha, uDpr, uH; uniform vec2 uEdge; uniform vec3 uCam; uniform vec4 uText; out vec4 o;
+in vec3 vP; in float vD; uniform float uAlpha, uDpr, uH, uBase; uniform vec4 uEdge; uniform vec3 uCam; uniform vec4 uText; out vec4 o;
 void main() {
-  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y) / uDpr, w = vec2(vP.x, -vP.z) * .5, g; float m, a;
+  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y) / uDpr, w = orbit(vec2(vP.x, -vP.z) * .5), g; float m, a;
   field(w, m, a, g);
   vec2 dx = dFdx(w), dy = dFdy(w);
   /* f is conformal, so g gives the exact spacing of both sets of curves */
@@ -235,7 +236,8 @@ void main() {
   /* bold lines, and a finer set between them where there is room */
   float la = rule(A, da) + .38 * rule(A * 3., da * 3.), lm = rule(M, dm) + .38 * rule(M * 3., dm * 3.);
   float q = 1. + .42 * abs(m), slope = 1.5 / (q * q), rp = (ripple(w + vec2(.01, 0.)) - ripple(w)) / .01, rq = (ripple(w + vec2(0., .01)) - ripple(w)) / .01;
-  vec3 n = normalize(vec3(-(slope * g.x + rp) * .5, 1., (slope * -g.y + rq) * .5));
+  vec2 up = vec2(slope * g.x + rp, slope * -g.y + rq); up = vec2(uTurn.x * up.x + uTurn.y * up.y, uTurn.x * up.y - uTurn.y * up.x);
+  vec3 n = normalize(vec3(-up.x * .5, 1., up.y * .5));
   vec3 v = normalize(vec3(0., uCam.x, uCam.y) - vP), r = reflect(-v, n);
   float fres = .08 + .92 * pow(1. - max(dot(n, v), 0.), 4.);
   float tilt = 1. - n.y;
@@ -243,8 +245,8 @@ void main() {
   float pulse = pow(.5 + .5 * sin(m * 4.5 - uTime * 1.2), 6.);
   float light = metal + la * (.34 + .8 * pulse) + lm * (.24 + .55 * pulse);
   vec2 e = max(abs(px - uText.xy) - uText.zw, 0.);
-  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + 120., px.y) * smoothstep(uEdge.y, uEdge.y - 320., px.y);
-  o = vec4(INK * light * fade * uAlpha + vec3(.0118, .0118, .0196), 1.);
+  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + uEdge.y, px.y) * smoothstep(uEdge.z, uEdge.z - uEdge.w, px.y);
+  o = vec4(INK * light * fade * uAlpha + vec3(.0118, .0118, .0196) * uBase, 1.);
 }`;
 
 /* the same forms again, solid: polished metal with their grid engraved */
@@ -454,24 +456,37 @@ async function start() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.0118, 0.0118, 0.0196, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND);
 
-    /* the landscape, behind whichever portrait is on screen */
-    for (const s of stages) {
-      if (s.form !== "face") continue;
-      const b = s.el.getBoundingClientRect(); if (b.bottom < 0 || b.top > H) continue;
-      const c = place(s), F = Math.min(b.height, H) * 0.95, cy = c.r.top + c.r.height * 0.33, cam = [1.3 - py * 0.12, 4.3, 0.2 + py * 0.015];
+    /* the landscape. It stands behind the portrait at both ends of the page,
+       and in between the camera circles it as you scroll */
+    const ends = stages.filter(s => s.form === "face").map(s => ({ s, b: s.el.getBoundingClientRect() }));
+    const first = ends[0].b.bottom, final = ends[ends.length - 1].b.top; let base = 1;
+    const ground = (c, F, cy, cam, orbit, alpha, edge, text) => {
       /* where the cursor's ray meets the ground */
-      const C = Math.cos(cam[2]), S = Math.sin(cam[2]), rx = (ptr.x - c.x) / F, ry = -(ptr.y - cy) / F, up = ry * C - S, fwd = ry * S + C;
-      const far = up < -0.2 ? Math.min(cam[0] / -up, 6) : 6, w = drop.w || [0, 0];
+      const C = Math.cos(cam[2]), S = Math.sin(cam[2]), rx = (ptr.x - c) / F, ry = -(ptr.y - cy) / F, up = ry * C - S, fwd = ry * S + C;
+      const far = up < -0.2 ? Math.min(cam[0] / -up, 6) : 6;
       const zx = 1.5 * Math.sin(time * 0.23) - 1, zy = 0.9 + 0.8 * Math.cos(time * 0.19);
-      const at = [zx + (rx * far * 0.5 - zx) * ptr.on, zy + ((fwd * far - cam[1]) * 0.5 - zy) * ptr.on];
+      const flat = [zx + (rx * far * 0.5 - zx) * ptr.on, zy + ((fwd * far - cam[1]) * 0.5 - zy) * ptr.on];
+      const co = Math.cos(orbit), si = Math.sin(orbit), dx = flat[0], dy = flat[1] - 1, at = [co * dx - si * dy, si * dx + co * dy + 1];
       if (drop.now) { drop.w = at; drop.t = time; drop.now = false; }
-      const t = s.text.getBoundingClientRect();
-      gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(land.p); const u = land.u;
-      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, (s.photo ? 1 : 0.8) * ease(clamp(age / 1.8))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uF, F);
-      gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, c.x - px * 14, cy); gl.uniform2f(u.uZ, at[0], at[1]); gl.uniform2f(u.uEdge, b.top - 80, b.bottom); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
-      gl.uniform3f(u.uDrop, w[0], w[1], drop.w ? Math.min(time - drop.t, 9) : 9); gl.uniform4f(u.uText, t.left + t.width / 2, t.top + t.height / 2, t.width * 0.42, t.height * 0.4);
+      const w = drop.w || [0, 0];
+      gl.enable(gl.DEPTH_TEST); gl.useProgram(land.p); const u = land.u;
+      if (base) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); }
+      gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, alpha * ease(clamp(age / 1.8))); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uF, F); gl.uniform1f(u.uBase, base);
+      gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, c - px * 14, cy); gl.uniform2f(u.uZ, at[0], at[1]); gl.uniform4f(u.uEdge, ...edge); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
+      gl.uniform4f(u.uTurn, co, si, 0, 1); gl.uniform3f(u.uDrop, w[0], w[1], drop.w ? Math.min(time - drop.t, 9) : 9); gl.uniform4f(u.uText, ...text);
       only(3); attr(3, gridBuf, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
-      gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); base = 0;
+    };
+    if (first < H + 60 && final > -240) {
+      const down = -ends[0].b.top / H;
+      ground(W / 2, H * 0.95, H * 0.34, [1.55 + 0.3 * Math.sin(down * 0.7) - py * 0.1, 4.3, 0.24 + py * 0.015], down * 0.3 + time * 0.012,
+        W < 800 ? 0.5 : 0.58, [first - 260, 300, final + 300, 360], [-9999, 0, 1, 1]);
+    }
+    for (const { s, b } of ends) {
+      if (b.bottom < 0 || b.top > H) continue;
+      const c = place(s), t = s.text.getBoundingClientRect();
+      ground(c.x, Math.min(b.height, H) * 0.95, c.r.top + c.r.height * 0.33, [1.3 - py * 0.12, 4.3, 0.2 + py * 0.015], 0,
+        s.photo ? 1 : 0.8, [b.top - 80, 120, b.bottom, 320], [t.left + t.width / 2, t.top + t.height / 2, t.width * 0.42, t.height * 0.4]);
     }
 
     /* the photo; it breaks up from the shoulders to the hair as you scroll */

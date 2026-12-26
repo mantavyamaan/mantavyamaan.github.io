@@ -50,384 +50,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=0123456789%3D%2B%E2%88%92%C2%B7%28%29%E2%88%91%20%F0%9D%91%86%F0%9D%90%BA%F0%9D%91%80%F0%9D%90%B6%F0%9D%91%81%F0%9D%91%88%F0%9D%90%B8%F0%9D%91%83%F0%9D%91%85%F0%9D%90%B7%F0%9D%91%8B%F0%9D%91%A5%F0%9D%91%A4%F0%9D%91%9E%F0%9D%91%A0%F0%9D%91%9F%F0%9D%91%93%E2%84%8E%F0%9D%91%90%F0%9D%91%A2%F0%9D%91%A1%F0%9D%91%96%F0%9D%9C%87SGMCNUEPRDXxwqsrfhcuti%CE%BC&display=swap" rel="stylesheet">
 
-<style>
-/* ─── BASE ─────────────────────────────────────────────────── */
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
-
-:root {
-  color-scheme: dark;
-  --bg: #030305;
-  --panel: #09090e;
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(255, 255, 255, 0.3);
-  --white: #ffffff;
-  --text: #f2f3f7;
-  --muted: #b9bbc8;
-  --quiet: #9092a2;
-  --green: #22c55e;
-  --amber: #f5b83d;
-  --radius: 22px;
-  --display: 'Mona Sans', 'Inter', system-ui, sans-serif;
-}
-
-html { scroll-behavior: smooth; scroll-padding-top: 92px; background: var(--bg); }
-body {
-  font: 400 1.0625rem/1.65 'Mona Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased;
-  cursor: url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 2L22 11.5L13.5 13.5L9 22L4 2Z" fill="%23ffffff" stroke="%23333333" stroke-width="2" stroke-linejoin="round"/></svg>') 4 2, auto;
-}
-a { color: inherit; text-decoration: none; }
-img, svg { display: block; max-width: 100%; }
-ul { list-style: none; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-h1, h2, h3 { font-family: var(--display); font-stretch: 125%; line-height: 1.08; text-wrap: balance; }
-p { text-wrap: pretty; }
-::selection { background: rgba(255, 255, 255, 0.28); }
-:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 6px; }
-
-#field { position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
-main, footer { position: relative; z-index: 1; }
-.wrap { width: min(1240px, 100% - 64px); margin-inline: auto; }
-.skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: #fff; color: #000; padding: 10px 16px; border-radius: 8px; font-weight: 600; }
-.skip:focus { top: 12px; }
-
-/* a panel whose edge catches the light of the cursor, like cut metal */
-.foil {
-  position: relative; border: 1px solid transparent; border-radius: var(--radius);
-  background:
-    linear-gradient(var(--panel), var(--panel)) padding-box,
-    radial-gradient(480px circle at var(--mx, 24%) var(--my, -80px), #fff 0, rgba(255, 255, 255, 0.62) 30%, rgba(255, 255, 255, 0.13) 88%) border-box;
-}
-.foil::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(420px circle at var(--mx, 24%) var(--my, -80px), rgba(255, 255, 255, 0.075), transparent 70%);
-}
-
-/* ─── NAV ──────────────────────────────────────────────────── */
-.nav { position: fixed; inset: 0 0 auto; z-index: 20; background: rgba(3, 3, 5, 0.8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-.nav::after { content: ''; position: absolute; inset: auto 0 -1px; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), #fff); transform: scaleX(0); transform-origin: left; }
-.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-.brand { display: flex; align-items: center; gap: 12px; font: 650 1.08rem var(--display); font-stretch: 118%; letter-spacing: -0.015em; }
-.brand span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font-size: 0.82rem; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.08); }
-.links { display: flex; align-items: center; gap: 4px; font-size: 0.97rem; font-weight: 500; }
-.links a { padding: 9px 14px; border-radius: 10px; color: var(--muted); transition: color 0.2s, background 0.2s; }
-.links a:hover { color: var(--white); background: rgba(255, 255, 255, 0.07); }
-.links a[aria-current] { color: var(--white); }
-.links .cta { margin-left: 10px; padding-inline: 20px; }
-.links .cta, .links .cta:hover { background: var(--white); color: #000; font-weight: 600; }
-.menu { display: none; width: 44px; height: 44px; margin-right: -10px; place-items: center; }
-.menu i { display: block; width: 22px; height: 2px; background: currentColor; border-radius: 2px; transition: transform 0.25s; }
-.menu i + i { margin-top: 7px; }
-.menu[aria-expanded="true"] i:first-child { transform: translateY(4.5px) rotate(45deg); }
-.menu[aria-expanded="true"] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
-
-/* ─── HERO ─────────────────────────────────────────────────── */
-.hero { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: max(660px, 100svh); padding-top: 72px; overflow: clip; }
-.hero > .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: center; }
-.intro { position: relative; z-index: 2; padding-block: 40px; }
-.open { display: inline-flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 500; padding: 8px 18px 8px 15px; border: 1px solid var(--line-strong); border-radius: 99px; background: rgba(3, 3, 5, 0.72); }
-.open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
-h1 { font-size: clamp(3.2rem, 6.7vw, 6.5rem); font-weight: 640; line-height: 0.96; letter-spacing: -0.05em; margin: 26px 0 26px -0.04em; }
-h1 small { display: block; font-size: 0.34em; font-weight: 500; letter-spacing: -0.025em; margin: 0 0 0.35em 0.12em; }
-h1 span { display: block; }
-.role { font-size: 1.15rem; font-weight: 500; color: var(--muted); }
-.role b { font-weight: 600; color: var(--white); }
-.lead { font-size: clamp(1.15rem, 1.6vw, 1.34rem); line-height: 1.5; max-width: 27em; margin: 12px 0 32px; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.btn { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 0 28px; border-radius: 14px; font-weight: 600; transition: background 0.2s, border-color 0.2s, box-shadow 0.35s, transform 0.25s; }
-.btn.solid { background: var(--white); color: #000; }
-.btn.ghost { border: 1px solid var(--line-strong); background: rgba(3, 3, 5, 0.72); }
-.btn.ghost:hover { border-color: var(--white); }
-.btn:hover { box-shadow: 0 10px 40px -12px rgba(255, 255, 255, 0.5); }
-.icons { display: flex; gap: 4px; }
-.icons a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: var(--muted); transition: color 0.2s, background 0.2s; }
-.icons a:hover { color: var(--white); background: rgba(255, 255, 255, 0.1); }
-.cap { color: var(--muted); font-size: 0.95rem; line-height: 1.5; max-width: 25em; }
-.hint { margin-top: 34px; }
-.hint, .contact .cap { display: none; }
-.gl .hint, .gl .contact .cap { display: block; }
-.portrait { align-self: end; justify-self: center; aspect-ratio: 777 / 768; width: min(820px, 60vw, 92svh); margin: 0 -14% -96px; pointer-events: none; }
-.portrait img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%, #000 80%, transparent), linear-gradient(0deg, transparent, #000 24%, #000 95%, transparent); mask-composite: intersect; transition: opacity 0.7s; }
-.gl .portrait img { opacity: 0; }
-
-.facts { position: relative; z-index: 2; background: linear-gradient(rgba(3, 3, 5, 0), rgba(3, 3, 5, 0.86) 45%); }
-.facts ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; padding-block: 20px 26px; }
-.facts a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; height: 100%; }
-.facts b { font: 640 2.1rem/1 var(--display); font-stretch: 125%; letter-spacing: -0.045em; }
-.facts span { color: var(--muted); font-size: 0.92rem; line-height: 1.35; max-width: 11em; transition: color 0.2s; }
-.facts a:hover span { color: var(--white); }
-
-/* ─── SECTIONS ─────────────────────────────────────────────── */
-section { padding-block: clamp(80px, 9vw, 130px); position: relative; }
-h2 { font-size: clamp(2.5rem, 5.6vw, 5rem); font-weight: 640; letter-spacing: -0.05em; }
-.sub { color: var(--muted); font-size: 1.15rem; max-width: 34em; margin-top: 18px; }
-.slot { position: relative; }
-.no-gl .slot[data-still] { background: center / contain no-repeat; mix-blend-mode: screen; }
-.no-gl [data-form="belief"] .slot { background-image: url(assets/scene/belief.webp); }
-.no-gl [data-form="index"] .slot { background-image: url(assets/scene/index.webp); }
-.no-gl [data-form="riemann"] .slot { background-image: url(assets/scene/riemann.webp); }
-.no-gl .contact .slot { display: none; }
-
-/* ─── PROJECTS ─────────────────────────────────────────────── */
-#projects { padding-top: 0; }
-.stage { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; align-items: center; min-height: min(92svh, 860px); }
-.stage .slot { height: min(74svh, 640px); }
-.stage .cap { margin-top: 34px; }
-.feature { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 60px; align-items: start; }
-.feature > div:first-child { padding-top: 26px; }
-h3 { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; }
-.feature h3, .suite h3 { font-size: clamp(1.9rem, 3vw, 2.6rem); letter-spacing: -0.04em; }
-.kind { color: var(--quiet); font-size: 0.97rem; font-weight: 500; margin-bottom: 10px; }
-.what { color: var(--muted); margin-top: 14px; }
-.stack { color: var(--quiet); font-size: 0.95rem; margin-top: 16px; }
-.points { margin-top: 20px; display: grid; gap: 10px; color: var(--muted); }
-.points li { padding-left: 24px; position: relative; }
-.points li::before { content: ''; position: absolute; left: 0; top: 0.74em; width: 12px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
-.points b { color: var(--white); font-weight: 600; }
-.go { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 20px; font-weight: 600; }
-.go a { display: inline-flex; align-items: center; min-height: 44px; background: linear-gradient(#fff, #fff) 0 calc(100% - 7px) / 0 2px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 calc(100% - 7px) / 100% 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.go a:hover { background-size: 100% 2px, 100% 1px; }
-.go .code { color: var(--muted); }
-
-/* the router that runs on this page */
-.router { padding: 28px; }
-.router h4 { font: 620 1.2rem var(--display); font-stretch: 115%; letter-spacing: -0.02em; }
-.seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 16px 0 18px; padding: 5px; border-radius: 14px; background: #000; border: 1px solid var(--line); }
-.seg button { min-height: 46px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; color: var(--muted); transition: background 0.2s, color 0.2s, box-shadow 0.35s; }
-.seg button:hover { color: var(--white); }
-.seg button[aria-pressed="true"] { background: var(--white); color: #000; box-shadow: 0 0 28px -8px rgba(255, 255, 255, 0.55); }
-.seen { display: flex; align-items: center; gap: 16px; font-size: 0.95rem; color: var(--muted); }
-.seen output { color: var(--white); font-weight: 600; display: inline-block; min-width: 2ch; }
-.seen input { flex: 1; accent-color: #fff; height: 30px; cursor: pointer; }
-.rows { margin-top: 14px; border-top: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 128px; gap: 16px; align-items: center; height: 60px; border-bottom: 1px solid var(--line); }
-.row .name { font-weight: 600; font-size: 0.98rem; line-height: 1.25; }
-.row .name small { display: block; font-weight: 400; font-size: 0.83rem; color: var(--quiet); }
-.row svg { width: 100%; height: 52px; align-self: end; overflow: visible; }
-.row path { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.row .ticks { fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
-.row .win { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 10px; align-items: center; font-size: 0.96rem; color: var(--muted); text-align: right; }
-.row .bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-.row .bar i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: rgba(255, 255, 255, 0.5); border-radius: 4px; }
-.row.best path:first-child { fill: url(#wide); stroke: #fff; }
-.row.best .ticks { stroke: #fff; }
-.row.best .bar i { background: #fff; }
-.row.best .win { color: #fff; font-weight: 600; }
-.row.out { color: var(--quiet); }
-.row.out path { fill: none; stroke-dasharray: 3 4; stroke: rgba(255, 255, 255, 0.28); }
-.row.out .win { display: block; font-size: 0.87rem; line-height: 1.25; color: var(--quiet); }
-.axis { display: grid; grid-template-columns: 118px minmax(0, 1fr) 128px; gap: 16px; color: var(--quiet); font-size: 0.86rem; padding-top: 14px; }
-.axis span:last-child { text-align: right; }
-.verdict { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 20px; min-height: 58px; }
-.verdict p { font-size: 1.04rem; line-height: 1.45; }
-.verdict b { font-weight: 600; }
-.verdict .flag { display: block; color: var(--muted); font-size: 0.95rem; }
-.verdict .flag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 1px; }
-.verdict .flag.low::before { background: var(--amber); }
-.again { flex: none; min-height: 46px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--line-strong); font-weight: 600; font-size: 0.95rem; transition: border-color 0.2s, box-shadow 0.35s; }
-.again:hover { border-color: #fff; box-shadow: 0 0 30px -12px rgba(255, 255, 255, 0.55); }
-.fine { color: var(--quiet); font-size: 0.9rem; line-height: 1.5; margin-top: 14px; }
-
-.tilt { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
-/* four consoles on a curved wall: the chosen one faces you, the rest stand at an angle */
-.suite { margin-top: clamp(90px, 10vw, 150px); }
-.suite header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 60px; align-items: end; }
-.suite header .what { margin: 0; }
-.wall { container-type: inline-size; display: flex; gap: 16px; margin-top: 44px; perspective: 1700px; }
-.pane { --turn: 0deg; flex: 1 1 0; display: flex; flex-direction: column; text-align: left; border: 1px solid var(--line); border-radius: 18px; background: #07070a; overflow: hidden; transform: rotateY(var(--turn)); transform-origin: var(--hinge, 50%) 50%; transition: flex-grow 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.75s; }
-.pane[aria-selected="true"] { flex-grow: 4.35; border-color: rgba(255, 255, 255, 0.42); box-shadow: 0 50px 90px -50px rgba(255, 255, 255, 0.26), 0 0 0 1px rgba(255, 255, 255, 0.05); cursor: default; }
-.pane:hover { border-color: rgba(255, 255, 255, 0.6); }
-.screen { --iw: calc((100cqw - 48px) * 0.5919); display: block; position: relative; height: calc(var(--iw) * 0.6012 - 1px); overflow: hidden; border-bottom: 1px solid var(--line); }
-.screen img { position: absolute; left: 0; top: 0; width: var(--iw); max-width: none; height: auto; transform: translateX(var(--to)); filter: grayscale(1) contrast(1.08) brightness(0.86); transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s; }
-.pane[aria-selected="true"] img { transform: none; filter: grayscale(1) contrast(1.08) brightness(1.18); }
-.pane:hover img { filter: grayscale(1) contrast(1.08) brightness(1.25); }
-.pane[aria-selected="true"]:hover img { filter: none; }
-#tab-lead img { --to: -41.6cqw; }
-#tab-employee img { --to: -8.6cqw; }
-#tab-project img { --to: -6.6cqw; }
-#tab-growth img { --to: -2.7cqw; }
-.plate { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 20px 16px; }
-.pane:not([aria-selected="true"]) .plate { flex-direction: column; align-items: start; gap: 2px; }
-.plate b { font: 640 1.12rem/1.3 var(--display); font-stretch: 118%; letter-spacing: -0.02em; }
-.plate span { color: var(--muted); font-size: 0.98rem; font-weight: 500; }
-.plate i { font-style: normal; color: var(--quiet); margin-left: 8px; font-weight: 400; }
-.pane:not([aria-selected="true"]) .plate i { display: none; }
-.model { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 60px; margin-top: 34px; animation: settle 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.model[hidden] { display: none; }
-.model h4 { font: 640 1.6rem/1.2 var(--display); font-stretch: 118%; letter-spacing: -0.035em; }
-.model > div > p { color: var(--muted); margin-top: 10px; }
-@keyframes settle { from { opacity: 0; transform: translateY(14px); } }
-.suite .fine { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
-
-/* set like a page from a textbook */
-.formula { border-left: 1px solid var(--line-strong); padding: 4px 0 4px 26px; }
-.formula math { font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', math; font-size: 1.55rem; color: #fff; width: fit-content; margin: 0; }
-.formula mtd { text-align: left; padding: 0.2em 0.1em; }
-.formula p { color: var(--muted); font-size: 0.97rem; line-height: 1.6; margin-top: 14px !important; }
-.formula b { color: var(--white); font-weight: 600; }
-.feature .formula { margin-top: 30px; }
-.feature .formula math { font-size: 1.42rem; }
-
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: clamp(80px, 9vw, 130px); }
-.card { display: flex; flex-direction: column; }
-.card .art { display: block; aspect-ratio: 1280 / 770; border-bottom: 1px solid var(--line); border-radius: 21px 21px 0 0; overflow: hidden; position: relative; z-index: 1; }
-.card .art img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08) brightness(1.18); transition: filter 0.45s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.card:hover .art img { filter: none; }
-.card .body { padding: 30px 32px 24px; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 1; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.card h3 { font-size: 1.7rem; letter-spacing: -0.035em; }
-.card .how { margin-top: auto; padding-top: 22px; }
-.card .how svg { width: 100%; height: auto; }
-.card .stack { padding-top: 18px; border-top: 1px solid var(--line); }
-.card .go { margin-top: 10px; }
-
-/* line drawings on the cards */
-.d-box { fill: #0f1017; stroke: rgba(255, 255, 255, 0.34); }
-.d-hot { fill: #fff; }
-.d-line { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
-.d-flow { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 13; animation: flow 1.1s linear infinite; }
-.d-t { font: 500 14px 'Mona Sans', sans-serif; fill: #f4f4f5; }
-.d-k { font: 600 14px 'Mona Sans', sans-serif; fill: #050505; }
-.d-s { font: 400 12.5px 'Mona Sans', sans-serif; fill: #b0b2c0; }
-.d-src { font-size: 13px; }
-.d-m { text-anchor: middle; }
-@keyframes flow { to { stroke-dashoffset: -14; } }
-
-/* ─── EXPERIENCE ───────────────────────────────────────────── */
-.beside { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 72px; align-items: start; }
-.beside > .side { position: sticky; top: 92px; height: calc(100svh - 112px); max-height: 780px; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
-.beside > .side .slot { width: 100%; height: 100%; }
-.side .cap { text-align: center; padding-bottom: 12px; }
-.jobs { margin-top: 56px; display: grid; gap: 60px; position: relative; padding-left: 34px; }
-.jobs::before { content: ''; position: absolute; left: 5px; top: 12px; bottom: 0; width: 2px; border-radius: 2px; background: linear-gradient(#fff, rgba(255, 255, 255, 0.12)); }
-.job { position: relative; }
-.job::before { content: ''; position: absolute; left: -34px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid #fff; }
-.job time { color: var(--quiet); font-size: 1rem; display: block; margin-top: 2px; }
-.job h3 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
-.job h3 span { display: block; font: 500 1.06rem/1.5 'Mona Sans', sans-serif; font-stretch: 100%; letter-spacing: 0; color: var(--muted); margin-top: 8px; }
-
-/* ─── SKILLS AND EDUCATION ─────────────────────────────────── */
-.skills { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
-.skills > div { padding: 28px 30px; }
-.skills h3 { font-size: 1.35rem; }
-.skills p { color: var(--muted); margin-top: 10px; position: relative; z-index: 1; }
-.skills .used { font-size: 0.95rem; color: var(--quiet); }
-.skills .used a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
-.skills .used a:hover { text-decoration-color: #fff; }
-
-.study { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 72px; align-items: center; }
-.study h2 { font-size: clamp(2.2rem, 4.2vw, 3.7rem); }
-.study .side { display: grid; justify-items: center; }
-.study .side .slot { width: 100%; height: min(72svh, 660px); }
-.study dl { margin-top: 40px; border-top: 1px solid var(--line); }
-.study dl div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; padding-block: 18px; border-bottom: 1px solid var(--line); }
-.study dt { color: var(--quiet); }
-.study dd { color: var(--muted); }
-.study dd b { font: 620 1.14rem/1.35 var(--display); font-stretch: 112%; letter-spacing: -0.015em; display: block; color: var(--white); }
-
-/* ─── CONTACT ──────────────────────────────────────────────── */
-.contact { min-height: 100svh; display: grid; align-items: center; overflow: clip; }
-.contact .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; }
-.contact h2 { font-size: clamp(3rem, 7.4vw, 7rem); }
-.contact .slot { aspect-ratio: 777 / 768; width: min(660px, 50vw, 84svh); justify-self: center; margin: 0 -10%; }
-.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 36px; }
-.mail > a { font: 600 clamp(1.2rem, 2.5vw, 1.9rem)/1.2 var(--display); font-stretch: 108%; letter-spacing: -0.03em; overflow-wrap: anywhere; padding-bottom: 8px; background: linear-gradient(#fff, #fff) 0 100% / 100% 2px no-repeat; }
-.more { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
-.contact .cap { margin-top: 44px; }
-
-footer { border-top: 1px solid var(--line); padding-block: 48px 40px; color: var(--quiet); font-size: 0.97rem; background: var(--bg); }
-footer .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 34px 40px; align-items: start; }
-footer .brand { color: var(--white); width: fit-content; }
-footer .brand + p { margin-top: 14px; }
-footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
-footer nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-weight: 500; }
-footer nav a:hover { color: var(--white); }
-footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid var(--line); }
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:hover .body { transform: translateZ(26px) scale(0.98); }
-}
-
-/* ─── MOTION ───────────────────────────────────────────────── */
-@keyframes widen { from { font-stretch: 75%; letter-spacing: -0.02em; } }
-h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@supports (animation-timeline: view()) {
-  h2 { animation: widen linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; }
-  .nav::after { animation: fill linear both; animation-timeline: scroll(); }
-  /* cards and the wall of consoles swing up into place as they arrive */
-  .cards, .suite { perspective: 1500px; }
-  .card { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; transform-origin: 50% 100%; }
-  @keyframes rise { from { rotate: x 32deg; translate: 0 70px -180px; } to { rotate: x 0deg; translate: 0 0 0; } }
-  .wall { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
-  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-}
-
-/* ─── SMALLER SCREENS ──────────────────────────────────────── */
-@media (hover: none), (pointer: coarse) { body { cursor: auto; } .hint span { display: none; } }
-@media (max-width: 1020px) {
-  .feature, .stage, .beside, .study, .contact .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .stage { min-height: 0; padding-block: 72px 56px; }
-  .stage .slot { height: min(58svh, 78vw); order: 2; }
-  .beside > .side, .study .side { order: -1; position: static; height: auto; }
-  .beside > .side .slot, .study .side .slot { height: min(56svh, 88vw); }
-  .contact .slot { order: -1; width: min(460px, 86vw); margin: 0; }
-  .facts ul { grid-template-columns: 1fr 1fr; gap: 18px 24px; }
-}
-@media (max-width: 800px) {
-  .menu { display: grid; align-content: center; justify-items: center; }
-  .links { display: none; }
-  .links.on { display: grid; position: absolute; left: 0; right: 0; top: 72px; padding: 12px 24px 24px; background: #08080c; border-bottom: 1px solid var(--line-strong); font-size: 1.12rem; }
-  .links.on a { padding: 13px 0; }
-  .links .cta { margin: 10px 0 0; text-align: center; border-radius: 14px; }
-  .hero { min-height: 0; }
-  .hero > .wrap { grid-template-columns: minmax(0, 1fr); }
-  .portrait { order: -1; width: min(480px, 112vw, 58svh); margin: 0 -20%; }
-  .intro { padding-block: 0 32px; margin-top: -84px; }
-  .cards, .skills { grid-template-columns: minmax(0, 1fr); }
-  .suite header, .model { grid-template-columns: minmax(0, 1fr); }
-  .wall { overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -20px; padding: 4px 20px 14px; scrollbar-width: none; perspective: none; animation: none; container-type: normal; }
-  .wall::-webkit-scrollbar { display: none; }
-  .pane, .pane[aria-selected="true"] { flex: 0 0 min(86%, 520px); scroll-snap-align: center; transform: none; cursor: pointer; }
-  .screen { height: auto; }
-  .screen img, .pane[aria-selected="true"] img { position: static; width: 100%; transform: none; }
-  .pane:not([aria-selected="true"]) .plate { flex-direction: row; align-items: center; }
-  .pane:not([aria-selected="true"]) .plate i { display: inline; }
-  footer .wrap { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 560px) {
-  .wrap { width: calc(100% - 40px); }
-  h1 { font-size: clamp(2.9rem, 15vw, 4.4rem); }
-  .actions .btn { flex: 1 1 auto; justify-content: center; }
-  .facts b { font-size: 1.6rem; }
-  .facts a { gap: 10px; }
-  .router { padding: 22px 16px; margin-inline: -8px; }
-  .seg button { font-size: 0.88rem; }
-  .row, .axis { grid-template-columns: 84px minmax(0, 1fr) 56px; gap: 10px; }
-  .row .win { grid-template-columns: minmax(0, 1fr); }
-  .row .bar, .row .name small { display: none; }
-  .verdict { flex-direction: column; align-items: stretch; }
-  .seen { flex-wrap: wrap; gap: 4px 16px; }
-  .seen input { flex-basis: 100%; }
-  .card .body, .skills > div { padding: 24px 22px 20px; }
-  .formula { padding-left: 18px; }
-  .formula math { font-size: 1.2rem; }
-  .feature .formula math { font-size: 1.08rem; }
-  .d-t, .d-k { font-size: 18px; }
-  .d-s, .d-src { font-size: 15px; }
-  .study dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-@media print { .nav, #field, .router { display: none; } }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="field" aria-hidden="true"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="wide" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
-</defs></svg>
 
 <nav class="nav" aria-label="Main">
   <div class="wrap">
@@ -451,9 +78,9 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   <div class="wrap">
     <div class="intro words">
       <p class="open">Open to internships &amp; collaborations</p>
-      <h1><small>Hi, I'm</small> <span>Mantavya Maan</span></h1>
+      <h1><small>Hi, I'm</small> <span data-metal>Mantavya Maan</span></h1>
       <p class="role">4th-year Mathematics undergraduate, <b>IIT Bombay</b></p>
-      <p class="lead">I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.</p>
+      <p class="lead lit">I build LLM routing, RAG and multi-agent systems, grounded in probability and optimization.</p>
       <div class="actions">
         <a class="btn solid" href="#projects">See my projects</a>
         <a class="btn ghost" href="mantavya_resume.pdf" target="_blank" rel="noopener">Resume</a>
@@ -484,55 +111,75 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 <section id="projects">
   <div class="wrap stage" data-form="belief">
     <div>
-      <h2>Projects</h2>
-      <p class="sub">The first one runs right on this page. Change what matters and watch it decide.</p>
-      <p class="cap">What a router believes about two models. After 6 results they blur together. After 400, it can tell them apart.</p>
+      <h2 data-metal>Projects</h2>
+      <p class="sub lit">The first one is my AI router, running live on this page.</p>
+      <p class="cap">The shape is what a router believes about two models. After 6 results they blur together. After 400, it can tell them apart.</p>
     </div>
     <div class="slot" data-still role="img" aria-label="Two polished metal ridges: a router's belief about two models, wide after 6 results and sharp after 400"></div>
   </div>
 
   <div class="wrap">
 
-    <article class="feature">
-      <div>
-        <p class="kind">Built during my Palpx internship</p>
-        <h3>Neural Gateway</h3>
-        <p class="what">Picks which AI model should answer each request, when every model trades off quality, cost and speed.</p>
-        <ul class="points">
-          <li>Drops any model that breaks a hard limit or that another model beats outright.</li>
-          <li>Scores the rest on <b>seven factors</b>, from quality and cost to reliability and risk.</li>
-          <li>Runs <b>1,500 simulated draws</b> to say how sure it is, and flags close calls for a person.</li>
-        </ul>
-        <div class="formula">
-          <math display="block"><mtable columnalign="right left"><mtr><mtd><mi>U</mi></mtd><mtd><mo>=</mo><msub><mi>w</mi><mi>q</mi></msub><mi>q</mi><mo>+</mo><msub><mi>w</mi><mi>s</mi></msub><mi>s</mi><mo>+</mo><msub><mi>w</mi><mi>r</mi></msub><mi>r</mi><mo>+</mo><msub><mi>w</mi><mi>f</mi></msub><mi>f</mi><mo>+</mo><msub><mi>w</mi><mi>h</mi></msub><mi>h</mi></mtd></mtr><mtr><mtd></mtd><mtd><mo>−</mo><mspace width=".3em"/><msub><mi>w</mi><mi>c</mi></msub><mi>c</mi><mo>−</mo><msub><mi>w</mi><mi>u</mi></msub><mi>u</mi></mtd></mtr></mtable></math>
-          <p>A model earns points for quality <b>q</b>, speed <b>s</b>, reliability <b>r</b>, risk fit <b>f</b> and current health <b>h</b>. It loses them for cost <b>c</b> and uncertainty <b>u</b>. The weights change with what matters to you.</p>
+    <article class="gateway" id="router">
+      <header class="gate">
+        <div>
+          <p class="kind"><span class="live">Live demo</span>Built during my Palpx internship</p>
+          <h3 data-metal>Neural Gateway</h3>
         </div>
-        <p class="stack">Python, FastAPI, NumPy, FastEmbed, ONNX Runtime, SQLite</p>
-        <div class="go">
-          <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">View the code</a>
-          <a class="code" href="https://mantavyamaan.github.io/Neural-Gateway/demo/" target="_blank" rel="noopener">Interface preview</a>
+        <div>
+          <p class="ask">One request. Six AI models. Which one should answer it?</p>
+          <p class="what lit">The strongest models cost the most, and the cheapest ones make more mistakes. My router weighs both and picks one model for every request. Tell it what matters to you and watch it decide.</p>
+        </div>
+      </header>
+
+      <div class="arena" id="arena">
+        <canvas id="arena-view" aria-hidden="true"></canvas>
+        <div class="tags" id="arena-tags" aria-hidden="true"></div>
+        <p class="ends" aria-hidden="true"><span>Weaker answers</span><i></i><span>Stronger answers</span></p>
+        <div class="desk">
+          <div class="dial foil">
+            <h4 id="router-title">What matters most to you?</h4>
+            <div class="seg" role="group" aria-labelledby="router-title">
+              <button type="button" data-p="quality" aria-pressed="false">Quality</button>
+              <button type="button" data-p="balanced" aria-pressed="true">Balance</button>
+              <button type="button" data-p="budget" aria-pressed="false">Cost</button>
+              <button type="button" data-p="latency" aria-pressed="false">Speed</button>
+            </div>
+            <div class="seen">
+              <label for="seen">Past results it has seen for each model</label><output id="seen-n" for="seen">41</output>
+              <input type="range" id="seen" min="0" max="100" value="38">
+            </div>
+          </div>
+          <div class="result foil" id="arena-result">
+            <div class="dialring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle id="ring" cx="18" cy="18" r="15.915" pathLength="100"/></svg><b id="sure">84%</b></div>
+            <div class="goes"><span>The request goes to</span><b id="pick">Medium</b><span id="pick-note">nearly as good, much cheaper</span></div>
+            <p class="because"><span id="why"></span> <span id="flag"></span></p>
+            <button class="again" id="again" type="button">Run it again</button>
+          </div>
         </div>
       </div>
+      <noscript><p class="fine">This demo needs JavaScript. The code is on GitHub.</p></noscript>
+      <p class="sr" id="arena-say" aria-live="polite"></p>
+      <table class="sr"><caption>Result for each model</caption><tbody id="arena-table"></tbody></table>
 
-      <div class="router foil" id="router">
-        <h4 id="router-title">What matters most for this request?</h4>
-        <div class="seg" role="group" aria-labelledby="router-title">
-          <button type="button" data-p="quality" aria-pressed="false">Quality</button>
-          <button type="button" data-p="balanced" aria-pressed="true">Balance</button>
-          <button type="button" data-p="budget" aria-pressed="false">Cost</button>
-          <button type="button" data-p="latency" aria-pressed="false">Speed</button>
+      <p class="legend"><b>How to read it.</b> Each hill is one model. Further right means better answers, and a tall, thin hill means the router is surer about that model. Each falling light is one of 1,500 simulated draws, and it lands on the model that wins that draw.</p>
+
+      <ol class="steps" id="arena-steps">
+        <li class="foil"><b>Drop</b><p id="say-drop">Old large is out. Large is better on quality, cost, speed, reliability and health.</p></li>
+        <li class="foil"><b>Score</b><p>Every model gets one score, and the highest one left is picked. These are the weights for your choice:</p>
+          <p class="sum"><span><i id="w-quality">0.30</i> quality</span> <span>+ <i id="w-speed">0.10</i> speed</span> <span>+ <i id="w-reliability">0.10</i> reliability</span> <span>+ <i id="w-safety">0.05</i> risk fit</span> <span>+ <i id="w-health">0.05</i> health</span> <span>− <i id="w-cost">0.30</i> cost</span> <span>− <i id="w-spread">0.10</i> uncertainty</span></p></li>
+        <li class="foil"><b>Test</b><p>The choice is repeated 1,500 times with each model's quality drawn at random from its hill. The share of wins shows how safe the pick is. Under 55%, a person checks it.</p></li>
+      </ol>
+
+      <div class="gate foot">
+        <p class="fine">The weights, scoring and simulation are the same as in the router's Python code, and the page gives the same picks. The six models and their numbers are examples.</p>
+        <div>
+          <p class="stack">Python, FastAPI, NumPy, FastEmbed, ONNX Runtime, SQLite</p>
+          <div class="go">
+            <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">View the code</a>
+            <a class="code" href="https://mantavyamaan.github.io/Neural-Gateway/demo/" target="_blank" rel="noopener">Interface preview</a>
+          </div>
         </div>
-        <div class="seen">
-          <label for="seen">Past results seen per model: <output id="seen-n">40</output></label>
-          <input type="range" id="seen" min="0" max="100" value="38" aria-describedby="seen-n">
-        </div>
-        <div class="axis" aria-hidden="true"><span>Model</span><span>Likely quality</span><span>Wins</span></div>
-        <div class="rows" id="rows"><noscript><p class="fine">This demo needs JavaScript. The code is on GitHub.</p></noscript></div>
-        <div class="verdict">
-          <p id="verdict" aria-live="polite"></p>
-          <button class="again" id="again" type="button">Run again</button>
-        </div>
-        <p class="fine">The same scoring steps and weights as the real router, run in your browser on six made-up models.</p>
       </div>
     </article>
 
@@ -540,9 +187,9 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
       <header>
         <div>
           <p class="kind">Built during my Palpx internship</p>
-          <h3>Decision Scoring Suite</h3>
+          <h3 data-metal>Decision Scoring Suite</h3>
         </div>
-        <p class="what">Four models that turn messy business inputs into one score, and show what moved it. All four are live, so pick one, open it and change any input.</p>
+        <p class="what lit">Four models that turn messy business inputs into one score, and show what moved it. All four are live, so pick one, open it and change any input.</p>
       </header>
       <div class="wall" id="wall" role="tablist" aria-label="Scoring models">
         <button class="pane" type="button" role="tab" id="tab-lead" aria-controls="model-lead" aria-selected="true">
@@ -562,7 +209,7 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
           <span class="plate"><b>Growth</b><span>420<i>Outstanding</i></span></span>
         </button>
       </div>
-      <div class="model" role="tabpanel" id="model-lead" aria-labelledby="tab-lead">
+      <div class="model foil" role="tabpanel" id="model-lead" aria-labelledby="tab-lead">
         <div>
           <h4>Is this deal worth chasing?</h4>
           <p>Weighs ten signals, from budget to momentum. Seven hard rules can end it on the spot, and five risk factors can shrink the result.</p>
@@ -573,7 +220,7 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
           <p><b>G</b> drops to zero if a hard rule fails, and <b>M</b> shrinks the score for risk. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
         </div>
       </div>
-      <div class="model" role="tabpanel" id="model-employee" aria-labelledby="tab-employee" hidden>
+      <div class="model foil" role="tabpanel" id="model-employee" aria-labelledby="tab-employee" hidden>
         <div>
           <h4>How well is someone really performing?</h4>
           <p>Combines twelve parts of the job, from delivery to client impact. A few good results count for less than a long record of them.</p>
@@ -584,7 +231,7 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
           <p><b>G</b> drops to zero if a hard rule fails, and <b>M</b> shrinks the score for risk. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
         </div>
       </div>
-      <div class="model" role="tabpanel" id="model-project" aria-labelledby="tab-project" hidden>
+      <div class="model foil" role="tabpanel" id="model-project" aria-labelledby="tab-project" hidden>
         <div>
           <h4>Should we take this project on?</h4>
           <p>Checks fourteen factors, from scope to risk. Eleven yes-or-no rules must all pass before the score counts at all.</p>
@@ -595,7 +242,7 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
           <p><b>G</b> multiplies eleven yes-or-no rules, so one failure means zero. <b>M</b> multiplies seven risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.</p>
         </div>
       </div>
-      <div class="model" role="tabpanel" id="model-growth" aria-labelledby="tab-growth" hidden>
+      <div class="model foil" role="tabpanel" id="model-growth" aria-labelledby="tab-growth" hidden>
         <div>
           <h4>Is someone growing, month after month?</h4>
           <p>Adds up points for real actions across eight areas, with separate lists for six roles. Caps stop easy, repeated tasks from inflating it.</p>
@@ -704,26 +351,30 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 <section id="experience" data-form="index">
   <div class="wrap beside">
     <div>
-    <h2>Experience</h2>
+    <h2 data-metal>Experience</h2>
+    <p class="cap">The metal shape is a vector index: things that mean the same sit close together, so a search only has to look at its neighbors.</p>
     <div class="jobs">
-      <article class="job">
-        <div><h3>Palpx<span>Mathematical Modeling &amp; AI Intern</span></h3><time datetime="2026-05">May to July 2026</time></div>
+      <article class="job foil">
+        <i class="year" aria-hidden="true">2026</i>
+        <div><h3><b>Palpx</b><span>Mathematical Modeling &amp; AI Intern</span></h3><time datetime="2026-05">May to July 2026</time></div>
         <ul class="points">
           <li>Built two routers that choose between <b>100+ AI models</b> using Bayesian quality estimates and utility scoring.</li>
           <li>Designed <b>four explainable scoring models</b> for leads, projects, employees and growth.</li>
           <li>Built a multi-agent runtime, and a document Q&amp;A system that cites its sources.</li>
         </ul>
       </article>
-      <article class="job">
-        <div><h3>Gradpipe<span>Machine Learning &amp; Data Engineering Intern</span></h3><time datetime="2025-11">November to December 2025</time></div>
+      <article class="job foil">
+        <i class="year" aria-hidden="true">2025</i>
+        <div><h3><b>Gradpipe</b><span>Machine Learning &amp; Data Engineering Intern</span></h3><time datetime="2025-11">November to December 2025</time></div>
         <ul class="points">
           <li>Built a talent search engine on vector databases, matching candidates by meaning as well as by keyword.</li>
           <li>Engineered a pipeline that reads code structure and scores repositories on <b>complexity, concurrency and memory use</b>.</li>
           <li>Designed an LLM-as-a-judge framework that scores developers against the same benchmarks every time.</li>
         </ul>
       </article>
-      <article class="job">
-        <div><h3>Fino Payments Bank<span>Data Analyst Intern</span></h3><time datetime="2025-06">June to July 2025</time></div>
+      <article class="job foil">
+        <i class="year" aria-hidden="true">2025</i>
+        <div><h3><b>Fino Payments Bank</b><span>Data Analyst Intern</span></h3><time datetime="2025-06">June to July 2025</time></div>
         <ul class="points">
           <li>Analyzed <b>1M+ financial records</b> with SQL, Pandas and NumPy to find market trends and changes in customer behavior.</li>
           <li>Built Tableau dashboards tracking <b>20+ KPIs</b> for executive reporting.</li>
@@ -734,7 +385,6 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
     </div>
     <div class="side">
       <div class="slot" data-still role="img" aria-label="A sphere of points grouped by meaning, with arcs from one search to its nearest neighbors"></div>
-      <p class="cap">A vector index: things that mean the same sit close together, so a search only has to look at its neighbors.</p>
     </div>
   </div>
 </section>
@@ -742,26 +392,30 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 <!-- ─── SKILLS ───────────────────────────────────────────── -->
 <section id="skills">
   <div class="wrap">
-    <h2>Skills</h2>
+    <h2 data-metal>Skills</h2>
     <div class="skills">
       <div class="foil">
+        <canvas data-figure="net" aria-hidden="true"></canvas>
         <h3>AI systems</h3>
-        <p>LLM routing and orchestration, RAG, vector search, prompt evaluation, LangChain, LangGraph, Ollama</p>
+        <ul class="chips"><li>LLM routing</li><li>Orchestration</li><li>RAG</li><li>Vector search</li><li>Prompt evaluation</li><li>LangChain</li><li>LangGraph</li><li>Ollama</li></ul>
         <p class="used">Used in <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">Neural Gateway</a>, <a href="https://github.com/mantavyamaan/Multi-Agent-Orchestrator" target="_blank" rel="noopener">Multi-Agent Orchestrator</a> and <a href="https://github.com/mantavyamaan/DocuMind-AI" target="_blank" rel="noopener">DocuMind AI</a></p>
       </div>
       <div class="foil">
+        <canvas data-figure="bell" aria-hidden="true"></canvas>
         <h3>Math and statistics</h3>
-        <p>Bayesian inference, Thompson sampling, Monte Carlo methods, robust estimation, multi-objective optimization</p>
+        <ul class="chips"><li>Bayesian inference</li><li>Thompson sampling</li><li>Monte Carlo methods</li><li>Robust estimation</li><li>Multi-objective optimization</li></ul>
         <p class="used">Used in <a href="https://github.com/mantavyamaan/Neural-Gateway" target="_blank" rel="noopener">Neural Gateway</a>, <a href="https://github.com/mantavyamaan/Lead_Score" target="_blank" rel="noopener">Lead Score</a> and <a href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener">Employee Score</a></p>
       </div>
       <div class="foil">
+        <canvas data-figure="bars" aria-hidden="true"></canvas>
         <h3>Data and backend</h3>
-        <p>FastAPI, Pydantic, SQL, SQLite, Pinecone, ChromaDB, Pandas, NumPy, SciPy, scikit-learn, Tableau</p>
+        <ul class="chips"><li>FastAPI</li><li>Pydantic</li><li>SQL</li><li>SQLite</li><li>Pinecone</li><li>ChromaDB</li><li>Pandas</li><li>NumPy</li><li>SciPy</li><li>scikit-learn</li><li>Tableau</li></ul>
         <p class="used">Used at Fino Payments Bank, Gradpipe and Palpx</p>
       </div>
       <div class="foil">
+        <canvas data-figure="code" aria-hidden="true"></canvas>
         <h3>Languages</h3>
-        <p>Python, SQL, C++, C, Java, JavaScript</p>
+        <ul class="chips"><li>Python</li><li>SQL</li><li>C++</li><li>C</li><li>Java</li><li>JavaScript</li></ul>
         <p class="used">Python is my main language</p>
       </div>
     </div>
@@ -773,17 +427,17 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
   <div class="wrap study">
     <div class="side">
       <div class="slot" data-still role="img" aria-label="The three-sheeted Riemann surface of the cube root, in polished metal"></div>
-      <p class="cap">The Riemann surface of w³ = z: three sheets, one function.</p>
     </div>
     <div>
-      <h2>Turning equations into impact</h2>
-      <p class="sub">I like taking the math seriously, from Bayesian inference to optimization, and turning it into software people can use: LLM routers, retrieval pipelines and explainable scoring models.</p>
+      <h2 data-metal>Turning equations into impact</h2>
+      <p class="sub lit">I like taking the math seriously, from Bayesian inference to optimization, and turning it into software people can use: LLM routers, retrieval pipelines and explainable scoring models.</p>
     <dl>
-      <div><dt>Degree</dt><dd><b>B.S. in Mathematics, IIT Bombay</b>Graduating May 2027</dd></div>
-      <div><dt>Minor</dt><dd><b>Game Theory and Logic</b>Department of Computer Science and Engineering</dd></div>
-      <div><dt>Coursework</dt><dd>Probability, Measure Theory, Real Analysis, Linear Algebra, Optimization, Numerical Analysis, Game Theory, Functional Analysis, Partial Differential Equations, Mathematics of Deep Learning</dd></div>
-      <div><dt>Supervised project</dt><dd><b>Riemann Surfaces</b>January to April 2026</dd></div>
+      <div class="foil"><dt>Degree</dt><dd><b>B.S. in Mathematics, IIT Bombay</b>Graduating May 2027</dd></div>
+      <div class="foil"><dt>Minor</dt><dd><b>Game Theory and Logic</b>Department of Computer Science and Engineering</dd></div>
+      <div class="foil"><dt>Coursework</dt><dd><ul class="chips"><li>Probability</li><li>Measure Theory</li><li>Real Analysis</li><li>Linear Algebra</li><li>Optimization</li><li>Numerical Analysis</li><li>Game Theory</li><li>Functional Analysis</li><li>Partial Differential Equations</li><li>Mathematics of Deep Learning</li></ul></dd></div>
+      <div class="foil"><dt>Supervised project</dt><dd><b>Riemann Surfaces</b>January to April 2026</dd></div>
     </dl>
+    <p class="cap">The metal shape is the Riemann surface of w³ = z: three sheets, one function.</p>
     </div>
   </div>
 </section>
@@ -792,8 +446,8 @@ h1 span { animation: widen 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 <section class="contact" id="contact" data-form="face">
   <div class="wrap">
     <div class="words">
-    <h2>Let's talk</h2>
-    <p class="sub">I'm open to internships and collaborations. Whether it's a role, a research discussion, or just a chat, drop me a message.</p>
+    <h2 data-metal>Let's talk</h2>
+    <p class="sub lit">I'm open to internships and collaborations. Whether it's a role, a research discussion, or just a chat, drop me a message.</p>
     <div class="mail">
       <a href="mailto:maanmantavya.iitb@gmail.com" id="email">maanmantavya.iitb@gmail.com</a>
       <button class="again" id="copy" type="button">Copy email</button>
@@ -916,146 +570,6 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
   pick(0);
 }
 
-/* ─── THE ROUTER ───────────────────────────────────────────────
-   Same steps as Neural Gateway's app/core/scoring.py:
-   1. drop dominated models (Pareto, with a tight margin on cost)
-   2. weigh seven normalized factors into one utility
-   3. 1,500 Thompson sampling draws for the confidence
-   The six models and their numbers are made up. */
-{
-  const WEIGHTS = {
-    quality:  { quality: .36, spread: .16, cost: .10, speed: .08, reliability: .14, safety: .10, health: .06 },
-    balanced: { quality: .30, spread: .10, cost: .30, speed: .10, reliability: .10, safety: .05, health: .05 },
-    budget:   { quality: .30, spread: .05, cost: .45, speed: .10, reliability: .05, safety: .03, health: .02 },
-    latency:  { quality: .20, spread: .10, cost: .10, speed: .30, reliability: .10, safety: .08, health: .12 }
-  };
-  const MODELS = [
-    { name: "Large",     note: "best, but costly", quality: .90, cost: .95, speed: .30, reliability: .96, safety: .90, health: .85 },
-    { name: "Old large", note: "last year's best",    quality: .84, cost: 1.0, speed: .25, reliability: .93, safety: .84, health: .78 },
-    { name: "Medium",    note: "nearly as good",      quality: .86, cost: .42, speed: .55, reliability: .95, safety: .86, health: .90 },
-    { name: "Fast",      note: "quick to answer",     quality: .81, cost: .34, speed: .90, reliability: .92, safety: .80, health: .92 },
-    { name: "Small",     note: "very cheap",          quality: .75, cost: .06, speed: .72, reliability: .90, safety: .76, health: .90 },
-    { name: "Tiny",      note: "cheapest",            quality: .60, cost: .03, speed: .88, reliability: .84, safety: .62, health: .86 }
-  ];
-  const DRAWS = 1500, SURE = 0.55;
-
-  /* random draws */
-  const normal = () => {
-    let u = 0; while (!u) u = Math.random();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
-  };
-  const gamma = k => {
-    if (k < 1) return gamma(k + 1) * Math.pow(Math.random(), 1 / k);
-    const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
-    for (;;) {
-      const x = normal(), v = (1 + c * x) ** 3;
-      if (v > 0 && Math.log(Math.random()) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
-    }
-  };
-  const beta = (a, b) => { const x = gamma(a); return x / (x + gamma(b)); };
-
-  function score(profile, n) {
-    const w = WEIGHTS[profile];
-    const all = MODELS.map(m => ({ ...m, spread: Math.sqrt(m.quality * (1 - m.quality) / (n + 1)) }));
-    const eps = [.02, .003, .02, .02, .02];
-    const axes = all.map(m => [m.quality, -m.cost, m.speed, m.reliability, m.health]);
-    all.forEach((m, j) => {
-      m.out = axes.some((v, i) => i !== j && v.every((x, k) => x - axes[j][k] >= -eps[k]) && v.some((x, k) => x - axes[j][k] > eps[k]));
-    });
-    const scaled = key => {
-      const v = all.map(m => m[key]), lo = Math.min(...v), hi = Math.max(...v);
-      return m => hi - lo < 1e-9 ? 0.5 : (m[key] - lo) / (hi - lo);
-    };
-    const s = Object.fromEntries(Object.keys(w).map(k => [k, scaled(k)]));
-    all.forEach(m => {
-      m.utility = w.quality * s.quality(m) - w.spread * s.spread(m) - w.cost * s.cost(m) + w.speed * s.speed(m)
-        + w.reliability * s.reliability(m) + w.safety * s.safety(m) + w.health * s.health(m);
-      m.wins = 0;
-    });
-    return all;
-  }
-
-  function draw(models, w, n, times) {
-    for (let i = 0; i < times; i++) {
-      let top = -Infinity, winner = null;
-      for (const m of models) {
-        if (m.out) continue;
-        const q = beta(m.quality * n, (1 - m.quality) * n);
-        if (i < 14) (m.seen ||= []).push(q);
-        const u = m.utility + w.quality * (q - m.quality)
-          + 0.01 * (w.cost * normal() + w.reliability * normal() + w.health * normal());
-        if (u > top) { top = u; winner = m; }
-      }
-      winner.wins++;
-    }
-  }
-
-  /* shape of Beta(q·n, (1-q)·n) as an SVG path, 0.35 to 1 across */
-  function curve(q, n) {
-    const a = q * n, b = (1 - q) * n, pts = [];
-    for (let i = 0; i <= 90; i++) {
-      const x = Math.min(0.35 + 0.65 * i / 90, 0.9995);
-      pts.push((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x));
-    }
-    const max = Math.max(...pts);
-    return "M0 48" + pts.map((p, i) => `L${(i / 90 * 300).toFixed(1)} ${(48 - 44 * Math.exp(p - max)).toFixed(1)}`).join("") + "L300 48";
-  }
-
-  const rows = $("rows"), slider = $("seen"), verdict = $("verdict");
-  const buttons = [...document.querySelectorAll("#router .seg button")];
-  rows.innerHTML = MODELS.map(m => `<div class="row"><div class="name">${m.name}<small>${m.note}</small></div>
-    <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"><path d=""/><path class="ticks" d=""/></svg>
-    <div class="win"><span class="bar"><i></i></span><span class="pct"></span></div></div>`).join("");
-  const view = [...rows.children].map(el => ({ el, path: el.querySelector("path"), ticks: el.querySelector(".ticks"), win: el.querySelector(".win"), bar: el.querySelector("i"), pct: el.querySelector(".pct") }));
-
-  let profile = "balanced", job = 0;
-  const seenBefore = () => Math.round(10 * Math.pow(40, slider.value / 100));
-
-  /* each draw lands on the axis as a tick, so you can watch it sample */
-  const marks = seen => seen.map(q => Math.max(0, (q - 0.35) / 0.65 * 300).toFixed(1)).map(x => `M${x} 48V${(30 - 18 * Math.random()).toFixed(1)}`).join("");
-
-  function show(models, done) {
-    const best = models.filter(m => !m.out).reduce((a, b) => b.utility > a.utility ? b : a);
-    models.forEach((m, i) => {
-      const v = view[i];
-      v.el.classList.toggle("out", m.out);
-      v.el.classList.toggle("best", m === best);
-      if (m.out) { v.ticks.setAttribute("d", ""); v.win.textContent = "dropped"; return; }
-      v.ticks.setAttribute("d", done || !m.seen ? "" : marks(m.seen)); m.seen = null;
-      v.bar.style.transform = `scaleX(${m.wins / DRAWS})`;
-      v.pct.textContent = Math.round(100 * m.wins / DRAWS) + "%";
-    });
-    if (!done) return;
-    const p = best.wins / DRAWS;
-    verdict.innerHTML = `Routes to <b>${best.name}</b>, which wins ${Math.round(p * 100)}% of 1,500 draws.` +
-      `<span class="flag${p < SURE ? " low" : ""}">${p < SURE ? "Under 55%, so it flags this for a person to check." : "Sure enough to send without a check."}</span>`;
-  }
-
-  function run(animate) {
-    cancelAnimationFrame(job);
-    const n = seenBefore(), models = score(profile, n), w = WEIGHTS[profile];
-    $("seen-n").textContent = n;
-    models.forEach((m, i) => view[i].path.setAttribute("d", curve(m.quality, n)));
-    if (still || !animate) { draw(models, w, n, DRAWS); show(models, true); return; }
-    let left = DRAWS;
-    const step = () => {
-      draw(models, w, n, 20); left -= 20;
-      show(models, left <= 0);
-      if (left > 0) job = requestAnimationFrame(step);
-    };
-    step();
-  }
-
-  buttons.forEach(b => b.addEventListener("click", () => {
-    profile = b.dataset.p;
-    buttons.forEach(x => x.setAttribute("aria-pressed", x === b));
-    run(true);
-  }));
-  slider.addEventListener("input", () => run(false));
-  $("again").addEventListener("click", () => run(true));
-  run(false);
-}
-
 /* ─── COPY EMAIL ───────────────────────────────────────────── */
 $("copy").addEventListener("click", async () => {
   const say = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 2200); };
@@ -1063,6 +577,8 @@ $("copy").addEventListener("click", async () => {
   catch { getSelection().selectAllChildren($("email")); say("Selected, press Ctrl+C"); }
 });
 </script>
+<script src="router.js"></script>
+<script src="motion.js"></script>
 <script src="field.js"></script>
 </body>
 </html>
