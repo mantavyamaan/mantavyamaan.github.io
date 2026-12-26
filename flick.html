@@ -1,0 +1,43 @@
+<!DOCTYPE html><meta charset="utf-8"><title>scroll check</title>
+<style>body{margin:0;background:#000;color:#ddd;font:14px/1.5 monospace;overflow:hidden}iframe{border:0;display:block;position:fixed;left:0;top:0}pre{position:fixed;inset:0;margin:0;padding:20px;background:#000;white-space:pre-wrap;z-index:2;overflow:auto}pre:empty{display:none}</style>
+<iframe id="f"></iframe><pre id="o"></pre>
+<script>
+const q = new URLSearchParams(location.search), f = document.getElementById("f"), o = document.getElementById("o"), base = location.pathname.split("/").slice(0, 3).join("/");
+const W = +(q.get("w") || innerWidth), H = +(q.get("h") || innerHeight); f.width = W; f.height = H;
+const sleep = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
+async function open(ref) { f.src = base + "/" + ref + "/index.html"; await new Promise(r => f.onload = r); await sleep(+(q.get("wait") || 3500)); const w = f.contentWindow; w.document.documentElement.style.scrollBehavior = "auto"; return w; }
+const SLABS = ".arena, .wall, .card, .card .art, .steps li, .skills > div, .study dl > div, .job, .row";
+function look(w) {   /* what is on the screen now, and is it finished? */
+  const d = w.document, bad = []; let n = 0;
+  const seen = e => { let y = 0; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; const t = y - w.scrollY, h = e.offsetHeight, s = Math.min(t + h, H) - Math.max(t, 72); return s > Math.min(h * 0.4, 160); };
+  const cs = e => w.getComputedStyle(e);
+  for (const h of d.querySelectorAll("[data-metal]")) { if (!seen(h)) continue; n++; const l = [...h.querySelectorAll(W < 801 ? ".w" : ".l")]; if (!l.length) continue; const ok = l.filter(e => { const c = cs(e), m = c.transform === "none" ? [1] : c.transform.match(/[-\d.e]+/g).map(Number); return +c.opacity > 0.75 && (m.length < 16 || m[5] > 0.7); }).length / l.length; if (ok < 0.7) bad.push("heading missing"); }
+  for (const e of d.querySelectorAll(SLABS)) { if (!seen(e)) continue; n++; const t = cs(e).transform; if (t === "none") continue; const m = t.match(/[-\d.e]+/g).map(Number); if (m.length === 16 && Math.acos(Math.min(1, m[5] / Math.hypot(m[4], m[5], m[6]))) * 57.3 > 9) bad.push("panel tilted"); }
+  for (const e of d.querySelectorAll(".lit")) { if (!seen(e)) continue; n++; const c = cs(e); if (c.color === "rgba(0, 0, 0, 0)" && parseFloat(c.backgroundPositionY || c.backgroundPosition.split(" ")[1]) > 45) bad.push("text dark"); }
+  for (const e of d.querySelectorAll("img")) { if (!seen(e)) continue; n++; if (!e.complete || !e.naturalWidth) bad.push("picture empty"); }
+  return { n, bad };
+}
+async function run(w, v, from, to) { /* px a second */
+  w.scrollTo(0, from); await sleep(1600);
+  let y = from, last = await frame(), frames = 0, items = 0, long = 0; const count = {};
+  while (y < to) { const t = await frame(), dt = Math.min(t - last, 100); last = t; long = Math.max(long, dt); const r = look(w); frames++; items += r.n; r.bad.forEach(b => count[b] = (count[b] || 0) + 1); y = Math.min(to, y + v * dt / 1000); w.scrollTo(0, y); }
+  return { frames, items, count, long };
+}
+function freeze(w) { const hold = () => w.document.getAnimations().forEach(a => { try { a.pause(); } catch {} }); w.requestAnimationFrame = () => 0; hold(); const k = () => { hold(); requestAnimationFrame(k); }; k(); }
+(async () => {
+  if (q.has("at")) {   /* a flick that passes this place, stopped in its tracks */
+    const w = await open(q.get("a")), at = q.get("at"), v = +(q.get("v") || 5000), e = isNaN(at) ? w.document.querySelector(at) : null;
+    let y = e ? 0 : +at; if (e) { for (let x = e; x; x = x.offsetParent) y += x.offsetTop; y += +(q.get("off") || 0); }
+    let p = Math.max(0, y - 3500), last; w.scrollTo(0, p); await sleep(1500); last = await frame();
+    while (p < y) { const t = await frame(); p = Math.min(y, p + v * Math.min(t - last, 40) / 1000); last = t; w.scrollTo(0, p); }
+    await frame(); await frame(); if (q.has("after")) await sleep(+q.get("after")); freeze(w); document.title = "frozen"; return;
+  }
+  const lines = [];
+  for (const ref of q.get("a").split(",")) for (const v of (q.get("v") || "400,3000,6000").split(",")) {
+    const w = await open(ref), end = w.document.documentElement.scrollHeight - H, r = await run(w, +v, 0, end);
+    const bad = Object.values(r.count).reduce((a, b) => a + b, 0);
+    lines.push(ref.slice(0, 7) + "  " + v + " px/s  unfinished " + (100 * bad / r.items).toFixed(1) + "%  " + JSON.stringify(r.count) + "  things seen " + r.items + "  frames " + r.frames + "  longest " + r.long.toFixed(0) + " ms"); o.textContent = lines.join("\n");
+  }
+  o.textContent += "\ndone";
+})();
+</script>
