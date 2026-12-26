@@ -12,7 +12,7 @@ Source for my portfolio website: **[mantavyamaan.github.io](https://mantavyamaan
 | `field.js` | The 3D scene behind the page: a point cloud, metal surfaces and a landscape in plain WebGL2, no libraries |
 | `me-depth.webp` | Height map and cut-out for the portrait in the scene |
 | `assets/scene/` | Still pictures shown where WebGL2 isn't available |
-| `assets/projects/` | Screenshots of the scoring console and ATLAS Router |
+| `assets/projects/` | Screenshots of the four scoring consoles and the other projects |
 | `me.webp`, `me.jpg` | Portrait in the hero, and the copy search engines read |
 | `og-image.jpg` | 1200×630 preview card used when the link is shared |
 | `mantavya_resume.pdf` | Resume linked from the site |
