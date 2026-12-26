@@ -14,6 +14,7 @@ setTimeout(async () => {
     return (async () => {
       f.src = base + "/" + (ref || q.get("a")) + "/index.html"; await new Promise(r => f.onload = r); await sleep(3600);
       const win = f.contentWindow, doc = win.document; doc.documentElement.style.scrollBehavior = "auto";
+      if (q.has("gl")) { doc.documentElement.classList.add("gl"); doc.documentElement.classList.remove("no-gl"); }
       const e = isNaN(at) ? doc.querySelector(at) : null; let y = e ? +off : +at + +off; if (e) for (let x = e; x; x = x.offsetParent) y += x.offsetTop;
       if (way === "end") win.scrollTo(0, 1e6); else if (way && way.startsWith("click:")) { doc.documentElement.style.scrollBehavior = ""; doc.querySelector(way.slice(6)).click(); }
       else if (way === "up") { win.scrollTo(0, 1e6); await sleep(1200); for (let p = y + 3500; p > y; p -= 90) { win.scrollTo(0, p); await new Promise(r => requestAnimationFrame(r)); } win.scrollTo(0, y); }
@@ -21,6 +22,15 @@ setTimeout(async () => {
       const o = doc.documentElement.scrollWidth - win.innerWidth; if (o > 0) d.style.outline = "3px solid #f66";
     })();
   });
-  await Promise.all(jobs); await sleep(+(q.get("after") || 1800)); document.title = "ready";
+  await Promise.all(jobs);
+  if (q.has("skills")) {
+    const doc = document.querySelector("iframe").contentDocument, box = [...doc.querySelectorAll(".skills > div")], pic = () => box.map(b => b.querySelector("canvas").toDataURL().length + ":" + b.querySelector("canvas").toDataURL().slice(-400));
+    const P = document.querySelector("iframe").contentWindow.PointerEvent, out = [];
+    const moved = async () => { const a = pic(); await sleep(700); const b = pic(); return a.map((x, i) => x === b[i] ? "still" : "moving").join(" "); };
+    await sleep(1500); out.push("no mouse: " + await moved());
+    for (let i = 0; i < 4; i++) { box[i].dispatchEvent(new P("pointerenter", { pointerType: "mouse" })); await sleep(200); out.push("mouse on " + (i + 1) + ": " + await moved()); box[i].dispatchEvent(new P("pointerleave", { pointerType: "mouse" })); await sleep(1500); }
+    out.push("mouse gone: " + await moved());
+    const pre = document.createElement("pre"); pre.style.cssText = "position:fixed;right:0;bottom:0;margin:0;padding:16px;background:#fff;color:#000;font:18px monospace;z-index:9"; pre.textContent = out.join("\n"); document.body.append(pre);
+  } await sleep(+(q.get("after") || 1800)); document.title = "ready";
 }, 11000);
 </script>
