@@ -53,7 +53,7 @@ main { overflow-x: clip; }
    cursor, or of the scroll on a phone */
 .foil {
   position: relative; border-radius: var(--radius);
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 36%, rgba(255, 255, 255, 0.05)), rgba(7, 7, 11, 0.93);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 36%, rgba(255, 255, 255, 0.05)), rgba(7, 7, 11, 0.955);
   box-shadow: var(--slab);
 }
 .foil::before {
