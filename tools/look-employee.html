@@ -28,6 +28,7 @@ if(new URLSearchParams(location.search).has("calm")){ const m=window.matchMedia.
   --slab: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -30px 50px -40px rgba(255, 255, 255, 0.16), 0 1px 0 #3b3d47, 0 3px 0 #23242b, 0 6px 0 #16171c, 0 8px 0 #0c0d11, 0 44px 70px -30px rgba(0, 0, 0, 0.95);
   --thin: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 0 #34363f, 0 3px 0 #1a1b21, 0 5px 0 #0d0e12, 0 18px 30px -16px #000;
   --hatch: repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.5) 0 1.5px, transparent 1.5px 6px);
+  --land: url(https://mantavyamaan.github.io/assets/scene/land.webp);
   --glide: cubic-bezier(0.2, 0.8, 0.2, 1); --nav: 68px;
 }
 @view-transition { navigation: auto; }
@@ -83,14 +84,14 @@ span.metal, b.metal { display: inline-block; }
 .bench { position: relative; }
 .scene { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: clip; pointer-events: none; }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-:is(.no-gl, .lite) .scene { background: url(https://mantavyamaan.github.io/assets/scene/land.webp) 30% 0 / cover no-repeat; }
+:is(.no-gl, .lite) .scene { background: var(--land) 30% 0 / cover no-repeat; }
 :is(.no-gl, .lite) .scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(3, 3, 5, 0.42), rgba(3, 3, 5, 0.72)); }
 .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg)); }
 .cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 44px; align-items: start; }
 .stage { position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: clamp(14px, 3svh, 30px) 0 clamp(14px, 3svh, 28px); }
 .kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; margin-bottom: 8px; }
 h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; letter-spacing: -0.045em; }
-.verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; }
+.verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; text-wrap: pretty; }
 .verdict b { color: #fff; font-weight: 640; }
 .crown { position: relative; min-height: 220px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .score { position: absolute; left: 50%; top: var(--y, 50%); width: calc(var(--r, 200px) * 0.98); display: grid; justify-items: center; transform: translate(-50%, -78%); pointer-events: none; text-align: center; }
@@ -260,9 +261,12 @@ code { font: 0.86em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--quie
 .btn:active { transform: translateY(4px); transition-duration: 0.05s; box-shadow: inset 0 1px 0 #fff, 0 1px 0 #50525c; }
 
 /* ─── HOW IT IS BUILT ──────────────────────────────────────── */
-section[id="how"], section[id="ideas"] { position: relative; padding-block: clamp(70px, 8vw, 118px); background: radial-gradient(60% 420px at 50% 0, rgba(255, 255, 255, 0.055), transparent), var(--bg); }
+.below { position: relative; background: var(--bg); }
+/* the land goes on behind the slabs, and stays put while they pass */
+.ground { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; background: var(--land) 62% 30% / cover no-repeat; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); }
+section[id="how"], section[id="ideas"] { position: relative; padding-block: clamp(70px, 8vw, 118px); }
 section[id="how"]::before, section[id="ideas"]::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 20% 80%, transparent); }
-#ideas { padding-top: 0 !important; background: var(--bg) !important; } #ideas::before { content: none !important; }
+#ideas { padding-top: 0 !important; } #ideas::before { content: none !important; }
 h2 { font-size: clamp(2.3rem, 5vw, 4.3rem); font-weight: 660; letter-spacing: -0.05em; }
 .sub { color: var(--muted); font-size: 1.12rem; max-width: 46em; margin-top: 20px; }
 .sum { display: flex; align-items: stretch; gap: 14px; margin-top: 46px; }
@@ -282,7 +286,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 th:first-child, td:first-child { text-align: left; padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
 thead th { font-weight: 500; font-size: 0.93rem; color: var(--quiet); }
-tbody th { font-weight: 600; } td { color: var(--muted); } td:last-child { color: #fff; font-weight: 600; }
+tbody th { font-weight: 600; } tbody th .rod { display: none; } td { color: var(--muted); } td:last-child { color: #fff; font-weight: 600; }
 td small { display: block; color: var(--quiet); font-weight: 400; font-size: 0.84rem; }
 tr:last-child > * { border: 0; } .foot > * { border-top: 1px solid var(--line-strong); font-weight: 650; color: #fff; } .foot + .foot > * { border-top: 0; }
 .ideas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 46px; }
@@ -294,6 +298,7 @@ tr:last-child > * { border: 0; } .foot > * { border-top: 1px solid var(--line-st
 .faint { fill: none; stroke: rgba(255, 255, 255, 0.24); } .soft, .soft * { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; } .hard { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 path.fill { fill: #fff; } .dash { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-dasharray: 3 5; } .dots * { fill: #fff; } circle.ring, rect.ring { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.4; } .bars rect { fill: #d5d8e1; }
 .ideas text { font: 500 11.5px 'Mona Sans', sans-serif; fill: var(--quiet); text-anchor: middle; }
+.tile, .ideas article { transition: transform 0.5s var(--glide); } .lean { transition-duration: 0.12s; } .ideas article.lean svg { transform: translateZ(26px); } .ideas article { transform-style: preserve-3d; }
 .wait { opacity: 0; transform: perspective(1500px) translate3d(0, 60px, -90px) rotateX(22deg); }
 .in { opacity: 1; transform: none; transition: opacity 0.5s var(--d, 0ms), transform 0.95s var(--glide) var(--d, 0ms); }
 
@@ -313,6 +318,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .kind { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
   @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
 }
+@media (min-width: 1021px) { #ledger th { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; width: auto; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
 @media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .ideas { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1020px) {
   :root { --nav: 62px; }
@@ -1293,7 +1299,7 @@ function below(){
       '<path class="faint" d="M20 62H270"/><g class="bars"><rect x="40" y="58" width="12" height="4"/><rect x="74" y="57" width="12" height="5"/><rect x="108" y="59" width="12" height="3"/></g><path class="hard" d="M190 62V104M180 94L190 104L200 94"/><text x="80" y="88">small slips</text><text x="190" y="124">serious problem</text>'][i]]
   };
   const list=MODEL.methods?MODEL.methods.map(m=>cards[m]):MODEL.guards.map((_,i)=>cards.guard(i));
-  return `<section id="how"><div class="wrap">
+  return `<div class="below"><div class="ground" aria-hidden="true"></div><section id="how"><div class="wrap">
     <div class="calm">${metal("h2","How the score is built")}<p class="sub">${MODEL.built[0]} ${MODEL.points?"":`The result is multiplied by the hard rules and the risk factors.`} These are the numbers on your screen right now.</p></div>
     <div class="sum" id="sum"></div>
     <div class="proof foil"><div>${math}</div><p>${says}</p></div>
@@ -1301,7 +1307,7 @@ function below(){
   </div></section>
   <section id="ideas"><div class="wrap"><div class="calm">${metal("h2",MODEL.methods?"The ideas behind it":"What keeps it fair")}</div>
     <div class="ideas">${list.map(([t,d,svg])=>`<article class="foil"><svg viewBox="0 0 280 130" aria-hidden="true">${svg}</svg><h3>${metal("span",t)}</h3><p>${esc(d)}</p></article>`).join("")}</div>
-  </div></section>`;
+  </div></section></div>`;
 }
 
 /* ─── STATE TO SCREEN ──────────────────────────────────────── */
@@ -1350,8 +1356,9 @@ function ledger(r){
   $("thead",el.ledger.parentElement).innerHTML="<tr>"+head.map(h=>`<th scope="col">${h}</th>`).join("")+"</tr>";
   const body=MODEL.points?hills().map((f,i)=>[f.name,signed(r.add[i]),Math.round(clamp(r.x[i])*100)+"%"]).concat(r.bonus?[["Recognition",signed(r.bonus),""]]:[],r.off?[["Points taken off",signed(-r.off),""]]:[])
     :hills().map((f,i)=>[f.name,num(r.x[i],3),...(r.counted?[num(r.counted[i],3)]:[]),f.weight.toFixed(MODEL.formula==="sum"?2:3),signed(r.add[i])]);
+  const most=Math.max(1e-9,...r.add.map(Math.abs)), rod=i=>i<hills().length?`<i class="rod"><i style="width:${(clamp(Math.abs(r.add[i]||0)/most)*100).toFixed(1)}%"></i></i>`:"";
   const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score","",...(r.counted?[""]:[]),"",num(r.score)]];
-  el.ledger.innerHTML=body.map(c=>`<tr>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${esc(x)}</th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
+  el.ledger.innerHTML=body.map((c,k)=>`<tr${r.add[k]<0?' class="minus"':""}>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><span>${esc(x)}</span>${rod(k)}</th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
 }
 function put(v){ const t=num(v); el.score.textContent=t; el.score.dataset.t=t; el.score.style.setProperty("--len",Math.max(t.replace(".","").length+(t.includes(".")?0.4:0),2.4)); }
 function roll(to){
@@ -1449,6 +1456,12 @@ $(".bar .seg").addEventListener("keydown",e=>{ const t=all('.bar [role="tab"]'),
 app.addEventListener("focusin",e=>{ const row=e.target.closest(".row.open"); if(row&&e.target.closest(".fold")) choose(+row.id.slice(1)); });
 /* the edge of each slab catches the light of the mouse */
 if(!Scene.lite) app.addEventListener("pointermove",e=>{ const f=e.target.closest(".foil"); if(!f) return; const b=f.getBoundingClientRect(); f.style.setProperty("--mx",e.clientX-b.left+"px"); f.style.setProperty("--my",e.clientY-b.top+"px"); },{passive:true});
+/* small slabs also lean towards it */
+if(!Scene.lite&&!Scene.still&&matchMedia("(hover: hover)").matches){ let on=null;
+  app.addEventListener("pointermove",e=>{ const f=e.target.closest(".tile, .ideas article"); if(on&&on!==f){ on.style.removeProperty("transform"); on.classList.remove("lean"); } on=f; if(!f) return;
+    const b=f.getBoundingClientRect(), x=clamp((e.clientX-b.left)/b.width)-0.5, y=clamp((e.clientY-b.top)/b.height)-0.5; f.classList.add("lean"); f.style.transform=`perspective(900px) translateY(-4px) rotateX(${(-y*11).toFixed(2)}deg) rotateY(${(x*13).toFixed(2)}deg)`; },{passive:true});
+  app.addEventListener("pointerleave",()=>{ if(on){ on.style.removeProperty("transform"); on.classList.remove("lean"); on=null; } });
+}
 /* on a phone the score stays in sight while you change the inputs */
 const sight={score:true,panel:false}, bar=()=>el.mini.classList.toggle("on",!sight.score&&sight.panel);
 new IntersectionObserver(e=>{ sight.score=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px 0px"}).observe(el.score);
