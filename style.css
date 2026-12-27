@@ -368,7 +368,7 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .low .job h3 { font-size: 1.7rem; }
 .low .job h3 span { margin-top: 2px; }
 .low .job .points { margin-top: 14px; }
-.year { position: absolute; right: 26px; top: 9px; font: 700 3.6rem/1 var(--display); font-stretch: 125%; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.34); pointer-events: none; -webkit-mask: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); mask: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); }
+.year { position: absolute; right: 27px; top: 9px; font: 700 3.3rem/1 var(--display); font-stretch: 125%; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.34); pointer-events: none; -webkit-mask: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); mask: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); }
 .low .year { font-size: 2.6rem; top: 5px; }
 
 /* ─── SKILLS AND EDUCATION ─────────────────────────────────── */
