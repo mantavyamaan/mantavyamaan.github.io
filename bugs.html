@@ -1,0 +1,46 @@
+<!DOCTYPE html><meta charset="utf-8"><title>bug check</title>
+<style>body{margin:0;background:#000;color:#ddd;font:13px/1.45 monospace}iframe{border:0;display:block;position:fixed;left:0;top:0;opacity:.35}pre{position:relative;margin:0;padding:14px;white-space:pre-wrap;z-index:2;text-shadow:0 0 3px #000}</style>
+<pre id="o"></pre>
+<script>
+/* bugs.html?s=name,name  each one opens the page afresh and prints what is wrong */
+const q = new URLSearchParams(location.search), o = document.getElementById("o"), say = m => { o.textContent += m + "\n"; };
+const sleep = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
+async function open(w, h, extra = "", hash = "", wait = 3200) {
+  const f = document.createElement("iframe"); f.width = w; f.height = h; document.body.append(f);
+  f.src = "t/index.html?" + extra + "&r=" + Math.random().toString(36).slice(2, 7) + hash; await new Promise(r => f.onload = r); await sleep(wait); return f; }
+const top_ = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+const name = e => e.id ? "#" + e.id : (e.className && e.className.baseVal === undefined ? "." + String(e.className).split(" ")[0] : e.tagName) + " \"" + (e.textContent || "").trim().slice(0, 24) + "\"";
+/* at rest: nothing hidden, tilted, cut off or too wide */
+function rest(w, label) {
+  const d = w.document, W = w.innerWidth, H = w.innerHeight, out = new Set(), cs = e => w.getComputedStyle(e);
+  if (d.documentElement.scrollWidth > d.documentElement.clientWidth) out.add("page wider than the window by " + (d.documentElement.scrollWidth - d.documentElement.clientWidth));
+  const on = e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < H - 40; };
+  for (const h of d.querySelectorAll("[data-metal]")) if (on(h) && [...h.querySelectorAll(".l,.w")].some(l => +cs(l).opacity < 0.95)) out.add("heading hidden " + name(h));
+  for (const e of d.querySelectorAll(".arena,.wall,.model,.card,.steps li,.skills > div,.study dl div,.job")) if (on(e) && !e.hidden) { const t = cs(e).transform; if (t !== "none" && !/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t) && !/^matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, (0|-0\.000714286), 0, 0, 0, 1\)$/.test(t)) out.add("panel not flat " + name(e) + " " + t.slice(0, 70)); }
+  for (const e of d.querySelectorAll("h1,h2,h3,h4,p,li,b,span,a,button,dt,dd,time,output,label,math,text")) {
+    if (e.closest(".wall,.sr,.skip,.cut,.tags,#marks") || !on(e) || cs(e).visibility === "hidden") continue; const r = e.getBoundingClientRect();
+    if (r.right > W + 1 || r.left < -1) out.add("sticks out " + name(e) + " " + r.left.toFixed(0) + ".." + r.right.toFixed(0)); }
+  for (const e of d.querySelectorAll("img")) if (on(e) && (!e.complete || !e.naturalWidth)) out.add("picture missing " + e.src.split("/").pop());
+  for (const e of d.querySelectorAll(".lit")) if (on(e) && cs(e).color === "rgba(0, 0, 0, 0)" && parseFloat(cs(e).backgroundPositionY) > 5) out.add("text still dark " + name(e));
+  const J = [...d.querySelectorAll(".job")], R = J.map(j => j.getBoundingClientRect());
+  J.forEach((j, i) => { const n = R[i + 1], t = [...j.querySelectorAll("h3, time")].map(e => e.getBoundingClientRect()), foot = Math.max(...t.map(x => x.bottom)); if (R[i].top > 60 && foot < H && n && n.top < foot) out.add("job name covered " + name(j)); });
+  return [...out].map(x => label + ": " + x);
+}
+async function scroll(w, v, to) { let y = w.scrollY, last = await frame(); const s = to > y ? 1 : -1; while (s > 0 ? y < to : y > to) { const t = await frame(), dt = Math.min(t - last, 100); last = t; y = s > 0 ? Math.min(to, y + v * dt / 1000) : Math.max(to, y - v * dt / 1000); w.scrollTo({ top: y, behavior: "instant" }); } }
+const end = w => w.document.documentElement.scrollHeight - w.innerHeight;
+const PLACES = [".hero", "#projects", "#router", "#arena", "#arena-steps", "#scoring", ".model:not([hidden])", ".cards", ".card:nth-child(3)", "#experience", ".job:nth-child(3)", "#skills", ".skills > div:nth-child(3)", "#about", ".study dl", "#contact", "footer"];
+async function tour(w, places = PLACES, pause = 420) { const bad = []; for (const p of places) { const e = w.document.querySelector(p); w.scrollTo({ top: top_(e) - 92, behavior: "instant" }); await sleep(pause); bad.push(...rest(w, p)); } return bad; }
+const over = (f, title, bad) => { const w = f.contentWindow, g = w.__gl; say((bad.length || w.__log.length || g.bad.length ? "✗ " : "✓ ") + title + (g.draws ? "  draws " + g.draws + " buffers " + g.made.buffer : "")); [...new Set(bad)].slice(0, 14).forEach(b => say("    " + b)); [...new Set(w.__log)].slice(0, 8).forEach(b => say("    LOG " + b)); g.bad.slice(0, 5).forEach(b => say("    NOT A NUMBER " + b)); f.remove(); };
+const size = (w, h, x) => async t => { const f = await open(w, h, x), c = f.contentWindow, bad = rest(c, "start"); await scroll(c, 2600, end(c)); await sleep(1100); bad.push(...rest(c, "after going down")); await scroll(c, 7000, 0); await sleep(1100); bad.push(...rest(c, "back at the top")); bad.push(...await tour(c)); over(f, t, bad); };
+const T = {
+  a1: ["1440x900, 3D", size(1440, 900, "mock")], a2: ["1280x600, 3D", size(1280, 600, "mock")], a3: ["1920x992, no 3D", size(1900, 990, "")], a4: ["1024x700, 3D", size(1024, 700, "mock")], a5: ["900x700, no 3D", size(900, 700, "")],
+  b1: ["phone 390x844, 3D", size(390, 844, "mock&touch")], b2: ["phone 320x568, no 3D", size(320, 568, "touch")], b3: ["phone sideways 844x390, 3D", size(844, 390, "mock&touch")], b4: ["tablet 820x1180 to 992, 3D", size(820, 990, "mock&touch")], b5: ["tablet sideways 1180x820, 3D", size(1180, 820, "mock&touch")], b6: ["phone 430x932, 3D", size(430, 932, "mock&touch")],
+  c1: ["reduced motion 1440x900, 3D", size(1440, 900, "mock&still")], c2: ["reduced motion phone, no 3D", size(390, 844, "still&touch")], c3: ["narrow window on a computer 700x900, 3D", size(700, 900, "mock")],
+  /* a window that changes its size with the page open */
+  r1: ["resized: 1440 to 1000, 700, 390 and back", async t => { const f = await open(1440, 900, "mock"), w = f.contentWindow, bad = []; for (const [x, y] of [[1000, 780], [700, 900], [390, 844], [1440, 900], [1280, 560]]) { f.width = x; f.height = y; await sleep(700); bad.push(...(await tour(w, [".hero", "#projects", "#arena", "#scoring", ".cards", "#experience", ".job:nth-child(3)", "#skills", "#about", "#contact"], 380)).map(b => x + "x" + y + " " + b)); } over(f, t, bad); }],
+  r2: ["opened narrow, then made wide", async t => { const f = await open(700, 900, "mock"), w = f.contentWindow, bad = []; for (const [x, y] of [[1440, 900], [1000, 700], [390, 800]]) { f.width = x; f.height = y; await sleep(700); bad.push(...(await tour(w, undefined, 420)).map(b => x + "x" + y + " " + b)); } over(f, t, bad); }],
+  /* reduced motion: after a scroll the picture has to be at rest */
+  m1: ["reduced motion: the scene comes to rest after a scroll", async t => { const f = await open(1440, 900, "mock&still"), w = f.contentWindow, bad = []; await scroll(w, 5000, 5200); await sleep(900); const L = w.__gl.last, g = n => Object.entries(L).filter(([k]) => k.endsWith("." + n)).map(([, v]) => v); const long = g("uLong"), rush = g("uRush"); if (long.some(v => Math.abs(v[0]) > 0.02)) bad.push("streaks frozen on the screen, length " + long); if (rush.some(v => v[1] > 0.02)) bad.push("lights still racing " + rush.map(v => v[1])); const F = g("uF").map(v => v[0]); say("    lens " + F.join(" ") + "  y " + w.scrollY); over(f, t, bad); }],
+};
+(async () => { for (const k of (q.get("s") || "a1").split(",")) { const [t, run] = T[k]; try { await run(t); } catch (e) { say("✗ " + t + "  test failed: " + e.stack.slice(0, 300)); } } say("done"); document.title = "done"; })();
+</script>
