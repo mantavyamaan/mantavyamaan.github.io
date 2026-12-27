@@ -1450,7 +1450,7 @@ if(innerWidth>1020) unfold(0,true); choose(-1);
 mount(MODEL);
 </script>
 <script>
-{ const q=new URLSearchParams(location.search), r=e=>{ const b=document.querySelector(e).getBoundingClientRect(); return [b.left,b.top,b.width,b.height].map(Math.round).join(" "); };
+{ const q=new URLSearchParams(location.search); if(!q.has("read")) document.body.setAttribute("aria-hidden","true"); if(q.has("y")) setTimeout(()=>scrollTo({top:+q.get("y")<0?document.documentElement.scrollHeight:+q.get("y"),behavior:"instant"}),900); const r=e=>{ const b=document.querySelector(e).getBoundingClientRect(); return [b.left,b.top,b.width,b.height].map(Math.round).join(" "); };
   if(q.get("do")) setTimeout(()=>eval(atob(q.get("do"))),500);
   if(q.get("pic")){ const c=document.querySelector("#scene canvas"); c.style.opacity=0; const i=new Image(); i.src=q.get("pic"); i.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:fill"; c.after(i); document.documentElement.classList.remove("no-gl"); }
   setInterval(()=>{ document.title=innerWidth+" "+innerHeight+" | crown "+r("#crown")+" | canvas "+r("#scene canvas")+" | page "+document.documentElement.scrollWidth+" x "+document.documentElement.scrollHeight; },400); }
