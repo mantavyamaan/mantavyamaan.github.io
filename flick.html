@@ -17,10 +17,10 @@ function look(w) {   /* what is on the screen now, and is it finished? */
   for (const e of d.querySelectorAll("img")) { if (!seen(e)) continue; n++; if (!e.complete || !e.naturalWidth) bad.push("picture empty"); }
   return { n, bad };
 }
-async function run(w, v, from, to) { /* px a second */
+async function run(w, v, from, to, start = 0) { /* px a second */
   w.scrollTo(0, from); await sleep(1600);
   let y = from, last = await frame(), frames = 0, items = 0, long = 0; const count = {};
-  while (y < to) { const t = await frame(), dt = Math.min(t - last, 100); last = t; long = Math.max(long, dt); const r = look(w); frames++; items += r.n; r.bad.forEach(b => count[b] = (count[b] || 0) + 1); y = Math.min(to, y + v * dt / 1000); w.scrollTo(0, y); }
+  while (y < to) { const t = await frame(), dt = Math.min(t - last, 100); last = t; long = Math.max(long, dt); if (y >= start) { const r = look(w); frames++; items += r.n; r.bad.forEach(b => count[b] = (count[b] || 0) + 1); } y = Math.min(to, y + v * dt / 1000); w.scrollTo(0, y); }
   return { frames, items, count, long };
 }
 function freeze(w) { const hold = () => w.document.getAnimations().forEach(a => { try { a.pause(); } catch {} }); w.requestAnimationFrame = () => 0; hold(); const k = () => { hold(); requestAnimationFrame(k); }; k(); }
@@ -34,7 +34,7 @@ setTimeout(async () => {
   }
   const lines = [];
   for (const ref of q.get("a").split(",")) for (const v of (q.get("v") || "400,3000,6000").split(",")) {
-    const w = await open(ref), end = w.document.documentElement.scrollHeight - H, r = await run(w, +v, 0, end);
+    const w = await open(ref), top = q => { let y = 0; for (let x = w.document.querySelector(q); x; x = x.offsetParent) y += x.offsetTop; return y; }, end = q.has("to") ? top(q.get("to")) - H * 0.5 : w.document.documentElement.scrollHeight - H, r = await run(w, +v, q.has("from") ? top(q.get("from")) - H * 2 : 0, end, q.has("from") ? top(q.get("from")) - H * 0.9 : 0);
     const bad = Object.values(r.count).reduce((a, b) => a + b, 0);
     lines.push(ref.slice(0, 7) + "  " + v + " px/s  unfinished " + (100 * bad / r.items).toFixed(1) + "%  " + JSON.stringify(r.count) + "  things seen " + r.items + "  frames " + r.frames + "  longest " + r.long.toFixed(0) + " ms"); o.textContent = lines.join("\n");
   }
