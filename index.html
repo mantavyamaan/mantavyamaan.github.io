@@ -45,6 +45,16 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23d1d5db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial, sans-serif' font-size='30' font-weight='700' fill='%23000000' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
 
 <link rel="preload" as="image" href="me.webp" type="image/webp">
+<script>
+/* the opening plays only at the top of the page, and at twice the pace for someone who has been here before */
+{
+  const root = document.documentElement, how = (performance.getEntriesByType("navigation")[0] || {}).type;
+  if (!location.hash && how !== "back_forward" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.classList.add("opening");
+    try { if (localStorage.getItem("been") && how !== "reload") root.classList.add("again"); localStorage.setItem("been", 1); } catch { /* no storage here */ }
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
@@ -90,7 +100,7 @@
           <a href="mailto:maanmantavya.iitb@gmail.com" aria-label="Email"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg></a>
         </div>
       </div>
-      <p class="cap hint">The landscape behind me is a math formula, drawn live as land.<span> Move your mouse to press a dip into it, or click to send a wave.</span></p>
+      <p class="cap hint"><span>Your mouse is a studio lamp. </span>The landscape behind me is a math formula, drawn live as land.<span> Click to send a wave through it.</span></p>
     </div>
     <div class="portrait slot"><img src="me.webp" width="777" height="768" alt="Portrait of Mantavya Maan in a dark suit and round glasses" fetchpriority="high"></div>
   </div>
@@ -359,8 +369,7 @@
     </div>
     <div class="jobs">
       <article class="job foil">
-        <i class="year" aria-hidden="true">2026</i>
-        <div><h3><b>Palpx</b><span>Mathematical Modeling &amp; AI Intern</span></h3><time datetime="2026-05">May to July 2026</time></div>
+        <div class="head"><h3><b>Palpx</b><span>Mathematical Modeling &amp; AI Intern</span></h3><time class="year" datetime="2026">2026</time></div>
         <ul class="points">
           <li>Built two routers that choose between <b>100+ AI models</b> using Bayesian quality estimates and utility scoring.</li>
           <li>Designed <b>four explainable scoring models</b> for leads, projects, employees and growth.</li>
@@ -368,8 +377,7 @@
         </ul>
       </article>
       <article class="job foil">
-        <i class="year" aria-hidden="true">2025</i>
-        <div><h3><b>Gradpipe</b><span>Machine Learning &amp; Data Engineering Intern</span></h3><time datetime="2025-11">November to December 2025</time></div>
+        <div class="head"><h3><b>Gradpipe</b><span>Machine Learning &amp; Data Engineering Intern</span></h3><time class="year" datetime="2025">2025</time></div>
         <ul class="points">
           <li>Built a talent search engine on vector databases, matching candidates by meaning as well as by keyword.</li>
           <li>Engineered a pipeline that reads code structure and scores repositories on <b>complexity, concurrency and memory use</b>.</li>
@@ -377,8 +385,7 @@
         </ul>
       </article>
       <article class="job foil">
-        <i class="year" aria-hidden="true">2025</i>
-        <div><h3><b>Fino Payments Bank</b><span>Data Analyst Intern</span></h3><time datetime="2025-06">June to July 2025</time></div>
+        <div class="head"><h3><b>Fino Payments Bank</b><span>Data Analyst Intern</span></h3><time class="year" datetime="2025">2025</time></div>
         <ul class="points">
           <li>Analyzed <b>1M+ financial records</b> with SQL, Pandas and NumPy to find market trends and changes in customer behavior.</li>
           <li>Built Tableau dashboards tracking <b>20+ KPIs</b> for executive reporting.</li>
@@ -512,29 +519,6 @@ $("year").textContent = new Date().getFullYear();
   document.querySelectorAll("section[id], .hero").forEach(s => spy.observe(s));
 }
 
-/* ─── LIGHT AND TILT (mouse only) ──────────────────────────── */
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const foils = [...document.querySelectorAll(".foil")];
-  let x = 0, y = 0, queued = false;
-  const light = () => {
-    queued = false;
-    for (const el of foils) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -300 || r.top > innerHeight + 300) continue;
-      el.style.setProperty("--mx", x - r.left + "px");
-      el.style.setProperty("--my", y - r.top + "px");
-    }
-  };
-  addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; if (!queued) { queued = true; requestAnimationFrame(light); } }, { passive: true });
-  if (!still) document.querySelectorAll(".tilt").forEach(el => {
-    el.addEventListener("pointermove", e => {
-      const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-      el.style.transform = `perspective(1100px) rotateX(${-py * 9}deg) rotateY(${px * 11}deg) translateZ(14px)`;
-    });
-    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
-  });
-}
-
 /* ─── THE WALL OF CONSOLES ─────────────────────────────────── */
 {
   const wall = $("wall"), panes = [...wall.children], narrow = matchMedia("(max-width: 800px)");
@@ -577,14 +561,17 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
 }
 
 /* ─── COPY EMAIL ───────────────────────────────────────────── */
+let saying;
 $("copy").addEventListener("click", async () => {
-  const say = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 2200); };
+  const say = m => { $("copied").textContent = m; clearTimeout(saying); saying = setTimeout(() => $("copied").textContent = "", 2200); };
   try { await navigator.clipboard.writeText($("email").textContent); say("Copied"); }
   catch { getSelection().selectAllChildren($("email")); say("Selected, press Ctrl+C"); }
 });
 </script>
+<script src="flow.js"></script>
 <script src="router.js"></script>
 <script src="motion.js"></script>
+<script src="forms.js"></script>
 <script src="field.js"></script>
 </body>
 </html>

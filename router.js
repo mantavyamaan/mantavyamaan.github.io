@@ -12,7 +12,7 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = Flow.still;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
 
 /* ─── THE MATH ─────────────────────────────────────────────── */
@@ -368,14 +368,17 @@ function count(since) {
 }
 
 let last = 0, visible = false, started = false, cap = 2, slow = 0, ticks = 0, sway = 0, held = 0, push = 0, told = 0, moved = 0, lost = false;
-addEventListener("scroll", () => { moved = performance.now(); }, { passive: true });
+/* flung past, the hills stand ready; the first test waits until you stop to look */
+let pageY = scrollY, speed = 0, close = false;
+addEventListener("scroll", () => { const t = performance.now(), y = scrollY, gap = t - moved; speed = gap > 120 ? Math.abs(y - pageY) / 0.12 : speed * 0.4 + Math.abs(y - pageY) / Math.max(gap, 8) * 600; pageY = y; moved = t; }, { passive: true });
+const flung = () => speed > 1600 && performance.now() - moved < 120;
 function tick(t) {
   if (!visible) { last = 0; return; }
-  requestAnimationFrame(tick);
   if (document.hidden || (lite && settled && !from && clock - began > RAIN + FALL + LENGTH + 0.6 && last && t - last < 28)) return;
+  if (close && !started && !flung()) { started = true; run(true); }
   const dt = last ? Math.min((t - last) / 1000, 0.1) : 0.016; last = t; clock += dt;
   const k = 1 - Math.pow(0.004, dt), near = (a, b) => a + (b - a) * k;
-  now.n = Math.exp(near(Math.log(now.n), Math.log(want.n))); now.lift = near(now.lift, started ? 1 : 0);
+  now.n = Math.exp(near(Math.log(now.n), Math.log(want.n))); now.lift = near(now.lift, started || now.lift > 0.5 ? 1 : 0);
   for (let i = 0; i < LANES; i++) { now.alive[i] = near(now.alive[i], want.alive[i]); now.glow[i] = near(now.glow[i], want.glow[i]); }
   shape();
   /* the block swings round as it scrolls into view, then sways a little; a finger or the mouse turns it.
@@ -392,7 +395,7 @@ function tick(t) {
 }
 function wake(on) {
   if (on === visible) return; visible = on;
-  if (on) requestAnimationFrame(tick);
+  if (on && flung()) now.lift = 1;
 }
 function fit() { frame(); view.size(cap); shape(); if (still) { now.lift = 1; now.n = want.n; now.alive = [...want.alive]; now.glow = [...want.glow]; shape(); cam.yaw = 0.12; cam.pitch = cam.base; } view.draw(clock - began); label(); }
 
@@ -416,9 +419,10 @@ addEventListener("pointermove", e => { if (!from) return; const x = e.clientX - 
 ["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { from = null; held = 0; }, { passive: true }));
 
 if (!still) {
-  new IntersectionObserver(es => wake(es[es.length - 1].isIntersecting), { rootMargin: "80px" }).observe(canvas);
+  Flow.each(tick);
+  new IntersectionObserver(es => wake(es[es.length - 1].isIntersecting), { rootMargin: "30% 0px" }).observe(canvas);
   /* the first run starts when the terrain is properly in view */
-  const first = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { first.disconnect(); started = true; run(true); } }, { threshold: 0.45 });
+  const first = new IntersectionObserver(es => { close = es[es.length - 1].isIntersecting; }, { threshold: 0.45 });
   first.observe(canvas);
 }
 })();
