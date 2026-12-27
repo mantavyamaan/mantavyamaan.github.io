@@ -912,7 +912,8 @@ function lognorm(count, cap) {
 /* the five factors */
 
 function computeP1(p) {
-  var Br = p.budget / p.deal_value;
+  /* three times the deal is as much as a budget can count */
+  var Br = Math.min(p.budget / Math.max(p.deal_value, 1), 3);
   var details = {};
   var Cadj;
   if (p.use_evidence && p.n_similar_deals > 0) {
@@ -1044,7 +1045,7 @@ function bandFor(score) {
    ============================================================ */
 const FACTORS=[
   {name:"Money", ask:"Can they pay?", fields:[
-    ["budget","Budget","What the buyer can realistically spend.","money"],
+    ["budget","Budget","What the buyer can realistically spend. Counts up to three times the deal.","money"],
     ["deal_value","Deal value","The expected contract value.","money"],
     ["budget_confirmation","Budget confirmed","How sure you are that the money is really there.","r"],
     ["funding_security","Funding security","How stable their source of money is.","r"],
@@ -1225,6 +1226,8 @@ function lnNorm(count,cap){
 function gaussianPenalty(actual,ideal,sigma){
   return Math.exp(-((actual-ideal)**2)/(2*sigma*sigma));
 }
+/* trimming can calm an unusually good value, but the result is never above the plain weighted average,
+   so a bad value always costs its full weight */
 function hrc(values,weights,delta=0.15,maxIter=100,tol=1e-6){
   const v=values.slice(); let w=weights.slice();
   const ws=w.reduce((a,b)=>a+b,0); w=w.map(x=>x/ws);
@@ -1241,7 +1244,7 @@ function hrc(values,weights,delta=0.15,maxIter=100,tol=1e-6){
     if(Math.abs(thNew-theta)<tol){ theta=thNew; break; }
     theta=thNew;
   }
-  return theta;
+  return Math.min(theta,v.reduce((a,x,i)=>a+w[i]*clamp01(x),0));
 }
 function clamp01(x){ return Math.max(0,Math.min(1,x)); }
 function sigmoidTransform(x,x0=0.5,k=8.0){ return 1/(1+Math.exp(-k*(x-x0))); }
@@ -1406,6 +1409,12 @@ const A_IJ={'0,1':0.025,'0,2':0.020,'4,2':0.015,'1,6':0.015,'4,5':0.015,'7,11':0
             '0,6':-0.010,'3,8':-0.010,'2,10':-0.010,'5,4':-0.005};
 const SIG_IDX=new Set([3,4,5,7,8,9]);
 
+/* 1 while every factor scores at least half; a weaker one pulls the whole score down, by up to three times its weight */
+function weakPartFactor(X,a,half=0.5,strength=3){
+  const total=Object.values(a).reduce((p,q)=>p+q,0);
+  return X.reduce((W,x,i)=>W*(1-strength*a[i]/total*Math.max(0,1-Math.max(0,x)/half)),1);
+}
+
 function computeAll(){
   const Xraw=[], mls=[];
   for(let i=0;i<12;i++){ const r=computeParam(i); Xraw.push(r.X); mls.push(r.ml); }
@@ -1416,7 +1425,8 @@ function computeAll(){
   let M=1; modifiers.forEach(m=>M*=m);
   const Cmu=choquet(Xfinal,A_VALS,A_IJ);
   const muN=mu(new Set([...Array(12).keys()]),A_VALS,A_IJ);
-  const S=100*G*M*(Cmu/muN);
+  const W=weakPartFactor(Xraw,A_VALS);
+  const S=100*G*M*W*(Cmu/muN);
   // marginal contributions (Choquet decomposition)
   const order=[...Array(12).keys()].sort((p,q)=>Xfinal[p]-Xfinal[q]);
   const contrib=new Array(12).fill(0);
@@ -1427,8 +1437,8 @@ function computeAll(){
     const inc=delta*muVal;
     coalition.forEach(i=>contrib[i]+=inc/coalition.size);
   }
-  const scaledContrib=contrib.map(c=>100*G*M*(c/muN));
-  return {Xraw,Xfinal,mls,G,M,S,Cmu,muN,scaledContrib};
+  const scaledContrib=contrib.map(c=>100*G*M*W*(c/muN));
+  return {Xraw,Xfinal,mls,G,M,W,S,Cmu,muN,scaledContrib};
 }
 
 function bandOf(s){
@@ -1541,7 +1551,7 @@ function randomize(){
 }
 function summary(){
   const R=computeAll();
-  let s=`EMPLOYEE PERFORMANCE SCORE: ${R.S.toFixed(2)}/100 (${bandOf(R.S)})\nGates G=${R.G}  Modifiers M=${R.M.toFixed(3)}\n\n`;
+  let s=`EMPLOYEE PERFORMANCE SCORE: ${R.S.toFixed(2)}/100 (${bandOf(R.S)})\nGates G=${R.G}  Modifiers M=${R.M.toFixed(3)}${R.W<1?`  Weak parts W=${R.W.toFixed(3)}`:""}\n\n`;
   LONG.forEach((n,i)=> s+=`P${i+1} ${n}: ${R.Xraw[i].toFixed(3)}  (contrib +${R.scaledContrib[i].toFixed(2)})\n`);
   return s;
 }
@@ -1556,7 +1566,7 @@ return {
   risk:i=>modifiers[i], setRisk:(i,v)=>{ modifiers[i]=v; },
   read(){
     const R=computeAll();
-    return {score:R.S, G:R.G, M:R.M, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:R.scaledContrib, band:bandOf(R.S),
+    return {score:R.S, G:R.G, M:R.M, weak:R.W, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:R.scaledContrib, band:bandOf(R.S),
       working:R.mls.map((list,i)=>list.map(([label,v],k)=>[WORKING[i][k],label.split(" ")[0],v]))};
   },
   reset(){ data=JSON.parse(JSON.stringify(SAMPLE)); gates=['f','f','f','f','f','f','f']; modifiers=[1.0,1.0,1.0,0.9,1.0]; },
@@ -1566,7 +1576,7 @@ return {
   load:text=>{ const o=JSON.parse(text); if(o.data) data=o.data; if(o.gates) gates=o.gates; if(o.modifiers) modifiers=o.modifiers; },
   pairs:{plus:["Delivery","Quality"], minus:["Delivery","Efficiency"]},
   formula:"choquet",
-  built:["Each of the twelve factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart.","blend"],
+  built:["Each of the twelve factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart. A factor under 0.50 pulls the whole score down.","blend"],
   methods:["bayes","fade","robust","together"],
 };
 },
@@ -1634,6 +1644,8 @@ function ln_norm(count,cap){
 function gaussian_penalty(actual,ideal,sigma){
   return Math.exp(-Math.pow(actual-ideal,2)/(2*sigma*sigma));
 }
+// trimming can calm an unusually good value, but the result is never above the plain weighted average,
+// so a bad value always costs its full weight
 function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
   values=values.map(Number); weights=weights.slice();
   const wsum=weights.reduce((a,b)=>a+b,0);
@@ -1651,7 +1663,7 @@ function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
     if(Math.abs(tn-theta)<tol){theta=tn;break;}
     theta=tn;
   }
-  return theta;
+  return Math.min(theta,weights.reduce((t,w,i)=>t+w*clamp01(values[i]),0));
 }
 const clamp01=x=>Math.max(0,Math.min(1,x));
 const r5=x=>Math.round(x); // round helper
@@ -1873,7 +1885,7 @@ function computeDomain(){
  if(role==='projects'){
   let d=D[0];
   const scope=bci(d.delscope,d.deltotal);
-  const bud=edp(Math.abs(d.actspend-d.budget)/Math.max(d.budget,1),2);
+  const bud=edp(Math.abs(d.actspend-d.budget)/Math.max(d.budget,1),4);
   const spi=Math.min(d.spi,1.2)/1.2, cpi=Math.min(d.cpi,1.2)/1.2;
   const ms=bci(d.mshit,d.mstotal);
   const riskq=d.riskearly/Math.max(d.risktotal,1);
@@ -1979,7 +1991,7 @@ function computeDomain(){
   const X13=hrc([d.tmavg,td,attr,promo,succ,pip,o2o,th,d.hpret,d.tmeng/5,cp,ramp,d.revcomp,sg],
     [0.10,0.10,0.08,0.06,0.06,0.06,0.08,0.06,0.08,0.08,0.06,0.05,0.06,0.07]);
   d=D[1];
-  const hc=gaussian_penalty(d.prodhc/Math.max(d.allochc,1),1.0,0.10);
+  const hc=gaussian_penalty(d.prodhc/Math.max(d.allochc,1),1.0,0.15);
   const bud=edp(Math.abs(d.tmbudact-d.tmbudalloc)/Math.max(d.tmbudalloc,1),3);
   const cf=bci(d.cfdelot,d.cfdeltot);
   const dec=edp(Math.max(0,d.decdays-d.decdaysbench),0.15);
@@ -2073,6 +2085,11 @@ function choquet(scores,a,aij){
 /* ============================================================
    FINAL SCORE
 ============================================================ */
+// 1 while every factor scores at least half; a weaker one pulls the whole score down, by up to three times its weight
+function weak_part_factor(X,a,half=0.5,strength=3){
+ const total=Object.values(a).reduce((p,q)=>p+q,0);
+ return X.reduce((W,x,i)=>W*(1-strength*a[i]/total*Math.max(0,1-Math.max(0,x)/half)),1);
+}
 function computeAll(){
  const Xcore=computeCore();
  const Xdom=computeDomain();
@@ -2100,12 +2117,13 @@ function computeAll(){
  const M=modsState.reduce((m,x)=>m*x,1);
  const Cmu=choquet(Xfinal,a,aij);
  const muN=mu(new Set([...Array(15).keys()]),a,aij);
- const S=100*G*M*(Cmu/muN);
+ const W=weak_part_factor(Xraw,a);
+ const S=100*G*M*W*(Cmu/muN);
 
  // contributions (Choquet marginal of each param to integral) — approximate via Shapley-ish weighting:
  // use Xfinal[i]*a[i] normalized to S for an interpretable "pull" bar
  const pulls=Xfinal.map((x,i)=>x*(a[i]||0));
- return {Xraw,Xfinal,S,G,M,pulls,muN,Cmu,a,aij};
+ return {Xraw,Xfinal,S,G,M,W,pulls,muN,Cmu,a,aij};
 }
 
 /* ============================================================
@@ -2264,7 +2282,7 @@ FACTORS.forEach(f=>f.fields.forEach(x=>{ if(x[0]==="otratio") x[3]="r"; }));
 function shares(R){
   const n=R.Xfinal.length, order=[...Array(n).keys()].sort((p,q)=>R.Xfinal[p]-R.Xfinal[q]), part=new Array(n).fill(0);
   for(let k=0;k<n;k++){ const group=order.slice(k), step=R.Xfinal[order[k]]-(k?R.Xfinal[order[k-1]]:0), v=step*mu(new Set(group),R.a,R.aij)/group.length; group.forEach(i=>{ part[i]+=v; }); }
-  return part.map(p=>100*R.G*R.M*p/R.muN);
+  return part.map(p=>100*R.G*R.M*R.W*p/R.muN);
 }
 /* what a role changes, in a sentence */
 function changes(){
@@ -2277,7 +2295,7 @@ function randomize(){
 }
 function summary(){
   const r=computeAll();
-  return ["Employee Score Console — Summary","Role: "+role,"Final Index: "+r.S.toFixed(2)+" / 100","G="+r.G+"  M="+r.M.toFixed(2),"",
+  return ["Employee Score Console — Summary","Role: "+role,"Final Index: "+r.S.toFixed(2)+" / 100","G="+r.G+"  M="+r.M.toFixed(2)+(r.W<1?"  W="+r.W.toFixed(3):""),"",
     ...r.Xraw.map((x,i)=>`X${i+1} = ${x.toFixed(3)} (${(x*100).toFixed(1)}%)`)].join("\n");
 }
 const copy=o=>JSON.parse(JSON.stringify(o)), shown={role:"",list:[]};
@@ -2292,7 +2310,7 @@ return {
   get:(i,key)=>store(i)[key], set:(i,key,v)=>{ store(i)[key]=isNaN(v)?0:v; },
   passed:i=>gatesState[i]==="f", flip:i=>{ gatesState[i]=gatesState[i]==="f"?"t":"f"; },
   risk:i=>modsState[i], setRisk:(i,v)=>{ modsState[i]=v; },
-  read(){ const R=computeAll(); return {score:R.S, G:R.G, M:R.M, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:shares(R), band:bandOf(R.S)}; },
+  read(){ const R=computeAll(); return {score:R.S, G:R.G, M:R.M, weak:R.W, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:shares(R), band:bandOf(R.S)}; },
   reset(){ core=copy(CORE_SAMPLE); domain=copy(DOMAIN_SAMPLE[role]); gatesState=SAMPLE_GATES.slice(); modsState=SAMPLE_MODS.slice(); },
   randomize, summary,
   steps:{cvsigma:0.01,wlratio:0.05,adraw:0.5,drraw:0.1,rsphours:0.5,pmest:0.5,pmactual:0.5,spi:0.05,cpi:0.05,veltrend:0.05,stksat:0.1,propqual:0.1,tmsat:0.1,qoh90:0.1,candexp:0.1,hmsat:0.1,engcurr:0.1,engprior:0.1,hrbpsat:0.1,bpsat:0.1,tmeng:0.1,upfb:0.1,psysafe:0.1,vendsat:0.1,i2o:0.5,escrespdays:0.5,escsla:0.5,decdays:0.5,decdaysbench:0.5,incresp:0.5,increspsla:0.5,discavg:0.5,discbench:0.5},
@@ -2300,7 +2318,7 @@ return {
   load:text=>{ const s=JSON.parse(text); if(s.role&&!ROLES[s.role]) throw new Error("unknown role"); if(s.role) role=s.role; if(s.core) core=s.core; if(s.domain) domain=s.domain; if(s.gates) gatesState=s.gates; if(s.modifiers) modsState=s.modifiers; },
   pairs:{plus:["Delivery","Quality"], minus:["Delivery","Efficiency"]},
   formula:"choquet",
-  built:["Each of the fifteen factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart.","blend"],
+  built:["Each of the fifteen factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart. A factor under 0.50 pulls the whole score down.","blend"],
   methods:["bayes","fade","robust","together"],
 };
 },
@@ -2662,7 +2680,7 @@ function d4(d){
   const te=Math.max(EPS,d.te);
   const pressure=Math.min(Math.max(0,d.tr)/(te+EPS),1);
   let spi=Math.max(0,d.mc)/(Math.max(0,d.mt)+EPS); spi=clamp(spi,0,1.5); spi=Math.min(spi,1);
-  const prep=Math.max(0,(Math.max(0,d.rm)+1)/(Math.max(0,d.ri)+1));
+  const prep=Math.min((Math.max(0,d.rm)+1)/(Math.max(0,d.ri)+1),1);
   const matRatio=Math.max(0,d.rr)/(Math.max(0,d.ri)+1);
   const matPen=1/(1+Math.exp(5*(matRatio-0.3)));
   const depHealth=clamp(1-(Math.max(0,d.db)/(Math.max(0,d.de)+1)));
@@ -2683,7 +2701,7 @@ function bonuses(d){
   const v=Math.max(EPS,d.v),ltv=Math.max(0,d.ltv);
   return {
     rev:8*Math.log(1+v/100000),
-    ltv:6*Math.log(1+ltv/(v+EPS)),
+    ltv:6*Math.log(1+ltv/(v+100000)),
     strat:5*((clamp(d.csp)+clamp(d.vta)+clamp(d.rf))/3)
   };
 }
@@ -2720,7 +2738,7 @@ const FACTORS=[
  {name:"Execution", ask:"Can we deliver without slipping?", full:20, fields:[
    ["tr","Days the client gives us","","n"],["te","Days we really need","Our honest estimate.","n"],
    ["mc","Milestones hit on time","","n"],["mt","Milestones in total","","n"],
-   ["ri","Risks identified","","n"],["rm","Risks with a plan","","n"],["rr","Risks that happened",LOW,"n"],
+   ["ri","Risks identified","","n"],["rm","Risks with a plan","Counts up to the number identified.","n"],["rr","Risks that happened",LOW,"n"],
    ["db","Things others are holding up",LOW,"n"],["de","Things we depend on others for","In total.","n"],["qc","Confidence in the quality","","r"]]},
  {name:"Client", ask:"Is this client reliable and easy to work with?", full:20, fields:[
    ["rt","Hours to answer","On average. "+LOW,"n"],["coc","Clear communication","","r"],["py","Pays reliably","","r"],
@@ -3612,13 +3630,13 @@ document.body.append(app);
 /* ─── BELOW THE BENCH: HOW IT IS BUILT ─────────────────────── */
 function below(){
   const n=hills().length, math={
-    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
+    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mi>W</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
     sum:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></math>`,
     logs:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><mspace width="0.17em"></mspace><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math>`,
     parts:'<math display="block"><mi>S</mi><mo>=</mo><mi>G</mi><mo>·</mo><mo>(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>6</mn></munderover><msub><mi>D</mi><mi>i</mi></msub><mo>+</mo><mi>B</mi><mo>)</mo></math>',
     points:'<math display="block"><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>R</mi><mo>−</mo><mi>D</mi></math>'}[MODEL.formula];
   const says={
-    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
+    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>W</b> is 1 while every factor scores 0.50 or more, and a weaker factor lowers it, by up to three times its weight. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
     sum:"<b>G</b> multiplies the yes-or-no rules, so one failure means zero. <b>M</b> multiplies the risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.",
     logs:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> is the deal friction, from 0.5 to 1. The sum takes the logarithm of each factor's raw score <b>R</b>, and weighs it by its importance <b>w</b>.",
     parts:"<b>G</b> multiplies the five yes-or-no rules, so one failure means zero. <b>D</b> is what each of the six factors earned. The bonus <b>B</b> adds three things: the size of the project, the client's value over time, and how much it helps the company's name.",
@@ -3634,8 +3652,8 @@ function below(){
       '<path class="faint" d="M10 108H270"/><path class="soft" d="M20 107C70 104 90 44 150 44S226 104 262 107"/><path class="hard" d="M128 107C166 106 172 16 192 16S216 106 246 107"/><path class="dash" d="M62 108V74M160 108V60"/><text x="62" y="124">few results</text><text x="170" y="124">many</text>'],
     fade:[own.fade?.[0]??"Old news fades",own.fade?.[1]??"The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
       '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">'+(own.fade?.[2]??"today")+'</text><text x="236" y="124">'+(own.fade?.[3]??"long ago")+'</text>'],
-    robust:["One odd answer can't take over","Inside a factor, an answer far away from the others is given less weight, so a single outlier can't drag the result with it.",
-      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="168" cy="84" r="6"/><circle cx="186" cy="84" r="6"/><circle cx="204" cy="84" r="6"/><circle cx="220" cy="84" r="6"/></g><circle class="ring" cx="44" cy="84" r="6"/><path class="dash" d="M54 84H150"/><path class="hard" d="M190 70V34"/><text x="190" y="24">result</text><text x="44" y="112">outlier</text>'],
+    robust:["One lucky answer can't take over","Inside a factor, an answer far above the others is given less weight. A bad answer always counts in full, so it can't be hidden.",
+      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="60" cy="84" r="6"/><circle cx="76" cy="84" r="6"/><circle cx="94" cy="84" r="6"/><circle cx="112" cy="84" r="6"/></g><circle class="ring" cx="236" cy="84" r="6"/><path class="dash" d="M226 84H130"/><path class="hard" d="M90 70V34"/><text x="90" y="24">result</text><text x="236" y="112">too good</text>'],
     together:["Some factors work as a team",MODEL.pairs?`${MODEL.pairs.plus[0]} and ${MODEL.pairs.plus[1]} are worth more together than apart. ${MODEL.pairs.minus[0]} and ${MODEL.pairs.minus[1]} partly say the same thing, so together they count a little less.`:"",
       '<g class="soft"><circle cx="92" cy="62" r="40"/><circle cx="140" cy="62" r="40"/></g><path class="fill" d="M116 30A40 40 0 0 1 116 94A40 40 0 0 1 116 30Z"/><path class="hard" d="M196 62H224M210 48V76"/><text x="116" y="124">strong together</text><circle class="ring" cx="246" cy="62" r="12"/>'],
     enough:["More helps, up to a point","The fifth meeting adds less than the first. Counts stop adding once there are enough of them.",
@@ -3702,15 +3720,17 @@ function words(r){
 function notes(r){
   if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
-  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}`;
+  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
+/* factors under half pull the whole score down */
+const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length===1?`Weak ${w[0].name} takes`:`${w.length} weak factors take`; };
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
   if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
   if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
-  return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+  return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,r.weak>0.995?4:2),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
 }
 function ledger(r){
   const head=MODEL.points?["Area","Points","Share of a full month"]:MODEL.head?["Factor",...MODEL.head,"Adds"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
@@ -3731,7 +3751,7 @@ function roll(to){
 /* touched: the factor that was changed, or -1 */
 function paint(touched=-1,quiet=false){
   const r=now=MODEL.read(), label=(r.band||"").toLowerCase(), dead=r.G===0||!ok(r.score); r.index=dead&&!MODEL.points?-1:MODEL.bands.findIndex(b=>label.startsWith(b.toLowerCase()));
-  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M:0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
+  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M/(r.weak??1):0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
   if(!quiet&&ok(r.score)){ before??=ok(shown)?shown:r.score; const d=r.score-before; el.delta.textContent=Math.abs(d)<0.005?"":signed(d); el.delta.classList.toggle("on",Math.abs(d)>=0.005); clearTimeout(calm); calm=setTimeout(()=>{ before=null; el.delta.classList.remove("on"); },2600); }
   roll(r.score);
   const [head,rest]=words(r); el.verdict.innerHTML=`<b>${esc(head)}.</b> ${esc(rest)}`; el.notes.innerHTML=notes(r);

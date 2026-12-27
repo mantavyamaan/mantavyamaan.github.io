@@ -486,6 +486,8 @@ function ln_norm(count,cap){
 function gaussian_penalty(actual,ideal,sigma){
   return Math.exp(-Math.pow(actual-ideal,2)/(2*sigma*sigma));
 }
+// trimming can calm an unusually good value, but the result is never above the plain weighted average,
+// so a bad value always costs its full weight
 function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
   values=values.map(Number); weights=weights.slice();
   const wsum=weights.reduce((a,b)=>a+b,0);
@@ -503,7 +505,7 @@ function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
     if(Math.abs(tn-theta)<tol){theta=tn;break;}
     theta=tn;
   }
-  return theta;
+  return Math.min(theta,weights.reduce((t,w,i)=>t+w*clamp01(values[i]),0));
 }
 const clamp01=x=>Math.max(0,Math.min(1,x));
 const r5=x=>Math.round(x); // round helper
@@ -725,7 +727,7 @@ function computeDomain(){
  if(role==='projects'){
   let d=D[0];
   const scope=bci(d.delscope,d.deltotal);
-  const bud=edp(Math.abs(d.actspend-d.budget)/Math.max(d.budget,1),2);
+  const bud=edp(Math.abs(d.actspend-d.budget)/Math.max(d.budget,1),4);
   const spi=Math.min(d.spi,1.2)/1.2, cpi=Math.min(d.cpi,1.2)/1.2;
   const ms=bci(d.mshit,d.mstotal);
   const riskq=d.riskearly/Math.max(d.risktotal,1);
@@ -831,7 +833,7 @@ function computeDomain(){
   const X13=hrc([d.tmavg,td,attr,promo,succ,pip,o2o,th,d.hpret,d.tmeng/5,cp,ramp,d.revcomp,sg],
     [0.10,0.10,0.08,0.06,0.06,0.06,0.08,0.06,0.08,0.08,0.06,0.05,0.06,0.07]);
   d=D[1];
-  const hc=gaussian_penalty(d.prodhc/Math.max(d.allochc,1),1.0,0.10);
+  const hc=gaussian_penalty(d.prodhc/Math.max(d.allochc,1),1.0,0.15);
   const bud=edp(Math.abs(d.tmbudact-d.tmbudalloc)/Math.max(d.tmbudalloc,1),3);
   const cf=bci(d.cfdelot,d.cfdeltot);
   const dec=edp(Math.max(0,d.decdays-d.decdaysbench),0.15);
@@ -925,6 +927,11 @@ function choquet(scores,a,aij){
 /* ============================================================
    FINAL SCORE
 ============================================================ */
+// 1 while every factor scores at least half; a weaker one pulls the whole score down, by up to three times its weight
+function weak_part_factor(X,a,half=0.5,strength=3){
+ const total=Object.values(a).reduce((p,q)=>p+q,0);
+ return X.reduce((W,x,i)=>W*(1-strength*a[i]/total*Math.max(0,1-Math.max(0,x)/half)),1);
+}
 function computeAll(){
  const Xcore=computeCore();
  const Xdom=computeDomain();
@@ -952,12 +959,13 @@ function computeAll(){
  const M=modsState.reduce((m,x)=>m*x,1);
  const Cmu=choquet(Xfinal,a,aij);
  const muN=mu(new Set([...Array(15).keys()]),a,aij);
- const S=100*G*M*(Cmu/muN);
+ const W=weak_part_factor(Xraw,a);
+ const S=100*G*M*W*(Cmu/muN);
 
  // contributions (Choquet marginal of each param to integral) — approximate via Shapley-ish weighting:
  // use Xfinal[i]*a[i] normalized to S for an interpretable "pull" bar
  const pulls=Xfinal.map((x,i)=>x*(a[i]||0));
- return {Xraw,Xfinal,S,G,M,pulls,muN,Cmu,a,aij};
+ return {Xraw,Xfinal,S,G,M,W,pulls,muN,Cmu,a,aij};
 }
 
 /* ============================================================
@@ -1116,7 +1124,7 @@ FACTORS.forEach(f=>f.fields.forEach(x=>{ if(x[0]==="otratio") x[3]="r"; }));
 function shares(R){
   const n=R.Xfinal.length, order=[...Array(n).keys()].sort((p,q)=>R.Xfinal[p]-R.Xfinal[q]), part=new Array(n).fill(0);
   for(let k=0;k<n;k++){ const group=order.slice(k), step=R.Xfinal[order[k]]-(k?R.Xfinal[order[k-1]]:0), v=step*mu(new Set(group),R.a,R.aij)/group.length; group.forEach(i=>{ part[i]+=v; }); }
-  return part.map(p=>100*R.G*R.M*p/R.muN);
+  return part.map(p=>100*R.G*R.M*R.W*p/R.muN);
 }
 /* what a role changes, in a sentence */
 function changes(){
@@ -1129,7 +1137,7 @@ function randomize(){
 }
 function summary(){
   const r=computeAll();
-  return ["Employee Score Console — Summary","Role: "+role,"Final Index: "+r.S.toFixed(2)+" / 100","G="+r.G+"  M="+r.M.toFixed(2),"",
+  return ["Employee Score Console — Summary","Role: "+role,"Final Index: "+r.S.toFixed(2)+" / 100","G="+r.G+"  M="+r.M.toFixed(2)+(r.W<1?"  W="+r.W.toFixed(3):""),"",
     ...r.Xraw.map((x,i)=>`X${i+1} = ${x.toFixed(3)} (${(x*100).toFixed(1)}%)`)].join("\n");
 }
 const copy=o=>JSON.parse(JSON.stringify(o)), shown={role:"",list:[]};
@@ -1144,7 +1152,7 @@ return {
   get:(i,key)=>store(i)[key], set:(i,key,v)=>{ store(i)[key]=isNaN(v)?0:v; },
   passed:i=>gatesState[i]==="f", flip:i=>{ gatesState[i]=gatesState[i]==="f"?"t":"f"; },
   risk:i=>modsState[i], setRisk:(i,v)=>{ modsState[i]=v; },
-  read(){ const R=computeAll(); return {score:R.S, G:R.G, M:R.M, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:shares(R), band:bandOf(R.S)}; },
+  read(){ const R=computeAll(); return {score:R.S, G:R.G, M:R.M, weak:R.W, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:shares(R), band:bandOf(R.S)}; },
   reset(){ core=copy(CORE_SAMPLE); domain=copy(DOMAIN_SAMPLE[role]); gatesState=SAMPLE_GATES.slice(); modsState=SAMPLE_MODS.slice(); },
   randomize, summary,
   steps:{cvsigma:0.01,wlratio:0.05,adraw:0.5,drraw:0.1,rsphours:0.5,pmest:0.5,pmactual:0.5,spi:0.05,cpi:0.05,veltrend:0.05,stksat:0.1,propqual:0.1,tmsat:0.1,qoh90:0.1,candexp:0.1,hmsat:0.1,engcurr:0.1,engprior:0.1,hrbpsat:0.1,bpsat:0.1,tmeng:0.1,upfb:0.1,psysafe:0.1,vendsat:0.1,i2o:0.5,escrespdays:0.5,escsla:0.5,decdays:0.5,decdaysbench:0.5,incresp:0.5,increspsla:0.5,discavg:0.5,discbench:0.5},
@@ -1152,7 +1160,7 @@ return {
   load:text=>{ const s=JSON.parse(text); if(s.role&&!ROLES[s.role]) throw new Error("unknown role"); if(s.role) role=s.role; if(s.core) core=s.core; if(s.domain) domain=s.domain; if(s.gates) gatesState=s.gates; if(s.modifiers) modsState=s.modifiers; },
   pairs:{plus:["Delivery","Quality"], minus:["Delivery","Efficiency"]},
   formula:"choquet",
-  built:["Each of the fifteen factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart.","blend"],
+  built:["Each of the fifteen factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart. A factor under 0.50 pulls the whole score down.","blend"],
   methods:["bayes","fade","robust","together"],
 };
 })();
@@ -1663,13 +1671,13 @@ document.body.append(app);
 /* ─── BELOW THE BENCH: HOW IT IS BUILT ─────────────────────── */
 function below(){
   const n=hills().length, math={
-    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
+    choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mi>W</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
     sum:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></math>`,
     logs:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><mspace width="0.17em"></mspace><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math>`,
     parts:'<math display="block"><mi>S</mi><mo>=</mo><mi>G</mi><mo>·</mo><mo>(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>6</mn></munderover><msub><mi>D</mi><mi>i</mi></msub><mo>+</mo><mi>B</mi><mo>)</mo></math>',
     points:'<math display="block"><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>R</mi><mo>−</mo><mi>D</mi></math>'}[MODEL.formula];
   const says={
-    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
+    choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>W</b> is 1 while every factor scores 0.50 or more, and a weaker factor lowers it, by up to three times its weight. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
     sum:"<b>G</b> multiplies the yes-or-no rules, so one failure means zero. <b>M</b> multiplies the risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.",
     logs:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> is the deal friction, from 0.5 to 1. The sum takes the logarithm of each factor's raw score <b>R</b>, and weighs it by its importance <b>w</b>.",
     parts:"<b>G</b> multiplies the five yes-or-no rules, so one failure means zero. <b>D</b> is what each of the six factors earned. The bonus <b>B</b> adds three things: the size of the project, the client's value over time, and how much it helps the company's name.",
@@ -1685,8 +1693,8 @@ function below(){
       '<path class="faint" d="M10 108H270"/><path class="soft" d="M20 107C70 104 90 44 150 44S226 104 262 107"/><path class="hard" d="M128 107C166 106 172 16 192 16S216 106 246 107"/><path class="dash" d="M62 108V74M160 108V60"/><text x="62" y="124">few results</text><text x="170" y="124">many</text>'],
     fade:[own.fade?.[0]??"Old news fades",own.fade?.[1]??"The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
       '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">'+(own.fade?.[2]??"today")+'</text><text x="236" y="124">'+(own.fade?.[3]??"long ago")+'</text>'],
-    robust:["One odd answer can't take over","Inside a factor, an answer far away from the others is given less weight, so a single outlier can't drag the result with it.",
-      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="168" cy="84" r="6"/><circle cx="186" cy="84" r="6"/><circle cx="204" cy="84" r="6"/><circle cx="220" cy="84" r="6"/></g><circle class="ring" cx="44" cy="84" r="6"/><path class="dash" d="M54 84H150"/><path class="hard" d="M190 70V34"/><text x="190" y="24">result</text><text x="44" y="112">outlier</text>'],
+    robust:["One lucky answer can't take over","Inside a factor, an answer far above the others is given less weight. A bad answer always counts in full, so it can't be hidden.",
+      '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="60" cy="84" r="6"/><circle cx="76" cy="84" r="6"/><circle cx="94" cy="84" r="6"/><circle cx="112" cy="84" r="6"/></g><circle class="ring" cx="236" cy="84" r="6"/><path class="dash" d="M226 84H130"/><path class="hard" d="M90 70V34"/><text x="90" y="24">result</text><text x="236" y="112">too good</text>'],
     together:["Some factors work as a team",MODEL.pairs?`${MODEL.pairs.plus[0]} and ${MODEL.pairs.plus[1]} are worth more together than apart. ${MODEL.pairs.minus[0]} and ${MODEL.pairs.minus[1]} partly say the same thing, so together they count a little less.`:"",
       '<g class="soft"><circle cx="92" cy="62" r="40"/><circle cx="140" cy="62" r="40"/></g><path class="fill" d="M116 30A40 40 0 0 1 116 94A40 40 0 0 1 116 30Z"/><path class="hard" d="M196 62H224M210 48V76"/><text x="116" y="124">strong together</text><circle class="ring" cx="246" cy="62" r="12"/>'],
     enough:["More helps, up to a point","The fifth meeting adds less than the first. Counts stop adding once there are enough of them.",
@@ -1753,15 +1761,17 @@ function words(r){
 function notes(r){
   if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
-  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}`;
+  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
+/* factors under half pull the whole score down */
+const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length===1?`Weak ${w[0].name} takes`:`${w.length} weak factors take`; };
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
   if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
   if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
-  return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+  return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,r.weak>0.995?4:2),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
 }
 function ledger(r){
   const head=MODEL.points?["Area","Points","Share of a full month"]:MODEL.head?["Factor",...MODEL.head,"Adds"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
@@ -1782,7 +1792,7 @@ function roll(to){
 /* touched: the factor that was changed, or -1 */
 function paint(touched=-1,quiet=false){
   const r=now=MODEL.read(), label=(r.band||"").toLowerCase(), dead=r.G===0||!ok(r.score); r.index=dead&&!MODEL.points?-1:MODEL.bands.findIndex(b=>label.startsWith(b.toLowerCase()));
-  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M:0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
+  const part=clamp((ok(r.score)?r.score:0)/max), raw=clamp((r.M?r.score/r.M/(r.weak??1):0)/max), most=Math.max(0.001,...r.add.map(a=>Math.abs(a)||0));
   if(!quiet&&ok(r.score)){ before??=ok(shown)?shown:r.score; const d=r.score-before; el.delta.textContent=Math.abs(d)<0.005?"":signed(d); el.delta.classList.toggle("on",Math.abs(d)>=0.005); clearTimeout(calm); calm=setTimeout(()=>{ before=null; el.delta.classList.remove("on"); },2600); }
   roll(r.score);
   const [head,rest]=words(r); el.verdict.innerHTML=`<b>${esc(head)}.</b> ${esc(rest)}`; el.notes.innerHTML=notes(r);
