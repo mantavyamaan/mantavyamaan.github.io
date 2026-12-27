@@ -20,6 +20,10 @@ setTimeout(async () => {
       if (q.has("info")) { const i = document.createElement("b"); i.style.cssText = "position:absolute;left:4px;bottom:4px;background:#fff;color:#000;font:15px monospace;padding:3px 6px;z-index:5"; const pl = doc.querySelector(".jobs"); setTimeout(() => { i.textContent = pl.className + " | " + js.map(j => Math.round(j.getBoundingClientRect().top) + "+" + j.offsetHeight + " head " + j.querySelector(".head").offsetHeight).join(" | ") + " | H " + win.innerHeight; d.append(i); }, 1500); }
       if (way === "end") win.scrollTo(0, 1e6); else if (way && way.startsWith("click:")) { doc.documentElement.style.scrollBehavior = ""; doc.querySelector(way.slice(6)).click(); }
       else if (way === "up") { win.scrollTo(0, 1e6); await sleep(1200); for (let p = y + 3500; p > y; p -= 90) { win.scrollTo(0, p); await new Promise(r => requestAnimationFrame(r)); } win.scrollTo(0, y); }
+      else if (way && way.startsWith("v:")) { /* even scroll, stopped in its tracks when it gets here */
+        const v = +way.slice(2); let p = Math.max(0, y - v * 1.1), last = 0; if (v < 0) p = Math.min(1e6, y - v * 1.1); win.scrollTo(0, p); await sleep(1500);
+        await new Promise(done => { const k = t => { const dt = last ? Math.min(t - last, 40) : 16; last = t; p = v > 0 ? Math.min(y, p + v * dt / 1000) : Math.max(y, p + v * dt / 1000); win.scrollTo(0, p); if (p === y) { win.requestAnimationFrame = () => 0; doc.getAnimations().forEach(a => { try { a.pause(); } catch {} }); done(); } else requestAnimationFrame(k); }; requestAnimationFrame(k); });
+        if (win.__stop) win.__stop(); }
       else win.scrollTo(0, y);
       const o = doc.documentElement.scrollWidth - win.innerWidth; if (o > 0) d.style.outline = "3px solid #f66";
     })();
