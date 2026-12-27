@@ -143,14 +143,14 @@ void main() {
    height, dark and polished, with its level curves drawn on it. One of its
    zeros, a well in the surface, follows the cursor. */
 const LAND = `
-uniform float uTime, uRise; uniform vec2 uZ, uPlace[8]; uniform vec3 uDrop; uniform vec4 uTurn;
+uniform float uTime, uRise; uniform vec2 uZ, uPlace[12]; uniform vec3 uDrop; uniform vec4 uTurn;
 vec2 orbit(vec2 w) { w -= uTurn.zw; return vec2(uTurn.x * w.x - uTurn.y * w.y, uTurn.y * w.x + uTurn.x * w.y) + uTurn.zw; }
 /* f has zeros (even places) and poles (odd ones). This gives log f and its
    derivative. All the zeros and poles are multiplied together first, so that it
    takes one logarithm and one angle, however many there are. */
 void field(vec2 w, out float mod_, out float arg, out vec2 g) {
   float up = 1., down = 1.; vec2 c = vec2(1., 0.); g = vec2(0.);
-  for (int i = 0; i < 8; i += 2) {
+  for (int i = 0; i < 12; i += 2) {
     vec2 a = w - uPlace[i], b = w - uPlace[i + 1]; float ra = dot(a, a) + .009, rb = dot(b, b) + .009;
     up *= ra; down *= rb; g += vec2(a.x, -a.y) / ra - vec2(b.x, -b.y) / rb;
     vec2 q = vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y); c = vec2(c.x * q.x - c.y * q.y, c.x * q.y + c.y * q.x);
@@ -411,17 +411,18 @@ function pace(dt) {
    they come up in pairs, a peak and a well, out of the far distance, open as
    they come nearer, and close again behind you. A closed pair cancels out
    exactly, so nothing ever pops into view. */
-const HOME = [[1.3, 1.15], [2.7, 0.2], [-1.05, 1.25], [0.3, 3.2], [-3.1, 1.9]], spots = new Float32Array(16);
-const PAIRS = [[2.05, 0.4, -0.75, 0.35, 0.8, -0.4], [-0.55, 3.2, -0.75, -0.45, 0.85, 0.75], [-2.4, 6.2, -0.7, 0.4, 0.75, -0.7]], REPEAT = 8.8, BEHIND = -2.7;
+const HOME = [[1.3, 1.15], [2.7, 0.2], [-1.05, 1.25], [0.3, 3.2], [-3.1, 1.9]], spots = new Float32Array(24);
+/* sideways, how far off, then the peak and the well as steps from there. The peaks keep clear of the path */
+const PAIRS = [[1.9, 0.6, -0.5, 0.3, 0.9, -0.5], [-1.6, 2.3, 0.15, 0.3, -0.9, -0.6], [2.6, 4.1, 0.1, 0.3, -1.3, -0.4], [-2.5, 5.7, -0.2, 0.5, 1.2, -0.5], [1.5, 7.4, 0.15, 0.4, -1.5, -0.3]], REPEAT = 8.8, BEHIND = -2.7;
 function stand(at, travel, time) {
   const put = (i, x, y) => { spots[i * 2] = x; spots[i * 2 + 1] = y; }, wander = i => { const a = i * 2 + time * (i % 3 ? -0.036 : 0.05) * 5; return [0.16 * Math.cos(a), 0.16 * Math.sin(a)]; };
   put(0, at[0], at[1]);
-  if (travel === null) { HOME.forEach(([x, y], k) => { const w = wander(k + 1); put(k + 1, x + w[0], y + w[1]); }); put(6, 3.4, 4.4); put(7, 3.4, 4.4); return; }
+  if (travel === null) { HOME.forEach(([x, y], k) => { const w = wander(k + 1); put(k + 1, x + w[0], y + w[1]); }); for (let i = 6; i < 12; i++) put(i, 3.4, 4.4); return; }
   PAIRS.forEach(([x, y, px, py, zx, zy], k) => {
     const c = ((y - travel - BEHIND) % REPEAT + REPEAT) % REPEAT + BEHIND, open = ease(clamp((6.1 - c) / 1.6)) * ease(clamp((c - BEHIND) / 0.8)), w = wander(k * 2 + 1), v = wander(k * 2 + 2);
     put(k * 2 + 1, x + (px + w[0]) * open, c + (py + w[1]) * open); put(k * 2 + 2, x + (zx + v[0]) * open, c + (zy + v[1]) * open);
   });
-  put(7, 3.3, 5.6);
+  put(11, -3.4, 5.4);
 }
 
 /* How much of a form is metal, 0 to 1. It sets while it comes onto the screen
