@@ -209,8 +209,8 @@
           <span class="plate"><b>Lead</b><span>65.91<i>Qualified</i></span></span>
         </button>
         <button class="pane" type="button" role="tab" id="tab-employee" aria-controls="model-employee" aria-selected="false" tabindex="-1">
-          <span class="screen"><img src="assets/projects/employee-score.webp" width="1400" height="842" loading="lazy" alt="Employee score console: 73.11 inside a ring of twelve metal hills, one for each factor, with the inputs beside it"></span>
-          <span class="plate"><b>Employee</b><span>73.11<i>Solid</i></span></span>
+          <span class="screen"><img src="assets/projects/employee-score.webp" width="1400" height="842" loading="lazy" alt="Employee score console: 72.41 inside a ring of twelve metal hills, one for each factor, with the inputs beside it"></span>
+          <span class="plate"><b>Employee</b><span>72.41<i>Solid</i></span></span>
         </button>
         <button class="pane" type="button" role="tab" id="tab-project" aria-controls="model-project" aria-selected="false" tabindex="-1">
           <span class="screen"><img src="assets/projects/project-score.webp" width="1400" height="842" loading="lazy" alt="Project score console: 76.68 inside a ring of fourteen metal hills, one for each factor, with the inputs beside it"></span>
@@ -239,8 +239,8 @@
           <div class="go"><a href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener">Open the employee model</a><a class="code" href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener" aria-label="Employee model code">View the code</a></div>
         </div>
         <div class="formula">
-          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>
-          <p><b>G</b> drops to zero if a hard rule fails, and <b>M</b> shrinks the score for risk. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
+          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mi>W</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>
+          <p><b>G</b> drops to zero if a hard rule fails, <b>M</b> shrinks the score for risk, and <b>W</b> shrinks it when a factor is weak. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
         </div>
       </div>
       <div class="model foil" role="tabpanel" id="model-project" aria-labelledby="tab-project" hidden>
