@@ -116,8 +116,8 @@ function ride(dt) {
     if (p.tips) { p.x += (p.X - p.x) * k; p.y += (p.Y - p.y) * k; p.z += (p.Z - p.z) * k; if (!p.Z && p.z < 0.01) p.x = p.y = p.z = 0; }
     if (!near || (how < 0.004 && Math.abs(lean) < 0.01 && !p.z)) { if (p.moved) { p.moved = false; p.el.style.transform = ""; } continue; }
     /* n: 1 as it comes in at the bottom, 0 in the middle, -1 as it goes out at the top */
-    const n = clamp(((from + till) / 2 - H * 0.5) / (H * 0.5 + p.tall / 2), -1, 1), m = n * Math.abs(n) * how, size = Math.min(1, 760 / p.tall);
-    const turn = (m * (n > 0 ? 30 : 17) + lean) * size + p.x, deep = (n > 0 ? -170 : -60) * m + p.z, drop = n > 0 ? 46 * m : 0;
+    const n = clamp(((from + till) / 2 - H * 0.5) / (H * 0.5 + p.tall / 2), -1, 1), m = Math.sign(n) * Math.pow(Math.abs(n), 1.4) * how, size = Math.min(1, 760 / p.tall);
+    const turn = (m * (n > 0 ? 34 : 19) + lean) * size + p.x, deep = (n > 0 ? -220 : -70) * m + p.z, drop = n > 0 ? 54 * m : 0;
     p.moved = true; p.el.style.transform = `perspective(1400px) translate3d(0, ${drop.toFixed(2)}px, ${deep.toFixed(2)}px) rotateX(${turn.toFixed(3)}deg)${p.y ? ` rotateY(${p.y.toFixed(3)}deg)` : ""}`;
   }
   /* the first words sink back as you set off */

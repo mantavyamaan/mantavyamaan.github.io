@@ -573,11 +573,11 @@ async function start() {
         s.photo ? 1 : 0.8, [b.top - 80, 120, b.bottom, 320], [t.left + t.width / 2, t.top + t.height / 2, t.width * 0.42, t.height * 0.4]);
     }
 
-    /* the grains of light you fly past. Their lines are as long as the distance flown in a twentieth of a second */
+    /* the grains of light you fly past. Their lines are as long as the distance flown in a tenth of a second */
     const glow = (0.3 + 0.7 * ease(clamp(Flow.move * 1.2))) * (still ? 0.6 : 1) * (show < 1 ? part(0.6, 1) : 1) * (ends[0].b.top > -4 ? 0.55 : 1);
     if (glow > 0.02) {
       gl.useProgram(air.p); const u = air.u; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); only(0); attr(0, airBuf, 4);
-      gl.uniform1f(u.uFly, travel * 2 + time * 0.05); gl.uniform1f(u.uLong, clamp(Flow.speed / H * 0.85 * 2 * 0.055, -1.5, 1.5)); gl.uniform1f(u.uF, F); gl.uniform1f(u.uAlpha, glow);
+      gl.uniform1f(u.uFly, travel * 2 + time * 0.05); gl.uniform1f(u.uLong, clamp(Flow.speed / H * 0.85 * 2 * 0.1, -2.6, 2.6)); gl.uniform1f(u.uF, F); gl.uniform1f(u.uAlpha, glow);
       gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, W / 2 - px * 14, sky); gl.uniform2f(u.uBank, Math.cos(bank), Math.sin(bank)); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
       gl.drawArrays(gl.TRIANGLES, 0, AIR * 6);
     }
