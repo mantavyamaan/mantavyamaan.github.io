@@ -34,6 +34,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-stretch: 125%; line-height: 1
 p { text-wrap: pretty; }
 ::selection { background: rgba(255, 255, 255, 0.28); }
 :focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 6px; }
+:is(section, article, .hero, main):focus { outline: none; border-radius: 0; }   /* reached from the menu, not a control */
 
 #field { position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; max-width: none; pointer-events: none; }
 /* the names over the shapes: they lie with the scene, behind the page */

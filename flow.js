@@ -24,13 +24,13 @@ function push(by, softness) { trip = null; begin(); to = clamp(to + by, 0, limit
 /* a long way, as from the menu: a slow start, a fast middle, a soft landing */
 function travel(y) {
   y = clamp(y, 0, limit()); if (!glides) { scrollTo({ top: y, behavior: still ? "instant" : "smooth" }); return; }
-  begin(); trip = { from: at, to: y, t: 0, long: clamp(0.35 + Math.sqrt(Math.abs(y - at)) / 75, 0.5, 1.7) }; to = y;
+  begin(); trip = { from: at, to: y, t: 0, long: clamp(0.45 + Math.sqrt(Math.abs(y - at)) / 55, 0.6, 2.2) }; to = y;
 }
 function glide(dt) {
   if (!on) return;
   if (Math.abs(scrollY - set) > 2) { on = false; trip = null; return; }   /* the scroll bar, a find or a tab key took over */
   if (trip) {
-    trip.t = Math.min(1, trip.t + dt / trip.long); const t = trip.t, k = t < 0.5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4;
+    trip.t = Math.min(1, trip.t + dt / trip.long); const t = trip.t, k = t * t * t * (t * (6 * t - 15) + 10);
     at = trip.from + (trip.to - trip.from) * k; if (t === 1) { trip = null; pace = 0; }
   } else {
     /* a critically damped spring, solved exactly, so that it is the same at any frame rate */
@@ -67,13 +67,13 @@ if (glides) {
 }
 
 /* ─── THE CLOCK ────────────────────────────────────────────── */
-let last = 0, pull = 0, busy = 0, count = 0;
+let last = 0, pull = 0, busy = 0, count = 0, late = 0;
 function step(now) {
   requestAnimationFrame(step);
   if (document.hidden) { last = 0; return; }
   const gap = last ? now - last : 16.7, dt = Math.min(gap, 50) / 1000; last = now;
   /* if this computer can't keep up while the page glides, the browser scrolls by itself from here on */
-  if (on && gap < 400) { busy += gap; if (++count === 50) { if (busy / count > 34) { glides = false; on = false; trip = null; } busy = count = 0; } }
+  if (on && gap < 400) { busy += gap; if (++count === 50) { late = busy / count > 34 ? late + 1 : 0; if (late === 3) { glides = false; on = false; trip = null; } busy = count = 0; } }
   glide(dt);
   const y = scrollY, v = clamp((y - flow.y) / Math.max(gap / 1000, 0.004), -12000, 12000), speed = Math.abs(flow.speed); flow.y = y;
   flow.speed += (v - flow.speed) * (1 - Math.exp(-dt / 0.045)); if (Math.abs(flow.speed) < 1 && !v) flow.speed = 0;
