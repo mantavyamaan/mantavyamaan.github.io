@@ -301,10 +301,7 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .screen img { position: absolute; left: 0; top: 0; width: var(--iw); max-width: none; height: auto; transform: translateX(var(--to)); filter: grayscale(1) contrast(1.08) brightness(0.86); transition: transform 0.75s var(--glide), filter 0.4s; }
 .pane[aria-selected="true"] img { transform: none; filter: grayscale(1) contrast(1.08) brightness(1.18); }
 .pane:hover img { filter: grayscale(1) contrast(1.08) brightness(1.25); }
-#tab-lead img { --to: -41.6cqw; }
-#tab-employee img { --to: -8.6cqw; }
-#tab-project img { --to: -6.6cqw; }
-#tab-growth img { --to: -2.7cqw; }
+.pane img { --to: -10.3cqw; }
 .plate { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 20px 16px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent); }
 .pane:not([aria-selected="true"]) .plate { flex-direction: column; align-items: start; gap: 2px; }
 .plate b { font: 640 1.12rem/1.3 var(--display); font-stretch: 118%; letter-spacing: -0.02em; }
