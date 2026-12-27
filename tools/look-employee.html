@@ -396,7 +396,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .bar .seg button { font-size: 0.92rem; } .bar .seg i { display: none; }
   .person { grid-template-columns: 1fr 1fr; } .person > div:first-child { grid-column: 1 / -1; }
   .person input, .person select, .step input { font-size: 1rem; }
-  .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
+  .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > button:nth-of-type(3) { flex-basis: 100%; min-height: 44px; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
   .ledger { padding: 24px 18px 14px; margin-inline: -8px; } th, td { padding: 10px 6px; font-size: 0.9rem; } thead th { font-size: 0.82rem; line-height: 1.25; vertical-align: bottom; }
   .ideas, .pair, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
   .verdict { min-height: 4.65em; }
@@ -1438,7 +1438,7 @@ function notes(r){
   return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
 /* factors under half pull the whole score down */
-const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length===1?`Weak ${w[0].name} takes`:`${w.length} weak factors take`; };
+const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length===1?`Weak ${w[0].name} takes`:`${many(w.length)[0].toUpperCase()+many(w.length).slice(1)} weak factors take`; };
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
