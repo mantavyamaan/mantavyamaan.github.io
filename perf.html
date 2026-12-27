@@ -9,6 +9,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const OFF = {
   none: "", letters: ".l{transform:none!important;opacity:1!important;transition:none!important}", figures: "canvas[data-figure]{display:none!important}",
   flows: ".d-flow{animation:none!important}", nav: ".nav{backdrop-filter:none!important}", shadows: "*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}", foil: ".foil::before,.foil::after{display:none!important}",
+  shine: ".art::after,.screen::after{content:none!important}", ride: ".arena,.wall,.model,.card,.steps li,.skills > div,.study dl div,.intro{transform:none!important;will-change:auto!important;opacity:1!important}", depth: ".tilt .art{transform:none!important}.tilt{transform-style:flat!important}", layers: "*{will-change:auto!important}",
   calm: ".calm::before{display:none!important}", sheen: "", rise: "[data-in]{animation:none!important;transform:none!important}", arena: "#arena-view{display:none!important}", clip: "[data-metal],.l::after{background:none!important;color:#ddd!important}"
 };
 async function open(ref, off) {
@@ -46,11 +47,11 @@ async function run(w, v) {
 setTimeout(async () => {
   const out = [];
   for (const ref of q.get("a").split(",")) for (const off of (q.get("off") || "none").split(",")) for (const v of (q.get("v") || "1200").split(",")) {
-    const w = await open(ref, off.split("+")), who = w.__j.who; for (const k in who) delete who[k]; w.__j.reads = 0;
+    const w = await open(ref, off.split("|")), who = w.__j.who; for (const k in who) delete who[k]; w.__j.reads = 0;
     const rows = await run(w, +v), all = { js: [], layout: [], paint: [], gap: [] };
     let s = "";
     for (const [n, r] of Object.entries(rows)) { for (const k in all) all[k].push(...r[k]); if (q.has("sections")) s += "\n   " + n.padEnd(11) + ["js", "layout", "paint", "gap"].map(k => k + " " + med(r[k]).map(x => x.toFixed(1).padStart(5)).join("/")).join("   ") + "   frames " + r.js.length; }
-    const N = all.js.length; out.push(ref.slice(0, 7) + " off:" + off.padEnd(10) + v + "px/s  " + ["js", "layout", "paint", "gap"].map(k => k + " " + med(all[k]).map(x => x.toFixed(1).padStart(5)).join("/")).join("   ") + "   frames " + N + "  rect reads/frame " + (w.__j.reads / N).toFixed(1) + "  js by file " + Object.entries(who).map(([k, x]) => k + " " + (x / N).toFixed(2)).join(", ") + s); o.textContent = out.join("\n");
+    const N = all.js.length; out.push(ref.slice(0, 7) + " off:" + off.padEnd(22) + v + "px/s  " + ["js", "layout", "paint", "gap"].map(k => k + " " + med(all[k]).map(x => x.toFixed(1).padStart(5)).join("/")).join("   ") + "   frames " + N + "  rect reads/frame " + (w.__j.reads / N).toFixed(1) + "  js by file " + Object.entries(who).map(([k, x]) => k + " " + (x / N).toFixed(2)).join(", ") + s); o.textContent = out.join("\n");
   }
   o.textContent += "\ndone"; document.title = "ready";
 }, 9000);
