@@ -509,7 +509,7 @@ async function start() {
     const u = metal.u; gl.useProgram(metal.p); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); only(-1); attr(0, m.pos, 3); attr(1, m.nor, 3); attr(3, m.uv, 2);
     gl.uniform1f(u.uSolid, -1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.tri); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
   };
-  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, circle = null, melt = 0;
+  let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, circle = null, melt = 0, first = 0, held = false;
   /* a phone's address bar opens and closes as you scroll; only a new width is a new size */
   addEventListener("resize", () => { if (!lite || canvas.clientWidth !== W) size(); }, life);
   addEventListener("scroll", () => { dirty = true; moved = performance.now(); }, { passive: true, ...life });
@@ -650,7 +650,12 @@ async function start() {
     slow += dt; frames++;
     if (frames >= 45 && now - moved > 300) {
       const ms = slow / frames; slow = frames = 0;
-      if (ms > 27 && detail > 0.3) { detail *= 0.62; cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; size(); }
+      if (ms > 27 && !held) {
+        first ||= ms;
+        if (detail > 0.3) { detail *= 0.62; cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; size(); }
+        /* if drawing less made it no faster, the browser itself holds the pace, as it does to save the battery: the full picture comes back */
+        else if (ms > first * 0.92) { held = true; detail = 1; cap = 2; size(); }
+      }
     }
   }
   /* a phone that can't keep up gets a lighter scene, but never in the middle of a scroll */
@@ -661,11 +666,14 @@ async function start() {
     slow += gap; frames++;
     if (frames < 60 || now - moved < 400) return;
     const ms = slow / frames; slow = frames = 0;
-    if (ms > 24 && level < LEVELS.length - 1) { [cap, , detail] = LEVELS[++level]; size(); }
+    if (ms > 24 && !held) {
+      first ||= ms; if (level < LEVELS.length - 1) level++; else if (ms > first * 0.92) { held = true; level = 0; } else return;
+      [cap, , detail] = LEVELS[level]; size();
+    }
   }
   /* where each section begins, down the page */
   const mark_ = () => { seams = [...document.querySelectorAll("main > section")].map(e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }); };
-  mark_(); new ResizeObserver(mark_).observe(document.querySelector("main"));
+  mark_(); new ResizeObserver(() => { mark_(); dirty = true; }).observe(document.querySelector("main"));
   Flow.each(loop, true);
 
   /* The other forms are worked out beside the page, and handed to the graphics

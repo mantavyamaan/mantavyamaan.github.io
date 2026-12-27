@@ -11,6 +11,7 @@ Source for my portfolio website: **[mantavyamaan.github.io](https://mantavyamaan
 | `index.html` | The page, with no build step |
 | `style.css` | All of the styling |
 | `router.js` | The live router demo: the same scoring and simulation as Neural Gateway, drawn as a metal terrain in plain WebGL2 |
+| `flow.js` | One clock for the page, the 3D scene and the panels, so that they move together as you scroll |
 | `motion.js` | How titles and panels arrive at any scroll speed, the two-second opening, light on the glass edges, the stack of jobs and the small 3D figures in Skills |
 | `field.js` | The 3D scene behind the page: a portrait lit by the mouse, metal surfaces and a landscape in plain WebGL2, no libraries |
 | `forms.js` | The math that builds each 3D shape, run off the main thread so that it never holds up a scroll |
