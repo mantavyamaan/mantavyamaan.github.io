@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><title>live</title><style>body{margin:0;background:#555;display:flex;flex-wrap:wrap;gap:6px}div{overflow:hidden;flex:none}iframe{border:0;transform-origin:0 0}</style><body aria-hidden="true"><script>
+// live.html?s=0.33&w=1360&h=880&u=Lead_Score/x.html,... : the live pages side by side
+const q=new URLSearchParams(location.search),s=+q.get("s"),w=+q.get("w"),h=+q.get("h"); setTimeout(()=>q.get("u").split(",").forEach(u=>{ const d=document.createElement("div"),f=document.createElement("iframe"); d.style.cssText="width:"+w*s+"px;height:"+h*s+"px"; f.width=w;f.height=h;f.style.transform="scale("+s+")"; f.src="https://mantavyamaan.github.io/"+u+(u.includes("?")?"&":"?")+"v="+Date.now(); d.append(f); document.body.append(d); }),1500);
+</script>
