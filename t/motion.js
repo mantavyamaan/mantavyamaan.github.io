@@ -184,7 +184,8 @@ function pin() {
 /* touch screens act on each scroll; computers on every step of the clock, after the scene has read where things are */
 let asked = false;
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; direct(); }); } };
-let seenAt = -1; const relay = () => { pin(); measure(); if (lite) ask(); else seenAt = -1; };
+let seenAt = -1, laying = false;
+const relay = () => { if (laying) return; laying = true; requestAnimationFrame(() => { laying = false; pin(); measure(); if (lite) ask(); else seenAt = -1; }); };
 function follow(now, dt) { if (seenAt !== Flow.y) { seenAt = Flow.y; direct(); } streaks(dt); ride(dt); }
 cutting.then(() => {
   pin(); measure(); const y = scrollY + innerHeight;

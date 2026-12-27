@@ -665,7 +665,7 @@ async function start() {
   }
   /* where each section begins, down the page */
   const mark_ = () => { seams = [...document.querySelectorAll("main > section")].map(e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }); };
-  mark_(); new ResizeObserver(mark_).observe(document.querySelector("main"));
+  mark_(); new ResizeObserver(() => { mark_(); dirty = true; }).observe(document.querySelector("main"));
   Flow.each(loop, true);
 
   /* The other forms are worked out beside the page, and handed to the graphics

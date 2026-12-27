@@ -49,6 +49,7 @@ if (glides) {
     push(by, Math.abs(by) >= 50 && Number.isInteger(e.deltaY) || e.deltaMode ? 0.17 : 0.075);
   }, { passive: false });
   addEventListener("keydown", e => {
+    if (e.key === "Tab") { on = false; trip = null; return; }   /* the browser brings the next link into view by itself */
     const t = e.target; if (!glides || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !t.closest || t.closest("input, textarea, select, [contenteditable], [role=tab]") || (e.key === " " && t.closest("a, button, summary"))) return;
     const page = innerHeight * 0.86, by = { ArrowDown: 110, ArrowUp: -110, PageDown: page, PageUp: -page, " ": e.shiftKey ? -page : page }[e.key];
     if (by) { e.preventDefault(); push(by, Math.abs(by) > 200 ? 0.24 : 0.15); }
@@ -59,7 +60,7 @@ if (glides) {
     const goal = document.getElementById(a.getAttribute("href").slice(1)); if (!goal) return;
     e.preventDefault(); const s = getComputedStyle(goal), pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     travel(goal.getBoundingClientRect().top + scrollY - pad - (parseFloat(s.scrollMarginTop) || 0));
-    try { history.pushState(null, "", a.getAttribute("href")); } catch { /* not allowed in some frames */ }
+    try { if (a.hash !== location.hash) history.pushState(null, "", a.getAttribute("href")); } catch { /* not allowed in some frames */ }
     /* the keyboard carries on from there too */
     if (!goal.matches("a, button, input")) goal.setAttribute("tabindex", "-1"); goal.focus({ preventScroll: true });
   });
@@ -75,7 +76,7 @@ function step(now) {
   /* if this computer can't keep up while the page glides, the browser scrolls by itself from here on */
   if (on && gap < 400) { busy += gap; if (++count === 50) { late = busy / count > 34 ? late + 1 : 0; if (late === 3) { glides = false; on = false; trip = null; } busy = count = 0; } }
   glide(dt);
-  const y = scrollY, v = clamp((y - flow.y) / Math.max(gap / 1000, 0.004), -12000, 12000), speed = Math.abs(flow.speed); flow.y = y;
+  const y = scrollY, v = still ? 0 : clamp((y - flow.y) / Math.max(gap / 1000, 0.004), -12000, 12000), speed = Math.abs(flow.speed); flow.y = y;   /* with reduced motion nothing leans, races or streaks */
   flow.speed += (v - flow.speed) * (1 - Math.exp(-dt / 0.045)); if (Math.abs(flow.speed) < 1 && !v) flow.speed = 0;
   const near = (from, goal, up, down) => { const n = from + (goal - from) * (1 - Math.exp(-dt / (goal > from ? up : down))); return Math.abs(n - goal) < 0.0005 ? goal : n; };
   flow.move = near(flow.move, 1 - Math.exp(-speed / 420), 0.1, 0.24);

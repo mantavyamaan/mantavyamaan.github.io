@@ -561,8 +561,9 @@ $("year").textContent = new Date().getFullYear();
 }
 
 /* ─── COPY EMAIL ───────────────────────────────────────────── */
+let saying;
 $("copy").addEventListener("click", async () => {
-  const say = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 2200); };
+  const say = m => { $("copied").textContent = m; clearTimeout(saying); saying = setTimeout(() => $("copied").textContent = "", 2200); };
   try { await navigator.clipboard.writeText($("email").textContent); say("Copied"); }
   catch { getSelection().selectAllChildren($("email")); say("Selected, press Ctrl+C"); }
 });
