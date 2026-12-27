@@ -68,7 +68,7 @@ const enter = (p, how) => {
 };
 addEventListener("animationend", e => { const d = e.target.dataset; if (d && (d.in === "slow" || d.in === "fast") && /^(rise|lit)$/.test(e.animationName)) delete d.in; });
 const place = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };   /* where it lies, whatever it is doing */
-const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); jobs.forEach(j => { j.at = place(j); }); };
+const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); };
 
 /* ─── THE OPENING ──────────────────────────────────────────────
    The scene starts it (field.js), or a clock does if the scene is late. The name
@@ -103,7 +103,7 @@ function direct() {
 /* ─── LIGHT THAT FOLLOWS THE SCROLL ────────────────────────── */
 /* one streak runs along each heading. It glides after the page, so it is still
    moving when you land */
-const jobs = all(".job"), glow = headings.map(el => ({ el, at: null }));
+const glow = headings.map(el => ({ el, at: null }));
 function streaks() {
   const H = innerHeight; let busy = false;
   for (const g of glow) {
@@ -114,17 +114,33 @@ function streaks() {
   }
   return busy;
 }
-function stack() {
-  const y = scrollY; if (still || !jobs.length || y + innerHeight < jobs[0].at - 200 || y > jobs[jobs.length - 1].at + 1200) return;
-  jobs.forEach((j, i) => { const next = jobs[i + 1]; if (!next) return; const a = j.getBoundingClientRect(), b = next.getBoundingClientRect(); j.style.setProperty("--back", clamp(1 - (b.top - a.top - 16) / a.height).toFixed(3)); });
+/* ─── THE STACK OF JOBS ────────────────────────────────────────
+   The boxes slide over one another and stay straight. Each stops below the strip
+   that holds the company, the role and the dates of the one before. They stack
+   only where every box still shows whole when it stops, so nothing is covered
+   before it could be read. In a low window they first draw in a little, and if
+   that is not enough they simply follow one another. The browser does the rest
+   by itself, so it is right at any speed, and on the way back up. */
+const pile = document.querySelector(".jobs"), jobs = all(".job"), GAP = 34;
+function pin() {
+  if (lite || still || !jobs.length) return;
+  const H = innerHeight;
+  const fit = first => {
+    let at = first; const p = jobs.map(j => { const head = j.querySelector(".head"), r = { at, end: at + j.offsetHeight }; at += head.offsetTop + head.offsetHeight + 16; return r; });
+    const end = Math.max(...p.map(r => r.end)); if (end > H - 14) return false;
+    /* all three let go at the same moment, so the strips stay clear to the end */
+    p.forEach((r, i) => { const s = jobs[i].style; s.setProperty("--at", r.at + "px"); s.setProperty("--under", end - r.end + "px"); if (i) s.setProperty("--over", GAP - (end - p[i - 1].end) + "px"); });
+    return true;
+  };
+  pile.classList.remove("low"); let ok = fit(92);
+  if (!ok) { pile.classList.add("low"); ok = fit(82); if (!ok) pile.classList.remove("low"); }
+  pile.classList.toggle("pile", ok);
 }
-/* a job is pinned only where all of it fits on the screen, so nothing gets covered unread */
-const pin = () => jobs.forEach(j => j.classList.toggle("pin", !lite && !still && j.offsetHeight + 140 < innerHeight));
 
 let asked = false, moved = false;
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(follow); } };
 function follow() {
-  asked = false; if (moved) { moved = false; direct(); if (!lite) stack(); }
+  asked = false; if (moved) { moved = false; direct(); }
   if (!lite && streaks()) ask();
 }
 const relay = () => { pin(); measure(); moved = true; ask(); };
