@@ -430,9 +430,9 @@ const MODEL = (() => {
    SAMPLE DATA (from the notebook)
    ============================================================ */
 const SAMPLE = {
-  p1:{rd:.85,sa:.75,sc:2,uc:.8,ac:.9,am:.15,dp:.8,cr:.75,vt:2,coh:.75,rev:1.0,fc:.8,ref:.5,vd:.7},
-  p2:{v:2500000,c:1600000,tb:1800000,bs:400000,pp:.25,ps:.8,bc:.75,crr:.9,co:1,cm:1.0,rv:.9,cp:.75,mg:.35,rr:.6,dk:1.0},
-  p3:{ta:.9,se:.75,dm:.85,sk:.8,kc:.3,bs:.6,tl:.8,ct:.8,rl:5,rr:6,ot:.2,on:2,sr:.8,od:.15,ld:1.0,bn:.25,pp:4},
+  p1:{rd:.85,sa:.75,sc:2,uc:.8,ac:.9,am:.15,dp:.85,cr:.7,vt:3,coh:.75,rev:1.0,fc:.8,ref:.5,vd:.7},
+  p2:{v:2500000,c:1600000,tb:1800000,bs:400000,pp:.25,ps:.8,bc:.75,crr:.85,co:1,cm:1.0,rv:.9,cp:.75,mg:.35,rr:.6,dk:1.0},
+  p3:{ta:.9,se:.75,dm:.85,sk:.8,kc:.3,bs:.6,tl:.9,ct:.6,rl:5,rr:6,ot:.2,on:2,sr:.8,od:.15,ld:1.0,bn:.25,pp:4},
   p4:{tr:90,te_est:100,td:120,te:30,mc:4,mt:12,md:1,ad:3.0,bf:15,cd:0,vl:.9,bl:.85,de:3,ph:1.0,pn:.5,tz:5.5},
   p5:{ch:.5,cr:.75,rt:6.0,fd:.8,dma:1.0,py:1.0,coc:.85,sp:.9,ec:3,dc:10,pp:.7,ng:1,mf:2,ma:.9,es:.8,e_client:250,e_ideal:200},
   p6:{ir:.85,er:.8,rc:2,rp:6,fr:.7,dr:8,ds:7,ct:.9,td:2.5,ag:.8,wt:.5},
@@ -462,29 +462,30 @@ function compute(){
   // X1
   {const d=D.p1;
    const f_scope=0.25*d.rd+0.2*d.sa+0.2*d.ac+0.2*d.dp+0.15*d.rev;
-   const c_scope=0.3*d.ac+0.3*(1-d.am)+0.2*d.vd+0.2*d.ref;
+   const c_scope=0.3*d.uc+0.3*(1-d.am)+0.2*d.vd+0.2*d.ref;
    const s_stab=Math.max(0,1-ln(1+d.sc)/ln(7))*(0.5+0.5*d.fc);
    const s_s=0.4*f_scope+0.3*c_scope+0.3*s_stab;
-   const v_mod=1-0.05*(d.vt-1)*(1-d.coh);
+   const v_mod=1-0.05*Math.max(0,d.vt-1)*(1-d.coh);
    const k_cli=0.5+0.5*d.cr;
    r.x1=0.5*s_s+0.3*v_mod+0.2*k_cli;}
   // X2
   {const d=D.p2;
-   const mr=Math.max(0,Math.min((d.v-d.c)/d.v,1));
+   const mr=d.v>0?Math.max(0,Math.min((d.v-d.c)/d.v,1)):0;
    const v_n=1/(1+exp(-0.00003*(d.v-150000)));
    const cpi=d.pp*d.tb/(d.bs+EPS);
    const cpi_n=Math.min(cpi,1.3)/1.3;
    const h_cash=(2*Math.min(d.crr,1)*d.cm)/(Math.min(d.crr,1)+d.cm+EPS);
    const o_pen=Math.max(0,1-ln(1+d.co)/ln(5));
-   const m_stab=0.3*Math.min(d.mg/0.4,1)+0.25*d.rv+0.25*d.cp+0.25*d.rr;
+   const m_stab=0.25*Math.min(d.mg/0.4,1)+0.25*d.rv+0.25*d.cp+0.25*d.rr;
    const f_pre=0.3*mr+0.25*d.ps+0.2*d.bc+0.15*v_n+0.1*d.dk;
    const f_flight=0.25*cpi_n+0.25*h_cash+0.25*o_pen+0.25*m_stab;
-   const a=Math.min(d.pp*2,1);
+   const used=d.tb>0?d.bs/d.tb:0;
+   const a=Math.min(2*Math.max(d.pp,used),1); // how far along: by work done or by money spent
    r.x2=(1-a)*f_pre+a*(0.4*f_pre+0.6*f_flight);}
   // X3
   {const d=D.p3;
    const ta_p=Math.min(1,d.ta);
-   const s_fill=Math.min(d.rl/d.rr,1);
+   const s_fill=d.rr>0?Math.min(d.rl/d.rr,1):1;
    const s_cap=(2*s_fill*ta_p)/(s_fill+ta_p+EPS);
    const c_comp=0.25*d.se+0.25*d.dm+0.2*d.sk+0.15*d.sr+0.15*d.ct;
    const e_conf=Math.min(ln(1+d.pp)/ln(11),1);
@@ -495,21 +496,21 @@ function compute(){
   // X4
   {const d=D.p4;
    const tz_p=Math.max(0,1-Math.abs(d.tz)/12);
-   const t_p=Math.min(d.tr/d.te_est,1);
-   const spi=d.mc/(d.mc+d.md+EPS);
+   const t_p=d.te_est>0?Math.min(d.tr/d.te_est,1):1;
+   const spi=d.mc+d.md>0?d.mc/(d.mc+d.md):1; // no milestone was due yet, so none was missed
    const d_sev=exp(-0.5*d.cd)*Math.max(0,1-d.ad/(d.bf+1));
-   const elapsed=d.te/d.td+EPS;
-   const completion=d.mc/d.mt+EPS;
+   const elapsed=d.td>0?Math.min(d.te/d.td,2):0;
+   const completion=d.mt>0?d.mc/d.mt:elapsed;
    const p_sched=1/(1+exp(-8*(completion-elapsed)));
    const v_health=0.6*(Math.min(1.2,d.vl)/1.2)+0.4*d.bl;
    const d_struct=0.3*Math.max(0,1-d.de/8)+0.3*d.ph+0.2*(1-0.4*d.pn)+0.2*tz_p;
    const x4_pre=0.35*t_p+0.30*d_struct+0.35*v_health;
    const x4_flight=0.25*spi+0.2*d_sev+0.2*p_sched+0.15*v_health+0.1*t_p+0.1*d_struct;
-   const a=Math.min((d.te/(d.td+EPS))*2,1);
+   const a=Math.min(elapsed*2,1);
    r.x4=(1-a)*x4_pre+a*x4_flight;}
   // X5
   {const d=D.p5;
-   const sz=exp(-Math.pow(ln(d.e_client)-ln(d.e_ideal),2)/(2*Math.pow(1.5,2)));
+   const sz=exp(-Math.pow(ln(Math.max(d.e_client,1))-ln(Math.max(d.e_ideal,1)),2)/(2*Math.pow(1.5,2)));
    const r_resp=exp(-0.04*d.rt);
    const m_qual=d.ma*Math.min(d.mf/3,1);
    const c_infra=0.25*Math.min(d.ec/4,1)+0.25*Math.min(d.dc/15,1)+0.25*d.sp+0.25*d.coc;
@@ -521,29 +522,31 @@ function compute(){
   {const d=D.p6;
    const r_blend=Math.pow(d.ir,d.wt)*Math.pow(d.er,1-d.wt);
    const a_bonus=1+0.15*(d.ag-0.5);
-   const d_eff=Math.pow((d.ds+1)/(d.dr+1),0.7);
+   const r_c=Math.min(d.rc/(d.rp+EPS),1);
+   const d_eff=Math.pow(Math.min((d.ds+1)/(d.dr+1),1),0.7);
    const f_p=Math.pow(d.fr,0.8);
-   const s_rev=exp(-0.3*(d.td-1));
-   r.x6=a_bonus*(0.3*r_blend+0.15*f_p+0.15*d_eff+0.15*s_rev+0.15*d.ct);}
+   const s_rev=exp(-0.3*Math.max(0,d.td-1));
+   r.x6=Math.min(1,a_bonus*(0.3*r_blend+0.15*f_p+0.15*d_eff+0.15*s_rev+0.15*d.ct+0.1*r_c));}
   // X7
   {const d=D.p7;
    const c_burden=0.25*d.nc+0.25*Math.min(d.is_n/6,1)+0.2*d.ai+0.15*d.pc+0.15*d.tn;
-   const c_mit=0.2*d.exp+0.15*d.dsm+0.15*d.re+0.2*((d.stf-1)/4)+0.15*d.pt+0.15*(1-0.3*d.qs);
+   const c_mit=0.2*d.exp+0.15*d.dsm+0.15*d.re+0.2*clamp((d.stf-1)/4,0,1)+0.15*d.pt+0.15*(1-0.3*d.qs);
    const c_net=1/(1+exp(-6*(c_mit-c_burden)));
    const e_creative=0.6*d.cf+0.4*(1-d.tdr);
    r.x7=0.6*c_net+0.4*e_creative;}
   // X8
   {const d=D.p8;
-   const r_prep=(d.rm+1)/(d.ri+1);
+   const r_prep=Math.min((d.rm+1)/(d.ri+1),1);
    const r_mat=1/(1+exp(5*((d.rr/(d.ri+1))-0.3)));
-   const d_health=(1-d.db/(d.de+1))*((d.ci+d.tp)/2);
+   const blocked=Math.min(d.db/(d.de+1),1);
+   const d_health=(1-blocked)*((d.ci+d.tp)/2);
    const c_sec=0.6*d.sc+0.4*d.ctr;
    const ea_p=exp(-0.4*d.ea);
-   const r_cat=1-Math.sqrt(0.2*d.scr**2+0.2*d.tcr**2+0.15*d.fnr**2+0.1*d.lgr**2+0.1*d.rpr**2+0.15*(d.db/(d.de+1))**2+0.1*d.tnr**2);
-   r.x8=ea_p*(0.2*Math.min(r_prep,1)+0.2*r_mat+0.15*d_health+0.15*c_sec+0.3*r_cat);}
+   const r_cat=1-Math.sqrt(0.2*d.scr**2+0.2*d.tcr**2+0.15*d.fnr**2+0.1*d.lgr**2+0.1*d.rpr**2+0.15*blocked**2+0.1*d.tnr**2);
+   r.x8=ea_p*(0.2*r_prep+0.2*r_mat+0.15*d_health+0.15*c_sec+0.3*r_cat);}
   // X9
   {const d=D.p9;
-   const nps_n=d.nps/10;
+   const nps_n=Math.min(d.nps/10,1);
    const s_client=0.2*d.cs+0.15*nps_n+0.2*d.ef+0.15*d.pr+0.1*d.ref+0.1*d.tc+0.1*d.cl;
    const s_internal=0.5*d.ts+0.5*d.ip;
    const p_comp=Math.max(0,1-ln(1+d.ce)/ln(6));
@@ -564,9 +567,10 @@ function compute(){
    r.x11=0.55*v_growth+0.45*ltv_n;}
   // X12
   {const d=D.p12;
-   const n_comp=Math.max(0,1-d.nc/8);
-   const pr_comp=exp(-2*Math.pow(Math.max(0,(d.pours-d.pmkt)/(d.pmkt+EPS)),2));
-   r.x12=0.2*n_comp+0.2*d.wh+0.2*d.usp+0.15*pr_comp+0.15*d.rla+0.1*d.rpq;}
+   const only=d.s>=1; // the only vendor: no one to compete with
+   const n_comp=only?1:Math.max(0,1-d.nc/8), wh=only?1:d.wh;
+   const pr_comp=d.pmkt>0?exp(-2*Math.pow(Math.max(0,(d.pours-d.pmkt)/d.pmkt),2)):1;
+   r.x12=0.2*n_comp+0.2*wh+0.2*d.usp+0.15*pr_comp+0.15*d.rla+0.1*d.rpq;}
   // X13
   {const d=D.p13;
    const mt_n=Math.min(d.mt/5,1);
@@ -574,7 +578,7 @@ function compute(){
    const st_n=Math.min(d.sth/4,1);
    const doc_n=Math.min(d.doc/6,1);
    const ng_n=Math.max(0,1-0.15*d.ng);
-   r.x13=ng_n*(0.2*mt_n+0.2*rt_s+0.15*st_n+0.15*doc_n+0.2*d.fb+0.15*d.pro);}
+   r.x13=ng_n*(0.2*mt_n+0.2*rt_s+0.15*st_n+0.15*doc_n+0.15*d.fb+0.15*d.pro);}
   // X14
   {const d=D.p14;
    r.x14=0.5*d.qs+0.1*d.ac+0.2*d.wm+0.2*d.pq;}
@@ -630,7 +634,7 @@ const FACTORS=[
    ["td","Days agreed","","i"],["te","Days already passed","","i"],
    ["mc","Milestones hit on time","","i"],["mt","Milestones in total","","i"],["md","Milestones delayed",LOW,"i"],
    ["ad","Average delay in days","For each late milestone. "+LOW,"f"],["bf","Spare days left","","i"],
-   ["cd","Delays that move the end date",LOW,"i"],["vl","Speed against the plan","1 is as planned.","r"],["bl","Remaining work is planned","","r"],
+   ["cd","Delays that move the end date",LOW,"i"],["vl","Speed against the plan","1 is as planned. Counts up to 1.2.","f"],["bl","Remaining work is planned","","r"],
    ["de","Things we wait on others for",LOW,"i"],["ph","Can be delivered in stages","","r"],
    ["pn","Risk of penalties",LOW,"r"],["tz","Time difference in hours","Lower is better.","f"]]},
  {name:"Client", ask:"Is this client reliable and easy to work with?", fields:[
@@ -673,7 +677,7 @@ const FACTORS=[
  {name:"Competition", ask:"Can we win it?", fields:[
    ["nc","Competitors bidding",LOW,"i"],["wh","Wins against them so far","Share of past bids.","r"],["usp","What makes us different","","r"],
    ["pours","Our price","","money"],["pmkt","Market price","","money"],["rla","Existing relationship","","r"],
-   ["s","Only vendor","1 is yes, 0 is no.","i"],["rpq","Quality of our proposal","","r"]]},
+   ["s","Only vendor","1 is yes, 0 is no. With 1, the two answers on competitors don't count.","i"],["rpq","Quality of our proposal","","r"]]},
  {name:"Engagement", ask:"Do they take part?", fields:[
    ["mt","Real meetings held","","i"],["rt","Hours to answer","On average. "+LOW,"f"],["sth","People taking part","","i"],
    ["doc","Documents they shared","","i"],["fb","Quality of feedback","","r"],["pro","Moves things forward","","r"],["ng","Bad signals",LOW,"i"]]},
@@ -710,6 +714,9 @@ function randomize(){
     if(type==='r')p[k]=+(Math.random()).toFixed(2);
     else if(type==='i')p[k]=Math.floor(Math.random()*8);
     else if(type==='f')p[k]=+(Math.random()*8).toFixed(1);
+    const range={vt:[1,6],stf:[1,5],s:[0,1]}[k];
+    if(range)p[k]=range[0]+Math.floor(Math.random()*(range[1]-range[0]+1));
+    if(k==='vl')p[k]=+(0.4+Math.random()*0.8).toFixed(2);
   }));
 }
 function summary(){
@@ -724,14 +731,14 @@ return {
   noun:"project", max:100, places:2, stops:[0,35,55,70,85], bands:["Weak","Developing","Viable","Strong","Exceptional"],
   factors:FACTORS.map((f,i)=>({...f, weight:WEIGHTS[i]})), rules:RULES,
   risks:RISKS.map(([name,text,options])=>({name,text,options})),
-  get:(i,key)=>D['p'+(i+1)][key], set:(i,key,v)=>{ if(!isNaN(v)) D['p'+(i+1)][key]=v; },
+  get:(i,key)=>D['p'+(i+1)][key], set:(i,key,v)=>{ if(!isNaN(v)) D['p'+(i+1)][key]=Math.max(v,0); },
   passed:i=>D.gates[i]===1, flip:i=>{ D.gates[i]=D.gates[i]?0:1; },
   risk:i=>D.mods[i], setRisk:(i,v)=>{ D.mods[i]=v; },
   read(){
     const r=compute();
     return {score:r.score, G:r.G, M:r.M, core:r.wx, x:r.xs, add:r.xs.map((x,i)=>100*r.G*r.M*WEIGHTS[i]*x), band:r.G?scoreBand(r.score):'GATE FAILED'};
   },
-  reset(){ D=structuredClone(SAMPLE); }, randomize, summary,
+  reset(){ D=structuredClone(SAMPLE); }, randomize, summary, steps:{vl:0.05},
   formula:"sum",
   built:["Each of the fourteen factors gets its own score, mostly between 0 and 1, from the answers you give.","sum"],
   methods:["fade","enough","logistic","weights"],
@@ -1123,10 +1130,10 @@ const App={
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
   /* three of the tools come in two versions */
   versions:{
-    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:84,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
           ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
-    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
-              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
+    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:87,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
+              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"133 to 140",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
     project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
              ["project-simple","Simplified","Project_Score/simplified-project-score-console.html",{factors:6,more:", and a bonus",answers:43,rules:5,risks:0,score:"No ceiling"},"Six factors worth 130 points in all, and a bonus for size and long-term value on top."]]},
   link:([,,path])=>App.site+path,
@@ -1332,7 +1339,7 @@ function words(r){
   return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${weak}.`];
 }
 function notes(r){
-  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
+  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${r.months>2?"Last three months":"This quarter so far"}: ${num(r.quarter)} points, ${esc(r.standing.toLowerCase())}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
   return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
@@ -1341,7 +1348,7 @@ const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length=
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
-  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
+  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),"in total","end"); }
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
   if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
   return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,4),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");

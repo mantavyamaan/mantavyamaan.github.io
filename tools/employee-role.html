@@ -474,14 +474,20 @@ function betappf(p,a,b){
   }
   return (lo+hi)/2;
 }
+/* the rate we can be 95% sure of; null when there is nothing to judge yet */
 function bci(successes,trials,confidence=0.05){
-  if(trials===0)return 0.0;
-  return betappf(confidence, successes+1, trials-successes+1);
+  if(!(trials>0)) return null;
+  const s=Math.min(Math.max(successes,0),trials);
+  return betappf(confidence, s+1, trials-s+1);
 }
+/* a value against its target or total, from 0 to 1; null when there is no target */
+function ratio(value,target,cap=1){ return target>0?Math.min(Math.max(value,0)/target,cap)/cap:null; }
+/* for problems: few of them is good; null stays null */
+function inverse(x){ return x===null?null:1-x; }
 function edp(x,k){return Math.exp(-k*x);}
 function ln_norm(count,cap){
   if(cap<=0)return 0.0;
-  return Math.min(Math.log(1+count)/Math.log(1+cap),1.0);
+  return Math.min(Math.log(1+Math.max(count,0))/Math.log(1+cap),1.0);
 }
 function gaussian_penalty(actual,ideal,sigma){
   return Math.exp(-Math.pow(actual-ideal,2)/(2*sigma*sigma));
@@ -489,7 +495,10 @@ function gaussian_penalty(actual,ideal,sigma){
 // trimming can calm an unusually good value, but the result is never above the plain weighted average,
 // so a bad value always costs its full weight
 function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
-  values=values.map(Number); weights=weights.slice();
+  /* null has nothing behind it yet, so it is left out and the others share its weight */
+  const known=values.map((x,i)=>[x,weights[i]]).filter(([x])=>x!==null);
+  if(!known.length) return 0;
+  values=known.map(k=>Number(k[0])); weights=known.map(k=>k[1]);
   const wsum=weights.reduce((a,b)=>a+b,0);
   weights=weights.map(w=>w/wsum);
   let theta=weights.reduce((s,w,i)=>s+w*values[i],0);
@@ -508,13 +517,12 @@ function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
   return Math.min(theta,weights.reduce((t,w,i)=>t+w*clamp01(values[i]),0));
 }
 const clamp01=x=>Math.max(0,Math.min(1,x));
-const r5=x=>Math.round(x); // round helper
 
 /* ============================================================
    SAMPLE DATA  (verbatim from notebook)
 ============================================================ */
 const CORE_SAMPLE=[
- {tc:0.88,tvnum:52,tvbench:45,dd:0.85,tot_del:20,adraw:2.5,pr:0.90,escraw:0.08,rwraw:0.10},
+ {tc:0.88,tvnum:52,tvbench:45,dd:0.85,tot_del:20,adraw:2.5,pr:0.90,tot_hp:10,escraw:0.08,rwraw:0.10},
  {qa:0.82,fa:0.78,tot_sub:50,drraw:1.2,cs:0.85,dt:0.80,cr:0.65},
  {cvsigma:0.12,dp:0.85,fs:0.90,tot_com:20,av:0.80,tot_cri:5,pmest:5.0,pmactual:6.0},
  {tc4:0.80,cm:0.85,rsphours:3.0,cf:0.75,kn:0.70,fb:0.80,tot_han:60,blraw:0.05},
@@ -580,7 +588,7 @@ const DOMAIN_SAMPLE={
  vendor_manager:[
   {slasmet:85,slastot:95,actvendspend:520000,contrvendcost:500000,renfav:8,rentot:10,vendinc:4,
    savdel:42000,savtgt:50000,divspend:0.18,divspendtgt:0.20,critcatcov:7,critcattot:8,vendqual:0.82,
-   venddelot:0.88,contrvalmgd:2500000,vendinnov:2,vendcons:3,vendconstgt:4,paytermopt:5,paytermtgt:7,tcored:0.05},
+   venddelot:0.88,vendinnov:2,vendcons:3,vendconstgt:4,paytermopt:5,paytermtgt:7,tcored:0.05},
   {spundcontr:480000,totspend:520000,rfpcomp:12,rfptot:14,venddd:28,vendact:32,purchpo:195,purchtot:200,
    invapprdays:4,invapprtgt:5,vendriskass:26,vendrisktot:32,mavspend:0.08,contrexpmgd:0.95,
    supponbdays:12,supponbtgt:10,sustcomp:0.80,inscert:0.92},
@@ -603,33 +611,33 @@ function computeCore(){
  const p=core, X=[];
  // P1
  {const d=p[0];
-  const Tc=bci(d.tvnum, r5(d.tvnum/(d.tc||1e-9)));
-  const Tv=Math.min(d.tvnum/d.tvbench,1.3)/1.3;
-  const Dd=bci(r5(d.dd*d.tot_del),d.tot_del);
+  const Tc=bci(d.tc*d.tvnum,d.tvnum)||0; // nothing finished earns nothing
+  const Tv=ratio(d.tvnum,d.tvbench,1.3);
+  const Dd=bci(d.dd*d.tot_del,d.tot_del);
   const Ad=edp(d.adraw,0.15);
-  const Pr=bci(r5(d.pr*10),10);
-  const Esc=1-bci(r5(d.escraw*d.tvnum),d.tvnum);
-  const Rw=1-bci(r5(d.rwraw*d.tvnum),d.tvnum);
+  const Pr=bci(d.pr*d.tot_hp,d.tot_hp);
+  const Esc=inverse(bci(d.escraw*d.tvnum,d.tvnum));
+  const Rw=inverse(bci(d.rwraw*d.tvnum,d.tvnum));
   const Tcore=hrc([Tc,Dd,Ad,Pr],[0.30,0.25,0.20,0.25]);
   const Tdrag=hrc([Esc,Rw],[0.5,0.5]);
-  X.push(0.60*Tcore+0.20*Tv+0.20*Tdrag);}
+  X.push(Tv===null?0.75*Tcore+0.25*Tdrag:0.60*Tcore+0.20*Tv+0.20*Tdrag);}
  // P2
  {const d=p[1];
-  const Fa=bci(r5(d.fa*d.tot_sub),d.tot_sub);
+  const Fa=bci(d.fa*d.tot_sub,d.tot_sub);
   const Dr=edp(d.drraw,0.4);
   const Qout=hrc([d.qa,Fa,Dr,d.cs,d.dt],[0.25,0.20,0.20,0.15,0.20]);
   X.push(0.85*Qout+0.15*d.cr);}
  // P3
  {const d=p[2];
   const Cv=Math.exp(-2*Math.abs(d.cvsigma));
-  const Fs=bci(r5(d.fs*d.tot_com),d.tot_com);
-  const Av=bci(r5(d.av*d.tot_cri),d.tot_cri);
-  const Pm=1-Math.min(Math.abs(d.pmactual-d.pmest)/(d.pmest||1e-9),1);
+  const Fs=bci(d.fs*d.tot_com,d.tot_com);
+  const Av=bci(d.av*d.tot_cri,d.tot_cri);
+  const Pm=inverse(ratio(Math.abs(d.pmactual-d.pmest),d.pmest));
   X.push(hrc([Cv,d.dp,Fs,Av,Pm],[0.25,0.25,0.25,0.10,0.15]));}
  // P4
  {const d=p[3];
   const Rsp=edp(d.rsphours,0.05);
-  const Bl=1-bci(r5(d.blraw*d.tot_han),d.tot_han);
+  const Bl=inverse(bci(d.blraw*d.tot_han,d.tot_han))??1; // no handoffs, so no one was held up
   const Cpos=hrc([d.tc4,d.cm,Rsp,d.cf,d.kn,d.fb],[0.25,0.20,0.15,0.10,0.15,0.15]);
   X.push(Cpos*Bl);}
  // P5
@@ -642,14 +650,14 @@ function computeCore(){
   X.push(hrc([Sk,d.pd,d.ad6,d.fp,d.lr,Vr],[0.20,0.15,0.25,0.20,0.10,0.10]));}
  // P7
  {const d=p[6];
-  const Mt=bci(r5(d.mt*d.tot_meet),d.tot_meet);
+  const Mt=bci(d.mt*d.tot_meet,d.tot_meet);
   const Ot=edp(Math.max(0,d.otratio-0.10),2);
   const Wm=1-d.wmraw;
   X.push(hrc([d.ut,d.et,d.rt,Mt,Ot,Wm],[0.25,0.25,0.15,0.10,0.15,0.10]));}
  // P8
  {const d=p[7];
-  const Ga=bci(r5(d.ga*d.tot_task),d.tot_task);
-  const Gc=bci(r5(d.gc*d.tot_goal),d.tot_goal);
+  const Ga=bci(d.ga*d.tot_task,d.tot_task);
+  const Gc=bci(d.gc*d.tot_goal,d.tot_goal);
   X.push(hrc([Ga,Gc,d.st,d.pv,d.vi],[0.25,0.30,0.15,0.15,0.15]));}
  // P9
  {const d=p[8];
@@ -663,9 +671,9 @@ function computeCore(){
   X.push(Ng*Ccit);}
  // P11
  {const d=p[10];
-  const At=bci(r5(d.at*d.tot_days),d.tot_days);
-  const Pu=bci(r5(d.pu*d.tot_days),d.tot_days);
-  const Ua=1-bci(r5(d.uaraw*d.tot_days),d.tot_days);
+  const At=bci(d.at*d.tot_days,d.tot_days);
+  const Pu=bci(d.pu*d.tot_days,d.tot_days);
+  const Ua=inverse(bci(d.uaraw*d.tot_days,d.tot_days));
   const Bn=1-d.bn;
   const Wl=gaussian_penalty(d.wlratio,1.0,0.20);
   const Lv=gaussian_penalty(d.lvratio,d.lvtarget,0.15);
@@ -673,8 +681,8 @@ function computeCore(){
  // P12
  {const d=p[11];
   const Cfb=ln_norm(d.cfbcount,10);
-  const Ret=bci(r5(d.ret*d.tot_acc),d.tot_acc);
-  const Rev=Math.min(d.revattributed/d.revtarget,1.2)/1.2;
+  const Ret=bci(d.ret*d.tot_acc,d.tot_acc);
+  const Rev=ratio(d.revattributed,d.revtarget,1.2);
   const Nc=Math.max(0,1-0.15*d.nccount);
   const Si=hrc([d.csat,Cfb,Ret,Rev,d.re],[0.25,0.15,0.20,0.20,0.20]);
   X.push(Nc*Si);}
@@ -688,16 +696,16 @@ function computeDomain(){
  const D=domain;
  if(role==='sales'){
   let d=D[0];
-  const pipeline=Math.min(d.pv/d.pvtarget,1.2)/1.2;
+  const pipeline=ratio(d.pv,d.pvtarget,1.2);
   const conv=bci(d.lconv,d.lworked);
   const dealcount=ln_norm(d.dclosed,20);
-  const dealsize=Math.min(d.avgdeal/d.avgdealbench,1.3)/1.3;
+  const dealsize=ratio(d.avgdeal,d.avgdealbench,1.3);
   const cyc=edp(Math.max(0,d.scdays-d.scdaysbench),0.05);
-  const upsell=Math.min(d.uprev/Math.max(d.baserev,1),1);
+  const upsell=ratio(d.uprev,d.baserev);
   const churn=Math.max(0,1-0.25*d.achurn);
   const fc=1-Math.min(Math.abs(d.fcsub-d.fcactual)/Math.max(d.fcactual,1),1);
-  const quota=Math.min(d.quotaach/Math.max(d.quota,1),1.3)/1.3;
-  const logos=Math.min(d.newlogos/Math.max(d.newlogotgt,1),1.2)/1.2;
+  const quota=ratio(d.quotaach,d.quota,1.3);
+  const logos=ratio(d.newlogos,d.newlogotgt,1.2);
   const disc=Math.min(d.discbench/Math.max(d.discavg,0.1),1.3)/1.3;
   const conc=edp(d.revconc,2);
   const my=bci(d.mydeals,d.totaldeals);
@@ -706,20 +714,20 @@ function computeDomain(){
     [0.10,0.09,0.06,0.07,0.06,0.06,0.06,0.07,0.10,0.06,0.05,0.04,0.05,0.05,0.04,0.04]);
   d=D[1];
   const crm=bci(d.crmcorr,d.crmtotal);
-  const act=Math.min(d.callsmade/Math.max(d.callstgt,1),1.2)/1.2;
+  const act=ratio(d.callsmade,d.callstgt,1.2);
   const disc2=bci(d.discdoc,d.disctotal);
   const lostErr=Math.max(0,1-0.20*d.dlostrerr);
   const cintel=ln_norm(d.cintel,8);
   const X14=hrc([crm,act,d.propqual/5,disc2,lostErr,d.stageupd,d.fucomp,d.handoff,cintel,d.tpadh,d.qtacc],
     [0.12,0.10,0.10,0.10,0.08,0.08,0.10,0.08,0.06,0.08,0.10]);
   d=D[2];
-  const exec=Math.min(d.execcon/Math.max(d.execcontgt,1),1);
+  const exec=ratio(d.execcon,d.execcontgt);
   const ref=ln_norm(d.refgen,6);
   const nps=Math.min(Math.max(d.nps,0)/100,1);
   const partner=ln_norm(d.partdeals,5);
   const ev=bci(d.evleadconv,d.evleadtot);
   const tl=ln_norm(d.tlcontrib,5);
-  const exp=Math.min(d.expplan/Math.max(d.expplantgt,1),1);
+  const exp=ratio(d.expplan,d.expplantgt);
   const X15=hrc([exec,ref,nps,d.custeng,d.stracov,partner,ev,tl,d.chupd,exp],
     [0.10,0.10,0.12,0.12,0.12,0.08,0.10,0.06,0.10,0.10]);
   return [X13,X14,X15];
@@ -730,20 +738,20 @@ function computeDomain(){
   const bud=edp(Math.abs(d.actspend-d.budget)/Math.max(d.budget,1),4);
   const spi=Math.min(d.spi,1.2)/1.2, cpi=Math.min(d.cpi,1.2)/1.2;
   const ms=bci(d.mshit,d.mstotal);
-  const riskq=d.riskearly/Math.max(d.risktotal,1);
+  const riskq=ratio(d.riskearly,d.risktotal);
   const chg=edp(d.chgreq/Math.max(d.origscope,1),2);
-  const dep=1-Math.min(d.blkdays/Math.max(d.projdays,1),1);
+  const dep=inverse(ratio(d.blkdays,d.projdays));
   const defect=edp(d.defects/Math.max(d.deldel,1),1.5);
   const rework=Math.max(0,1-0.20*d.rework);
   const acc=bci(d.accmet,d.acctotal);
-  const vel=gaussian_penalty(d.veltrend,1.0,0.20);
+  const vel=gaussian_penalty(Math.min(d.veltrend,1),1.0,0.20) /* only getting slower costs points */;
   const td=Math.max(0,1-0.15*Math.max(0,d.tdadded-d.tdresolved));
   const X13=hrc([scope,bud,spi,cpi,ms,riskq,d.stksat/5,chg,dep,defect,rework,acc,vel,td,d.intpass,d.deplsucc],
     [0.08,0.08,0.08,0.07,0.08,0.07,0.07,0.06,0.05,0.06,0.05,0.06,0.05,0.04,0.05,0.05]);
   d=D[1];
   const sa=bci(d.srpacc,d.srptotal);
   const ir=bci(d.issressla,d.issres);
-  const docs=d.docscomp/Math.max(d.docstotal,1);
+  const docs=ratio(d.docscomp,d.docstotal);
   const retros=ln_norm(d.retroheld,6);
   const ru=gaussian_penalty(d.resutil,d.resutiltgt,0.15);
   const gov=bci(d.govheld,d.govreq);
@@ -751,7 +759,7 @@ function computeDomain(){
   const X14=hrc([sa,ir,docs,retros,ru,gov,d.auditcomp,d.tooladopt,escr],
     [0.15,0.15,0.10,0.08,0.12,0.10,0.10,0.10,0.10]);
   d=D[2];
-  const vc=1-bci(d.vendiss,d.vendtotal);
+  const vc=inverse(bci(d.vendiss,d.vendtotal));
   const ce=Math.max(0,1-0.25*d.cliesc);
   const dm=bci(d.ctdepmgd,d.ctdeptot);
   const kt=ln_norm(d.ktsess,6);
@@ -767,25 +775,25 @@ function computeDomain(){
   const attr=edp(d.volleavers/Math.max(d.hcscope,1),5);
   const imob=ln_norm(d.intxfer,10);
   const ie=edp(Math.max(0,d.i2o-3.0),0.3);
-  const reg=1-(d.regattrn/Math.max(d.totvollv,1));
-  const et=Math.max(0,1-0.30*d.earlyturn);
+  const reg=1-(ratio(d.regattrn,d.totvollv)??0);
+  const et=d.tothires>0?edp(d.earlyturn/d.tothires,5):null;
   const X13=hrc([ttf,oa,d.qoh90/5,attr,imob,d.divscore,d.srceff,d.candexp/5,d.hmsat/5,reg,d.wfplacc,d.offcomp,ie,et],
     [0.09,0.08,0.10,0.10,0.06,0.05,0.06,0.06,0.07,0.08,0.07,0.06,0.05,0.07]);
   d=D[1];
   const cr=bci(d.ercasessla,d.ercasestot);
-  const tr=Math.min(d.trndel/Math.max(d.trnplan,1),1);
+  const tr=ratio(d.trndel,d.trnplan);
   const engd=0.5+0.5*Math.tanh(3*(d.engcurr-d.engprior));
   const gr=edp(d.formgriev,0.3);
   const au=Math.max(0,1-0.30*d.auditfind);
   const X14=hrc([cr,d.polcomp,tr,engd,gr,d.hrbpsat/5,d.payacc,d.benenroll,d.comptrn,au,d.hrisacc,d.onbcomp,d.exitint],
     [0.10,0.08,0.07,0.09,0.08,0.08,0.08,0.06,0.08,0.07,0.07,0.07,0.07]);
   d=D[2];
-  const enps=Math.min(Math.max(d.enps,0)/100,1);
-  const dei=Math.min(d.deicomp/Math.max(d.deiplan,1),1);
+  const enps=ratio(d.enps,d.enpsbench,1.3);
+  const dei=ratio(d.deicomp,d.deiplan);
   const co=ln_norm(d.mgrcoach,12);
   const resp=edp(Math.max(0,d.hrresp-d.hrrespsla),0.1);
   const mob=Math.min(d.intmob/0.20,1);
-  const pip=bci(r5(d.pipsucc*d.piptot),d.piptot);
+  const pip=bci(d.pipsucc*d.piptot,d.piptot);
   const X15=hrc([enps,d.succcov,dei,co,resp,d.cultpart,d.welluptk,mob,d.talrev,pip,d.recoguse],
     [0.10,0.10,0.08,0.08,0.08,0.08,0.06,0.08,0.10,0.10,0.14]);
   return [X13,X14,X15];
@@ -806,13 +814,13 @@ function computeDomain(){
   const ap=bci(d.apinterm,d.aptotal), ar=bci(d.arinterm,d.artotal);
   const dup=Math.max(0,1-0.50*d.duppay);
   const di=bci(d.dichkpass,d.dichktot);
-  const fraud=d.fraudflag/Math.max(d.fraudact,1);
+  const fraud=ratio(d.fraudflag,d.fraudact);
   const X14=hrc([sox,ap,ar,dup,d.finpoladh,di,d.sodcomp,d.accrev,d.vmauth,d.bnkrec,d.woauth,fraud],
     [0.12,0.10,0.10,0.10,0.08,0.10,0.08,0.06,0.06,0.06,0.06,0.08]);
   d=D[2];
   const qr=edp(Math.max(0,d.qreshrs-d.qressla),0.1);
   const pi=ln_norm(d.procimp,6), au=ln_norm(d.autoinit,4);
-  const sav=Math.min(d.costsav/Math.max(d.costsavtgt,1),1.2)/1.2;
+  const sav=ratio(d.costsav,d.costsavtgt,1.2);
   const tr=ln_norm(d.trnsess,5);
   const X15=hrc([d.bpsat/5,qr,pi,au,sav,tr,d.dashadopt,d.sysup,d.doccurr],
     [0.15,0.12,0.12,0.10,0.12,0.08,0.10,0.10,0.11]);
@@ -822,14 +830,14 @@ function computeDomain(){
   let d=D[0];
   const td=0.5+0.5*Math.tanh(4*(d.tmavg-d.tmavgprior));
   const attr=edp(d.voldep/Math.max(d.tmsize,1),6);
-  const promo=ln_norm(d.tmpromo,Math.max(1,r5(d.tmsize*0.3)));
-  const succ=d.keysucc/Math.max(d.keytot,1);
+  const promo=ln_norm(d.tmpromo,Math.max(d.tmsize*0.3,1));
+  const succ=ratio(d.keysucc,d.keytot);
   const pip=bci(d.pipimp,d.piptot);
   const o2o=bci(d.o2oheld,d.o2osched);
-  const th=Math.min(d.trnhrs/Math.max(d.trnhrstgt,1),1);
-  const cp=d.carplan/Math.max(d.carplantgt,1);
+  const th=ratio(d.trnhrs,d.trnhrstgt);
+  const cp=ratio(d.carplan,d.carplantgt);
   const ramp=edp(Math.max(0,d.rampdays-d.ramptgt),0.05);
-  const sg=d.skgclosed/Math.max(d.skgtot,1);
+  const sg=ratio(d.skgclosed,d.skgtot);
   const X13=hrc([d.tmavg,td,attr,promo,succ,pip,o2o,th,d.hpret,d.tmeng/5,cp,ramp,d.revcomp,sg],
     [0.10,0.10,0.08,0.06,0.06,0.06,0.08,0.06,0.08,0.08,0.06,0.05,0.06,0.07]);
   d=D[1];
@@ -842,8 +850,8 @@ function computeDomain(){
   const X14=hrc([hc,bud,cf,d.upfb/5,dec,mt,d.slamet,d.capacc,d.proccomp,inc,d.delgeff],
     [0.10,0.08,0.10,0.14,0.06,0.06,0.10,0.08,0.08,0.10,0.10]);
   d=D[2];
-  const rec=Math.min(d.recogfreq/Math.max(d.recogtgt,1),1);
-  const strat=Math.min(d.stratinit/Math.max(d.stratinittgt,1),1);
+  const rec=ratio(d.recogfreq,d.recogtgt);
+  const strat=ratio(d.stratinit,d.stratinittgt);
   const inn=ln_norm(d.innovideas,10);
   const X15=hrc([d.tmdei,d.psysafe/5,rec,d.confres,d.chgadopt,strat,inn,d.fbloop,d.wleq],
     [0.10,0.14,0.10,0.10,0.10,0.10,0.10,0.14,0.12]);
@@ -856,30 +864,30 @@ function computeDomain(){
   const cv=edp(Math.max(0,(d.actvendspend-d.contrvendcost)/Math.max(d.contrvendcost,1)),4);
   const ren=bci(d.renfav,d.rentot);
   const inc=Math.max(0,1-0.20*d.vendinc);
-  const sav=Math.min(d.savdel/Math.max(d.savtgt,1),1.3)/1.3;
-  const div=Math.min(d.divspend/Math.max(d.divspendtgt,0.01),1);
-  const backup=d.critcatcov/Math.max(d.critcattot,1);
+  const sav=ratio(d.savdel,d.savtgt,1.3);
+  const div=ratio(d.divspend,d.divspendtgt);
+  const backup=ratio(d.critcatcov,d.critcattot);
   const innov=ln_norm(d.vendinnov,5);
-  const cons=Math.min(d.vendcons/Math.max(d.vendconstgt,1),1);
-  const pay=Math.min(d.paytermopt/Math.max(d.paytermtgt,1),1);
+  const cons=ratio(d.vendcons,d.vendconstgt);
+  const pay=ratio(d.paytermopt,d.paytermtgt);
   const tco=Math.min(d.tcored/0.10,1);
   const X13=hrc([sla,cv,ren,inc,sav,div,backup,d.vendqual,d.venddelot,innov,cons,pay,tco],
     [0.12,0.08,0.08,0.08,0.10,0.05,0.07,0.08,0.08,0.06,0.06,0.06,0.08]);
   d=D[1];
-  const cc=d.spundcontr/Math.max(d.totspend,1);
+  const cc=ratio(d.spundcontr,d.totspend);
   const rfp=bci(d.rfpcomp,d.rfptot);
-  const dd=d.venddd/Math.max(d.vendact,1);
+  const dd=ratio(d.venddd,d.vendact);
   const po=bci(d.purchpo,d.purchtot);
   const inv=edp(Math.max(0,d.invapprdays-d.invapprtgt),0.3);
-  const rr=d.vendriskass/Math.max(d.vendrisktot,1);
+  const rr=ratio(d.vendriskass,d.vendrisktot);
   const mav=edp(d.mavspend,8);
   const onb=edp(Math.max(0,d.supponbdays-d.supponbtgt),0.1);
   const X14=hrc([cc,rfp,dd,po,inv,rr,mav,d.contrexpmgd,onb,d.sustcomp,d.inscert],
     [0.12,0.10,0.08,0.10,0.08,0.08,0.10,0.08,0.06,0.10,0.10]);
   d=D[2];
   const esc=bci(d.vendescres,d.vendesctot);
-  const mi=Math.min(d.mktintel/Math.max(d.mktinteltgt,1),1);
-  const dev=Math.min(d.venddevplan/Math.max(d.venddevtgt,1),1);
+  const mi=ratio(d.mktintel,d.mktinteltgt);
+  const dev=ratio(d.venddevplan,d.venddevtgt);
   const cfs=ln_norm(d.cfsrcproj,5);
   const X15=hrc([d.vendsat/5,d.stratrev,esc,mi,d.stksat/5,dev,d.catstrat,cfs,d.legalcollab,d.earlyeng],
     [0.12,0.10,0.10,0.08,0.12,0.08,0.10,0.08,0.10,0.12]);
@@ -900,9 +908,9 @@ function getDomainConfig(r){
  if(r==='accounts')return{cw:0.62,dw:{12:0.16,13:0.12,14:0.10},
    ex:{'12,13':0.020,'14,1':0.012,'12,2':0.010},ov:{1:0.120}};
  if(r==='teammanager')return{cw:0.68,dw:{12:0.13,13:0.10,14:0.09},
-   ex:{'12,13':0.030,'12,14':0.015,'13,12':-0.020,'14,9':0.012},ov:{8:0.090}};
+   ex:{'12,13':0.010,'12,14':0.015,'14,9':0.012},ov:{8:0.090}};
  return{cw:0.72,dw:{12:0.12,13:0.09,14:0.07},
-   ex:{'12,14':0.020,'13,12':-0.015,'14,3':0.010,'12,13':0.012},ov:{}};
+   ex:{'12,14':0.020,'14,3':0.010,'12,13':-0.003},ov:{}};
 }
 function sigmoid_transform(x,x0=0.50,k=8.0){return 1/(1+Math.exp(-k*(x-x0)));}
 function mu(S,a,aij){
@@ -949,13 +957,13 @@ function computeAll(){
  const a={...base_a};
  for(const k in cfg.dw) a[k]=cfg.dw[k];
 
- const baseInter={'0,1':0.025,'0,2':0.020,'4,2':0.015,'1,6':0.015,'4,5':0.015,
-   '7,11':0.020,'8,9':0.010,'0,6':-0.010,'3,8':-0.010,'2,10':-0.010,'5,4':-0.005};
+ const baseInter={'0,1':0.025,'0,2':0.020,'4,2':0.015,'1,6':0.015,'4,5':0.010,
+   '7,11':0.020,'8,9':0.010,'0,6':-0.010,'3,8':-0.010,'2,10':-0.010};
  const aij={};
  for(const k in baseInter) aij[k]=baseInter[k]*cfg.cw;
  for(const k in cfg.ex) aij[k]=cfg.ex[k];
 
- const G=gatesState.reduce((g,h)=>g*(h==='t'?0:1),1);
+ const G=gatesState.reduce((g,h)=>g*(h==='f'?1:0),1);
  const M=modsState.reduce((m,x)=>m*x,1);
  const Cmu=choquet(Xfinal,a,aij);
  const muN=mu(new Set([...Array(15).keys()]),a,aij);
@@ -975,15 +983,15 @@ function computeAll(){
    ============================================================ */
 const FACTORS=[
   {name:"Delivery", ask:"Do they get work done, on time and right?", fields:[
-    ["tc","Tasks finished on time","Share of all tasks.","r"],["tvnum","Tasks finished","","n"],["tvbench","Normal number for the role","What you would expect.","n"],
-    ["dd","Deliverables on time","Share of all deliverables.","r"],["tot_del","Deliverables in total","","n"],["adraw","Average days late","Lower is better.","n"],
-    ["pr","Urgent work on time","Share of high-priority tasks.","r"],["escraw","Work that had to be escalated","Share of tasks. Lower is better.","r"],["rwraw","Work that had to be redone","Share of tasks. Lower is better.","r"]]},
+    ["tc","Tasks finished on time","Share of the finished tasks.","r"],["tvnum","Tasks finished","","n"],["tvbench","Normal number for the role","What you would expect.","n"],
+    ["dd","Deliverables on time","Share of all deliverables.","r"],["tot_del","Deliverables in total","0 if there were none.","n"],["adraw","Average days late","Lower is better.","n"],
+    ["pr","Urgent work on time","Share of high-priority tasks.","r"],["tot_hp","Urgent tasks in total","0 if there were none.","n"],["escraw","Work that had to be escalated","Share of tasks. Lower is better.","r"],["rwraw","Work that had to be redone","Share of tasks. Lower is better.","r"]]},
   {name:"Quality", ask:"How good is the work they produce?", fields:[
-    ["qa","Quality rating","From reviews.","r"],["fa","Accepted the first time","Share of submissions.","r"],["tot_sub","Submissions in total","","n"],
+    ["qa","Quality rating","From reviews.","r"],["fa","Accepted the first time","Share of submissions.","r"],["tot_sub","Submissions in total","0 if there were none.","n"],
     ["drraw","Defects per deliverable","On average. Lower is better.","n"],["cs","Follows the standards","","r"],["dt","Thoroughness","","r"],["cr","Creativity","","r"]]},
   {name:"Reliability", ask:"Can you count on them, month after month?", fields:[
     ["cvsigma","Swings from month to month","0 is steady, 0.5 is wild. Lower is better.","n"],["dp","Manager's trust","","r"],["fs","Commitments kept","Share of all commitments.","r"],
-    ["tot_com","Commitments in total","","n"],["av","There when it was critical","Share of critical periods.","r"],["tot_cri","Critical periods in total","","n"],
+    ["tot_com","Commitments in total","0 if there were none.","n"],["av","There when it was critical","Share of critical periods.","r"],["tot_cri","Critical periods in total","0 if there were none.","n"],
     ["pmest","Days they estimated","For a typical piece of work.","n"],["pmactual","Days it really took","","n"]]},
   {name:"Teamwork", ask:"How well do they work with others?", fields:[
     ["tc4","Adds to the team's goals","","r"],["cm","Clear communication","","r"],["rsphours","Hours to answer","On average. Lower is better.","n"],
@@ -997,10 +1005,10 @@ const FACTORS=[
     ["fp","Acts on feedback","","r"],["lr","Speed of learning","","r"],["vrroles","Roles they can do","Counts up to 3.","n"]]},
   {name:"Efficiency", ask:"Do they use time and resources well?", fields:[
     ["ut","Share of time used well","","r"],["et","Output for the effort","","r"],["rt","Care with resources","","r"],
-    ["tot_meet","Meetings in total","","n"],["mt","Meetings that were useful","Share of meetings.","r"],["otratio","Overtime","0.10 is 10% extra, which is fine. More costs points.","n"],
+    ["tot_meet","Meetings in total","0 if there were none.","n"],["mt","Meetings that were useful","Share of meetings.","r"],["otratio","Overtime","0.10 is 10% extra, which is fine. More costs points.","n"],
     ["wmraw","Time wasted","Share of time. Lower is better.","r"]]},
   {name:"Goals", ask:"Does their work move the company forward?", fields:[
-    ["ga","Tasks linked to company goals","Share of all tasks.","r"],["tot_task","Tasks in total","","n"],["tot_goal","Goals in total","","n"],
+    ["ga","Tasks linked to company goals","Share of all tasks.","r"],["tot_task","Tasks in total","","n"],["tot_goal","Goals in total","0 if there were none.","n"],
     ["gc","Goals met","Share of their goals.","r"],["st","Understands the strategy","","r"],["pv","Puts first things first","","r"],["vi","Visible impact","","r"]]},
   {name:"Leadership", ask:"Do they make the people around them better?", fields:[
     ["mncount","People they mentor","","n"],["inf","Influence","","r"],["de","Delegates well","","r"],
@@ -1013,8 +1021,8 @@ const FACTORS=[
     ["bn","Risk of burnout","Lower is better.","r"],["wlratio","Workload","1 is just right. Both more and less cost points.","n"],["tot_days","Working days in total","","n"],
     ["lvratio","Leave taken","Share of days.","r"],["lvtarget","Leave they should take","Share of days. Closest is best.","r"]]},
   {name:"Clients", ask:"What did clients get out of their work?", fields:[
-    ["csat","Client satisfaction","","r"],["cfbcount","Pieces of praise","","n"],["tot_acc","Client accounts in total","","n"],
-    ["ret","Clients who stayed","Share of accounts.","r"],["revattributed","Revenue they brought in","","money"],["revtarget","Revenue target","","money"],
+    ["csat","Client satisfaction","","r"],["cfbcount","Pieces of praise","","n"],["tot_acc","Client accounts in total","0 if they have none.","n"],
+    ["ret","Clients who stayed","Share of accounts.","r"],["revattributed","Revenue they brought in","","money"],["revtarget","Revenue target","0 if there is none.","money"],
     ["nccount","Bad client moments","Each one costs 15%.","n"],["re","Builds relationships","","r"]]}
 ];
 const RULES=[
@@ -1051,7 +1059,7 @@ const ROLES={
     ["delscope","Deliverables within scope","Out of the total below.","n"],["deltotal","Deliverables in total","","n"],["actspend","Money spent","Closest to the budget is best.","money"],["budget","Budget","","money"],["spi","Speed against the plan","1 is on schedule, more is ahead.","n"],["cpi","Cost against the plan","1 is on budget, more is cheaper.","n"],
     ["mshit","Milestones hit on time","","n"],["mstotal","Milestones in total","","n"],["riskearly","Risks seen early","","n"],["risktotal","Risks that came true","","n"],["stksat","Stakeholder satisfaction","Out of 5.","n"],["chgreq","Change requests",LOW,"n"],["origscope","Items in the first scope","","n"],
     ["blkdays","Days blocked by others",LOW,"n"],["projdays","Days of the project","","n"],["defects","Defects at delivery",LOW,"n"],["deldel","Deliverables handed over","","n"],["rework","Items to redo afterwards","Each one costs 20% of this answer.","n"],
-    ["accmet","Deliverables accepted","","n"],["acctotal","Deliverables to accept","","n"],["veltrend","Speed of the team against its average","1 is steady, and scores best.","n"],["tdadded","Shortcuts added to the code",LOW,"n"],["tdresolved","Shortcuts cleaned up","","n"],["intpass","Integration tests that pass","Share of tests.","r"],["deplsucc","Releases without a rollback","Share of releases.","r"]]},
+    ["accmet","Deliverables accepted","","n"],["acctotal","Deliverables to accept","","n"],["veltrend","Speed of the team against its average","1 is steady. Only getting slower costs points.","n"],["tdadded","Shortcuts added to the code",LOW,"n"],["tdresolved","Shortcuts cleaned up","","n"],["intpass","Integration tests that pass","Share of tests.","r"],["deplsucc","Releases without a rollback","Share of releases.","r"]]},
   {name:"Governance", ask:"Is the project run in the open, and by the rules?", fields:[
     ["srpacc","Status reports that were right","","n"],["srptotal","Status reports in total","","n"],["issres","Issues solved","","n"],["issressla","Issues solved in time","Out of the solved ones.","n"],["docscomp","Documents finished","","n"],["docstotal","Documents needed","","n"],["retroheld","Look-back meetings held","Counts up to 6.","n"],
     ["resutil","Use of the team's time","Closest to the target is best.","r"],["resutiltgt",TARGET+" for the team's time","","r"],["govheld","Steering meetings held","","n"],["govreq","Steering meetings needed","","n"],["auditcomp","Passes audits","","r"],["tooladopt","Team uses the project tools","Share of the team.","r"],
@@ -1063,12 +1071,12 @@ const ROLES={
   {name:"Hiring", ask:"Do they hire the right people, and fast enough?", fields:[
     ["ttf","Days to fill a job","On average. "+LOW,"n"],["ttfbench",TARGET+" for days to fill","","n"],["offacc","Offers accepted","","n"],["offmade","Offers made","","n"],["qoh90","New hires after 90 days","Their rating, out of 5.","n"],["volleavers","People who left by choice",LOW,"n"],["hcscope","People they look after","","n"],
     ["intxfer","Moves inside the company","Counts up to 10.","n"],["divscore","Diversity","By the company's own measure.","r"],["srceff","Hires they went out and found","Share of hires.","r"],["candexp","How candidates rate it","Out of 5.","n"],["hmsat","How hiring managers rate it","Out of 5.","n"],
-    ["regattrn","Top people who left",LOW,"n"],["totvollv","Everyone who left by choice","","n"],["wfplacc","Headcount plan holds","1 means plan and need matched.","r"],["offcomp","Offers at market level or above","Share of offers.","r"],["i2o","Interviews for each offer","Up to 3 is fine. More costs points.","n"],["earlyturn","Hires who left within 6 months","Each one costs 30% of this answer.","n"],["tothires","Hires in total","","n"]]},
+    ["regattrn","Top people who left",LOW,"n"],["totvollv","Everyone who left by choice","","n"],["wfplacc","Headcount plan holds","1 means plan and need matched.","r"],["offcomp","Offers at market level or above","Share of offers.","r"],["i2o","Interviews for each offer","Up to 3 is fine. More costs points.","n"],["earlyturn","Hires who left within 6 months","Counted as a share of the hires. "+LOW,"n"],["tothires","Hires in total","0 if there were none.","n"]]},
   {name:"HR operations", ask:"Does daily HR work run smoothly and by the rules?", fields:[
     ["ercasessla","Employee cases solved in time","","n"],["ercasestot","Employee cases in total","","n"],["polcomp","Policies are followed","Share of the company.","r"],["trndel","Trainings held","","n"],["trnplan","Trainings planned","","n"],["engcurr","Engagement now","Out of 5.","n"],["engprior","Engagement last time","Out of 5.","n"],["formgriev","Formal complaints per 100 people",LOW,"n"],
     ["hrbpsat","How managers rate HR","Out of 5.","n"],["payacc","Payroll without errors","Share of payroll runs.","r"],["benenroll","People signed up for benefits","Share of those who can.","r"],["comptrn","Required training finished","","r"],["auditfind","Findings in audits","Each one costs 30% of this answer.","n"],["hrisacc","Employee records are right","","r"],["onbcomp","New hires fully onboarded","Share of new hires.","r"],["exitint","Exit interviews held","Share of leavers.","r"]]},
   {name:"People", ask:"Do they build a place where people want to stay?", fields:[
-    ["enps","Employee net promoter score","From -100 to 100. Below 0 counts as 0.","n"],["enpsbench","Usual score elsewhere","","n"],["succcov","Key roles with a successor","Share of key roles.","r"],["deicomp","Inclusion projects finished","","n"],["deiplan","Inclusion projects planned","","n"],["mgrcoach","Coaching sessions for managers","Counts up to 12.","n"],
+    ["enps","Employee net promoter score","From -100 to 100. Below 0 counts as 0.","n"],["enpsbench","Usual score elsewhere","The score above is measured against it.","n"],["succcov","Key roles with a successor","Share of key roles.","r"],["deicomp","Inclusion projects finished","","n"],["deiplan","Inclusion projects planned","","n"],["mgrcoach","Coaching sessions for managers","Counts up to 12.","n"],
     ["hrresp","Hours to answer employees","On average. "+LOW,"n"],["hrrespsla","Hours allowed for it","","n"],["cultpart","People who answer culture surveys","","r"],["welluptk","People who use wellness offers","","r"],["intmob","Jobs filled from inside","Share of jobs. Counts up to 0.20.","r"],["talrev","Talent reviews done","Share of people.","r"],
     ["pipsucc","Improvement plans that worked","Share of plans.","r"],["piptot","Improvement plans in total","","n"],["recoguse","Managers who use recognition tools","","r"]]}]},
  accounts:{name:"Accounts", ask:"How well is someone doing in accounts?", at:"in accounts", add:[
@@ -1079,7 +1087,7 @@ const ROLES={
   {name:"Controls", ask:"Is the money well protected?", fields:[
     ["soxexc","Breaks in the controls","Each one costs 30% of this answer.","n"],["apinterm","Bills paid within the terms","","n"],["aptotal","Bills in total","","n"],["arinterm","Customer payments in on time","","n"],["artotal","Customer payments in total","","n"],["duppay","Bills paid twice","Each one costs 50% of this answer.","n"],["finpoladh","Follows the finance policy","","r"],
     ["dichkpass","Data checks passed","","n"],["dichktot","Data checks in total","","n"],["sodcomp","No one approves their own work","Share of cases.","r"],["accrev","System access reviewed","Share of reviews done.","r"],["vmauth","Vendor changes approved","Share of changes.","r"],["bnkrec","Bank reconciliations on time","","r"],["woauth","Write-offs approved","Share of write-offs.","r"],
-    ["fraudflag","Signs of fraud they spotted","","n"],["fraudact","Signs of fraud there were","","n"]]},
+    ["fraudflag","Signs of fraud they spotted","","n"],["fraudact","Signs of fraud there were","0 if there were none.","n"]]},
   {name:"Service", ask:"Do they help the business, and keep improving?", fields:[
     ["bpsat","How the business rates them","Out of 5.","n"],["qreshrs","Hours to answer a question",LOW,"n"],["qressla","Hours allowed for it","","n"],["procimp","Processes improved","Counts up to 6.","n"],["autoinit","Tasks automated","Counts up to 4.","n"],["costsav","Savings found","","money"],["costsavtgt",TARGET+" for savings","","money"],
     ["trnsess","Finance trainings for others","Counts up to 5.","n"],["dashadopt","People who use the dashboards","","r"],["sysup","Finance system is up","Share of the time.","r"],["doccurr","Written procedures up to date","Share of documents.","r"]]}]},
@@ -1098,7 +1106,7 @@ const ROLES={
   {name:"Vendors", ask:"Do vendors deliver good work at a good price?", fields:[
     ["slasmet","Service targets the vendors met","","n"],["slastot","Service targets in total","","n"],["actvendspend","Money paid to vendors","","money"],["contrvendcost","Money agreed in contracts","","money"],["renfav","Contracts renewed on good terms","","n"],["rentot","Contracts renewed in total","","n"],["vendinc","Incidents caused by vendors","Each one costs 20% of this answer.","n"],
     ["savdel","Savings reached","","money"],["savtgt",TARGET+" for savings","","money"],["divspend","Spent with small or diverse vendors","Share of spending.","r"],["divspendtgt",TARGET+" for that share","","r"],["critcatcov","Critical areas with a backup vendor","","n"],["critcattot","Critical areas in total","","n"],["vendqual","Quality of the vendors' work","","r"],["venddelot","Vendor deliveries on time","","r"],
-    ["contrvalmgd","Value of the contracts they manage","","money"],["vendinnov","New ideas built with vendors","Counts up to 5.","n"],["vendcons","Vendors merged into fewer","","n"],["vendconstgt",TARGET+" for that","","n"],["paytermopt","Extra days to pay","","n"],["paytermtgt",TARGET+" for extra days","","n"],["tcored","Total cost cut","Share of the cost. Counts up to 0.10.","r"]]},
+    ["vendinnov","New ideas built with vendors","Counts up to 5.","n"],["vendcons","Vendors merged into fewer","","n"],["vendconstgt",TARGET+" for that","","n"],["paytermopt","Extra days to pay","","n"],["paytermtgt",TARGET+" for extra days","","n"],["tcored","Total cost cut","Share of the cost. Counts up to 0.10.","r"]]},
   {name:"Buying", ask:"Is every purchase made by the rules?", fields:[
     ["spundcontr","Spending under a contract","","money"],["totspend","Spending in total","","money"],["rfpcomp","Tenders run by the rules","","n"],["rfptot","Tenders in total","","n"],["venddd","Vendors that were checked","","n"],["vendact","Vendors in use","","n"],["purchpo","Purchases with an order","","n"],["purchtot","Purchases in total","","n"],
     ["invapprdays","Days to approve an invoice",LOW,"n"],["invapprtgt",TARGET+" for those days","","n"],["vendriskass","Vendors with a risk check","","n"],["vendrisktot","Vendors that need one","","n"],["mavspend","Spending outside the rules","Share of spending. "+LOW,"r"],["contrexpmgd","Contracts handled before they end","","r"],
@@ -1157,7 +1165,7 @@ return {
   randomize, summary,
   steps:{cvsigma:0.01,wlratio:0.05,adraw:0.5,drraw:0.1,rsphours:0.5,pmest:0.5,pmactual:0.5,spi:0.05,cpi:0.05,veltrend:0.05,stksat:0.1,propqual:0.1,tmsat:0.1,qoh90:0.1,candexp:0.1,hmsat:0.1,engcurr:0.1,engprior:0.1,hrbpsat:0.1,bpsat:0.1,tmeng:0.1,upfb:0.1,psysafe:0.1,vendsat:0.1,i2o:0.5,escrespdays:0.5,escsla:0.5,decdays:0.5,decdaysbench:0.5,incresp:0.5,increspsla:0.5,discavg:0.5,discbench:0.5},
   file:"employee-scenario.json", save:()=>JSON.stringify({role,core,domain,gates:gatesState,modifiers:modsState},null,2),
-  load:text=>{ const s=JSON.parse(text); if(s.role&&!ROLES[s.role]) throw new Error("unknown role"); if(s.role) role=s.role; if(s.core) core=s.core; if(s.domain) domain=s.domain; if(s.gates) gatesState=s.gates; if(s.modifiers) modsState=s.modifiers; },
+  load:text=>{ const s=JSON.parse(text); if(s.role&&!ROLES[s.role]) throw new Error("unknown role"); if(s.role) role=s.role; if(s.core) core=CORE_SAMPLE.map((d,i)=>({...d,...s.core[i]})); if(s.domain) domain=DOMAIN_SAMPLE[role].map((d,i)=>({...d,...s.domain[i]})); if(s.gates) gatesState=s.gates; if(s.modifiers) modsState=s.modifiers; },
   pairs:{plus:["Delivery","Quality"], minus:["Delivery","Efficiency"]},
   formula:"choquet",
   built:["Each of the fifteen factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart. A factor under 0.50 pulls the whole score down.","blend"],
@@ -1550,10 +1558,10 @@ const App={
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
   /* three of the tools come in two versions */
   versions:{
-    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:84,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
           ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
-    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
-              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
+    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:87,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
+              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"133 to 140",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
     project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
              ["project-simple","Simplified","Project_Score/simplified-project-score-console.html",{factors:6,more:", and a bonus",answers:43,rules:5,risks:0,score:"No ceiling"},"Six factors worth 130 points in all, and a bonus for size and long-term value on top."]]},
   link:([,,path])=>App.site+path,
@@ -1759,7 +1767,7 @@ function words(r){
   return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${weak}.`];
 }
 function notes(r){
-  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
+  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${r.months>2?"Last three months":"This quarter so far"}: ${num(r.quarter)} points, ${esc(r.standing.toLowerCase())}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
   return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
@@ -1768,7 +1776,7 @@ const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length=
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
-  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
+  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),"in total","end"); }
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
   if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
   return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,4),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");

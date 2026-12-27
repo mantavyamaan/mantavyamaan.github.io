@@ -614,7 +614,10 @@ function compute(){
   const monthly = pillarSum + bonus - directDed;        // EGS_period
   const cumulative = prevCumulative + monthly;          // EGS_current
 
-  return {perPillar, breakdown, bonus, directDed, monthly, cumulative, pillars};
+  const before = history.filter(h=>h.name===person).slice(-2);   // the two closed months before this one
+  const quarter = before.reduce((a,h)=>a+h.monthly_score,0) + monthly, months = before.length+1;
+
+  return {perPillar, breakdown, bonus, directDed, monthly, cumulative, quarter, months, pillars};
 }
 
 function monthlyBand(s){
@@ -624,6 +627,7 @@ function monthlyBand(s){
   if (s<=140) return "Exceptional month";
   return "Outstanding / rare month";
 }
+/* reads three months together, not the lifetime total */
 function quarterlyBand(s){
   if (s<=150) return "Developing";
   if (s<=260) return "Stable contributor";
@@ -708,7 +712,8 @@ function summary(){
   Object.entries(r.breakdown).forEach(([c,p])=>{ if(p!==0) lines.push(` ${c.padEnd(32)}${String(p).padStart(6)}`); });
   lines.push("".padEnd(44,'-'));
   lines.push(` ${"MONTHLY SCORE".padEnd(32)}${String(r.monthly).padStart(6)} -> ${monthlyBand(r.monthly)}`);
-  lines.push(` ${"CUMULATIVE SCORE".padEnd(32)}${String(r.cumulative).padStart(6)} -> ${quarterlyBand(r.cumulative)}`);
+  lines.push(` ${"QUARTER SO FAR".padEnd(32)}${String(r.quarter).padStart(6)} -> ${quarterlyBand(r.quarter)}`);
+  lines.push(` ${"CUMULATIVE SCORE".padEnd(32)}${String(r.cumulative).padStart(6)}`);
   return lines.join("\n");
 }
 loadSample();
@@ -721,7 +726,7 @@ return {
   read(){
     const r=compute(), ids=Object.keys(RADAR_CEIL), add=ids.map(id=>r.perPillar[id].score);
     return {score:r.monthly, G:1, M:1, x:add.map((s,i)=>s/RADAR_CEIL[ids[i]]), add:[...add, r.bonus-r.directDed], band:monthlyBand(r.monthly),
-      total:r.cumulative, before:prevCumulative, standing:quarterlyBand(r.cumulative), bonus:r.bonus, off:r.directDed};
+      total:r.cumulative, before:prevCumulative, quarter:r.quarter, months:r.months, standing:quarterlyBand(r.quarter), bonus:r.bonus, off:r.directDed};
   },
   who:{ roles:Object.entries(ROLES).map(([id,r])=>[id,r.label]),
     get name(){ return person; }, set name(v){ person=v; }, get role(){ return chosenRole; }, set role(v){ chosenRole=v; },
@@ -1125,10 +1130,10 @@ const App={
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
   /* three of the tools come in two versions */
   versions:{
-    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:84,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
           ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
-    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
-              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
+    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:87,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
+              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"133 to 140",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
     project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
              ["project-simple","Simplified","Project_Score/simplified-project-score-console.html",{factors:6,more:", and a bonus",answers:43,rules:5,risks:0,score:"No ceiling"},"Six factors worth 130 points in all, and a bonus for size and long-term value on top."]]},
   link:([,,path])=>App.site+path,
@@ -1334,7 +1339,7 @@ function words(r){
   return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${weak}.`];
 }
 function notes(r){
-  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
+  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${r.months>2?"Last three months":"This quarter so far"}: ${num(r.quarter)} points, ${esc(r.standing.toLowerCase())}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
   return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
@@ -1343,7 +1348,7 @@ const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length=
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
-  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
+  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),"in total","end"); }
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
   if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
   return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,4),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");

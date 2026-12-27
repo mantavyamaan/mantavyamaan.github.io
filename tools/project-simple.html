@@ -454,9 +454,10 @@ function d1(d){
 function d2(d){
   const v=Math.max(EPS,d.v),c=Math.max(0,d.c),tb=Math.max(EPS,d.tb),bs=Math.max(0,d.bs);
   const margin=Math.max(0,(v-c)/(v+EPS));
-  const cpi=(clamp(d.pp)*tb)/(bs+EPS);
-  const s=.35*Math.min(margin/0.4,1)+.25*(Math.min(cpi,1.3)/1.3)+.20*clamp(d.cm)+.20*clamp(d.ep);
-  return 25*s;
+  const pp=clamp(d.pp), cpi=pp*tb/(bs+EPS);
+  const s=.35*Math.min(margin/0.4,1)+.20*clamp(d.cm)+.20*clamp(d.ep);
+  /* not started: no cost performance yet, so the other parts share its weight */
+  return 25*(pp>0||bs>0?s+.25*(Math.min(cpi,1.3)/1.3):s/.75);
 }
 function d3(d){
   const res=0.5*(1-clamp(d.kc))+0.5*clamp(d.bf);
@@ -466,13 +467,14 @@ function d3(d){
 function d4(d){
   const te=Math.max(EPS,d.te);
   const pressure=Math.min(Math.max(0,d.tr)/(te+EPS),1);
-  let spi=Math.max(0,d.mc)/(Math.max(0,d.mt)+EPS); spi=clamp(spi,0,1.5); spi=Math.min(spi,1);
+  const due=Math.max(0,d.mt)*clamp(d.pp); /* milestones that should be behind us by now */
   const prep=Math.min((Math.max(0,d.rm)+1)/(Math.max(0,d.ri)+1),1);
   const matRatio=Math.max(0,d.rr)/(Math.max(0,d.ri)+1);
   const matPen=1/(1+Math.exp(5*(matRatio-0.3)));
   const depHealth=clamp(1-(Math.max(0,d.db)/(Math.max(0,d.de)+1)));
-  const s=.20*pressure+.15*spi+.20*prep+.15*matPen+.15*depHealth+.15*clamp(d.qc);
-  return 20*s;
+  const s=.20*pressure+.20*prep+.15*matPen+.15*depHealth+.15*clamp(d.qc);
+  /* no milestone was due yet: the other parts share its weight */
+  return 20*(due>0?s+.15*Math.min(Math.max(0,d.mc)/due,1):s/.85);
 }
 function d5(d){
   const resp=Math.exp(-0.04*Math.max(0,d.rt));
@@ -524,7 +526,7 @@ const FACTORS=[
    ["ld","Project lead is ready","","r"],["kc","Depends on a few people",LOW,"r"],["bf","Backup people","","r"]]},
  {name:"Execution", ask:"Can we deliver without slipping?", full:20, fields:[
    ["tr","Days the client gives us","","n"],["te","Days we really need","Our honest estimate.","n"],
-   ["mc","Milestones hit on time","","n"],["mt","Milestones in total","","n"],
+   ["mc","Milestones hit on time","Measured against the share of the work that is finished.","n"],["mt","Milestones in total","","n"],
    ["ri","Risks identified","","n"],["rm","Risks with a plan","Counts up to the number identified.","n"],["rr","Risks that happened",LOW,"n"],
    ["db","Things others are holding up",LOW,"n"],["de","Things we depend on others for","In total.","n"],["qc","Confidence in the quality","","r"]]},
  {name:"Client", ask:"Is this client reliable and easy to work with?", full:20, fields:[
@@ -973,10 +975,10 @@ const App={
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
   /* three of the tools come in two versions */
   versions:{
-    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:84,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
           ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
-    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
-              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
+    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:87,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
+              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"133 to 140",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
     project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
              ["project-simple","Simplified","Project_Score/simplified-project-score-console.html",{factors:6,more:", and a bonus",answers:43,rules:5,risks:0,score:"No ceiling"},"Six factors worth 130 points in all, and a bonus for size and long-term value on top."]]},
   link:([,,path])=>App.site+path,
@@ -1182,7 +1184,7 @@ function words(r){
   return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${weak}.`];
 }
 function notes(r){
-  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
+  if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${r.months>2?"Last three months":"This quarter so far"}: ${num(r.quarter)} points, ${esc(r.standing.toLowerCase())}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
   return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}${r.weak<1?`<button type="button" data-go="factors"><i class="swatch"></i>${weakest(r)} ${Math.round((1-r.weak)*100)||"less than 1"}% off</button>`:""}`;
 }
@@ -1191,7 +1193,7 @@ const weakest=r=>{ const w=factors().filter((_,i)=>r.x[i]<0.5); return w.length=
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=(s,c="")=>`<i${c&&` class="${c}"`}>${s}</i>`;
-  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
+  if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),"in total","end"); }
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
   if(MODEL.formula==="parts") return sign("(","paren")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")","paren")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
   return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+(r.weak<1?tile(num(r.weak,4),(n=>n===1?"one weak factor":`${many(n)} weak factors`)(factors().filter((_,i)=>r.x[i]<0.5).length))+sign("×"):"")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
