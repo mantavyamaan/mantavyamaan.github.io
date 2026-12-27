@@ -36,8 +36,10 @@ async function run(w, v) {
       w.__raf(step);
       /* a second callback in the same frame, after all of the page's own */
     };
-    const tail = () => { if (y >= end) return; const a = w.performance.now(); d.body.offsetHeight; w.getComputedStyle(d.querySelector("footer")).color; layout = w.performance.now() - a; t0 = w.performance.now(); ch.port2.postMessage(0); w.__raf(() => w.__raf2 || Promise.resolve().then(tail)); };
-    w.__raf(step); w.__raf(tail);
+    /* the page asks for its frame in the scroll event, so this comes after all of the page's own work */
+    const tail = () => { if (y >= end) return; const a = w.performance.now(); d.body.offsetHeight; w.getComputedStyle(d.querySelector("footer")).color; layout = w.performance.now() - a; t0 = w.performance.now(); ch.port2.postMessage(0); };
+    w.addEventListener("scroll", () => w.__raf(tail));
+    w.__raf(step);
   });
   return rows;
 }
