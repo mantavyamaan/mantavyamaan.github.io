@@ -368,8 +368,8 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .low .job h3 { font-size: 1.7rem; }
 .low .job h3 span { margin-top: 2px; }
 .low .job .points { margin-top: 14px; }
-.low .year { font-size: 4.6rem; }
-.year { position: absolute; right: 22px; top: 6px; font: 700 5.4rem/1 var(--display); font-stretch: 125%; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.17); pointer-events: none; -webkit-mask: linear-gradient(200deg, #000 20%, transparent 78%); mask: linear-gradient(200deg, #000 20%, transparent 78%); }
+.year { position: absolute; right: 26px; top: 9px; font: 700 3.6rem/1 var(--display); font-stretch: 125%; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.34); pointer-events: none; -webkit-mask: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); mask: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); }
+.low .year { font-size: 2.6rem; top: 5px; }
 
 /* ─── SKILLS AND EDUCATION ─────────────────────────────────── */
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 52px; }
@@ -521,7 +521,7 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   .job .head { display: block; }
   .job time { display: inline-block; margin-top: 12px; padding: 4px 12px; font-size: 0.95rem; }
   .job h3 span { margin-top: 8px; font-size: 1.08rem; }
-  .year { font-size: 4.2rem; right: 16px; }
+  .year { font-size: 4.2rem; right: 16px; top: 6px; -webkit-text-stroke-color: rgba(255, 255, 255, 0.17); -webkit-mask: linear-gradient(200deg, #000 20%, transparent 78%); mask: linear-gradient(200deg, #000 20%, transparent 78%); }
   .skills > div { padding: 8px 22px 26px; }
   .skills canvas { width: calc(100% + 28px); margin-inline: -14px; height: 200px; }
   .study dl { grid-template-columns: minmax(0, 1fr); gap: 20px; }
