@@ -1303,7 +1303,7 @@ function paint(touched=-1,quiet=false){
   });
   all(".tags button").forEach((x,i)=>{ $("i",x).textContent=MODEL.points?signed(r.add[i]):num(r.x[i]); });
   all("[data-rule]").forEach((x,i)=>{ const p=MODEL.passed(i); x.setAttribute("aria-checked",p); $("em",x).textContent=p?"Passed":"Failed"; $(".lamp",x).innerHTML=p?icon.tick:icon.cross; });
-  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=off?`takes ${off}% off`:"takes nothing off"; x.classList.toggle("cuts",off>0); });
+  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=($("[type=range]",x)?num(MODEL.risk(i),2)+", ":"")+(off?`takes ${off}% off`:"takes nothing off"); x.classList.toggle("cuts",off>0); });
   el.sum.innerHTML=sum(r); ledger(r); if(MODEL.months) months();
   Scene.show({h:r.x,add:r.add,score:part,raw:Math.max(part,raw),dead:r.G===0});
   if(touched>=0&&touched<hills().length) Scene.pulse(touched);
