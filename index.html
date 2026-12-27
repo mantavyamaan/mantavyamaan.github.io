@@ -163,7 +163,7 @@
             </div>
           </div>
           <div class="result foil" id="arena-result">
-            <div class="dialring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle id="ring" cx="18" cy="18" r="15.915" pathLength="100"/></svg><b id="sure">84%</b></div>
+            <div class="dialring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle id="ring" cx="18" cy="18" r="15.915" pathLength="100"/></svg><b id="sure">87%</b></div>
             <div class="goes"><span>The request goes to</span><b id="pick">Medium</b><span id="pick-note">nearly as good, much cheaper</span></div>
             <p class="because"><span id="why"></span> <span id="flag"></span></p>
             <button class="again" id="again" type="button">Run it again</button>
@@ -180,7 +180,7 @@
         <li class="foil"><b>Drop</b><p id="say-drop">Old large is out. Large is better on quality, cost, speed, reliability and health.</p></li>
         <li class="foil"><b>Score</b><p>Every model gets one score, and the highest one left is picked. These are the weights for your choice:</p>
           <p class="sum"><span><i id="w-quality">0.30</i> quality</span> <span>+ <i id="w-speed">0.10</i> speed</span> <span>+ <i id="w-reliability">0.10</i> reliability</span> <span>+ <i id="w-safety">0.05</i> risk fit</span> <span>+ <i id="w-health">0.05</i> health</span> <span>− <i id="w-cost">0.30</i> cost</span> <span>− <i id="w-spread">0.10</i> uncertainty</span></p></li>
-        <li class="foil"><b>Test</b><p>The choice is repeated 1,500 times with each model's quality drawn at random from its hill. The share of wins shows how safe the pick is. Under 55%, a person checks it.</p></li>
+        <li class="foil"><b>Test</b><p>The choice is repeated 1,500 times. Each time, a random point on every hill moves that model's score a little up or down. The share of wins shows how safe the pick is. Under 55%, a person checks it.</p></li>
       </ol>
 
       <div class="gate foot">

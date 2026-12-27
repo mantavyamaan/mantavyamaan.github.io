@@ -2,13 +2,15 @@
    The math is the router's own (app/core/scoring.py and router.py):
    1. drop every model that another one matches or beats on all five measures
       (Pareto, with a margin of 0.02, and 0.003 on cost)
-   2. add seven normalized factors into one utility; the highest one is picked
+   2. put seven factors on a scale from 0 to 1 across the models that are left,
+      and add them into one utility; the highest one is picked
    3. repeat the choice 1,500 times with quality drawn from each model's Beta
       distribution (Thompson sampling), to see how often the pick holds up;
       under 55% it asks for a person
    The six models and their numbers are examples.
-   What you see is that math: each hill is one Beta distribution, and each
-   grain of light is one of the 1,500 draws, landing on the model that won it. */
+   What you see is that math: each hill is what past results say about one model
+   (a Beta distribution), and each grain of light is one of the 1,500 draws. It
+   lands on the model that won it, at the point of the hill that was drawn. */
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
@@ -23,14 +25,19 @@ const WEIGHTS = {
   latency:  { quality: .20, spread: .10, cost: .10, speed: .30, reliability: .10, safety: .08, health: .12 }    /* latency_first */
 };
 const MODELS = [
-  { name: "Large",     note: "the best, and costly",        quality: .90, cost: .95, speed: .30, reliability: .96, safety: .90, health: .85 },
-  { name: "Old large", note: "last year's best",            quality: .84, cost: 1.0, speed: .25, reliability: .93, safety: .84, health: .78 },
-  { name: "Medium",    note: "nearly as good, much cheaper", quality: .86, cost: .42, speed: .55, reliability: .95, safety: .86, health: .90 },
-  { name: "Fast",      note: "the quickest to answer",      quality: .81, cost: .34, speed: .90, reliability: .92, safety: .80, health: .92 },
-  { name: "Small",     note: "decent and very cheap",       quality: .75, cost: .06, speed: .72, reliability: .90, safety: .76, health: .90 },
-  { name: "Tiny",      note: "the cheapest",                quality: .60, cost: .03, speed: .88, reliability: .84, safety: .62, health: .86 }
+  { name: "Large",     note: "the best, and costly",        quality: .88, cost: .87, speed: .32, reliability: .95, safety: .96, health: .87 },
+  { name: "Old large", note: "last year's best",            quality: .82, cost: .99, speed: .23, reliability: .93, safety: .84, health: .76 },
+  { name: "Medium",    note: "nearly as good, much cheaper", quality: .86, cost: .49, speed: .64, reliability: .93, safety: .82, health: .89 },
+  { name: "Fast",      note: "the quickest to answer",      quality: .78, cost: .38, speed: .84, reliability: .93, safety: .76, health: .93 },
+  { name: "Small",     note: "decent and very cheap",       quality: .72, cost: .06, speed: .73, reliability: .92, safety: .74, health: .90 },
+  { name: "Tiny",      note: "the cheapest",                quality: .66, cost: .03, speed: .78, reliability: .89, safety: .61, health: .89 }
 ];
+/* outcomes only move part of a quality score, so its doubt is that part of theirs:
+   0.76 squared, times 0.13 squared (the model overall) plus 0.24 squared (this kind of task) */
+const BELIEF_SHARE = 0.76 ** 2 * (0.13 ** 2 + 0.24 ** 2);
 const DRAWS = 1500, SURE = 0.55, LANES = MODELS.length;
+/* a share in whole percent, never rounded up to the line that it stays under */
+const percent = p => p < SURE ? Math.min(Math.round(100 * p), 100 * SURE - 1 | 0) : Math.round(100 * p);
 
 const normal = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
 const gamma = k => {
@@ -51,12 +58,14 @@ function score(profile, n) {
     const by = axes.findIndex((v, i) => i !== j && v.every((x, k) => x - axes[j][k] >= -eps[k]) && v.some((x, k) => x - axes[j][k] > eps[k]));
     m.out = by >= 0; m.by = m.out ? all[by].name : "";
   });
+  /* 0 to 1 across the models that are left; a gap under 0.05 (0.01 for cost) is not stretched */
   const scaled = key => {
-    const v = all.map(m => m[key]), lo = Math.min(...v), hi = Math.max(...v);
-    return m => hi - lo < 1e-9 ? 0.5 : (m[key] - lo) / (hi - lo);
+    const v = all.filter(m => !m.out).map(m => m[key]), lo = Math.min(...v), span = Math.max(Math.max(...v) - lo, key === "cost" ? .01 : .05);
+    return Object.assign(m => clamp((m[key] - lo) / span), { span });
   };
   const s = Object.fromEntries(Object.keys(w).map(k => [k, scaled(k)]));
   all.forEach(m => {
+    m.span = s.quality.span;
     m.utility = w.quality * s.quality(m) - w.spread * s.spread(m) - w.cost * s.cost(m) + w.speed * s.speed(m)
       + w.reliability * s.reliability(m) + w.safety * s.safety(m) + w.health * s.health(m);
   });
@@ -70,8 +79,8 @@ function simulate(models, profile, n, times = DRAWS) {
     let top = -Infinity, lane = 0, at = 0;
     models.forEach((m, k) => {
       if (m.out) return;
-      const q = beta(m.quality * n, (1 - m.quality) * n);
-      const u = m.utility + w.quality * (q - m.quality) - w.cost * jitter() + w.reliability * jitter() + w.health * jitter();
+      const k2 = (n + 1) / BELIEF_SHARE - 1, q = beta(m.quality * k2, (1 - m.quality) * k2);
+      const u = m.utility + w.quality * (q - m.quality) / m.span - w.cost * jitter() + w.reliability * jitter() + w.health * jitter();
       if (u > top) { top = u; lane = k; at = q; }
     });
     draws.push([lane, at]);
@@ -94,6 +103,17 @@ const lgamma = z => { const c = [76.18009172947146, -86.50532032941677, 24.01409
 const hill = (q, n) => {
   const a = q * n, b = (1 - q) * n, x = clamp((a - 1) / Math.max(a + b - 2, 1e-6), 0.02, 0.9995), top = (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x);
   return [a - 1, b - 1, top, 0.185 * Math.sqrt(Math.exp(top + lgamma(a + b) - lgamma(a) - lgamma(b)))];
+};
+/* A draw moves a score only a little, because past results are just one part of it. The light shows
+   where on the hill that draw came from: the point with the same share of the hill to its left. */
+const source = (m, n) => {
+  const L = hill(m.quality, n), cells = 240, at = k => LOW + (0.9995 - LOW) * k / cells, sum = [0];
+  for (let k = 0; k < cells; k++) { const q = at(k + 0.5); sum.push(sum[k] + Math.exp(L[0] * Math.log(q) + L[1] * Math.log(1 - q) - L[2])); }
+  const sd = Math.sqrt(BELIEF_SHARE * m.quality * (1 - m.quality) / (n + 1));
+  return drawn => {
+    const z = (drawn - m.quality) / sd, part = sum[cells] / (1 + Math.exp(-0.07056 * z * z * z - 1.5976 * z)), k = clamp(sum.findIndex(v => v >= part), 1, cells);
+    return at(k - 1 + (part - sum[k - 1]) / (sum[k] - sum[k - 1] || 1));
+  };
 };
 const rise = (L, x) => { const q = Math.min(LOW + (1 - LOW) * (x + 1) / 2, 0.9995); return L[3] * Math.exp(L[0] * Math.log(q) + L[1] * Math.log(1 - q) - L[2]); };
 
@@ -315,19 +335,19 @@ const steps = [...document.querySelectorAll("#arena-steps li")], step = k => ste
 function words(final) {
   const m = models[best], p = wins[best] / DRAWS;
   $("pick").textContent = m.name; $("pick-note").textContent = m.note;
-  $("sure").textContent = Math.round(p * 100) + "%"; $("ring").style.strokeDashoffset = 100 - 100 * p;
+  $("sure").textContent = percent(p) + "%"; $("ring").style.strokeDashoffset = 100 - 100 * p;
   const next = models.filter(x => !x.out && x !== m).sort((a, b) => b.utility - a.utility)[0];
   $("why").textContent = `It scores ${m.utility.toFixed(2)}, ahead of ${next.name} at ${next.utility.toFixed(2)}.`;
   $("flag").classList.toggle("busy", !final);
   if (!final) { $("flag").textContent = "Now testing that choice 1,500 times."; return; }
   $("flag").textContent = p < SURE ? "Under 55%, so the router asks a person to check." : "Over 55%, so the router sends it without a check.";
   $("flag").classList.toggle("low", p < SURE);
-  $("arena-say").textContent = `The request goes to ${m.name}. It wins ${Math.round(p * 100)}% of 1,500 simulated draws. ${$("flag").textContent}`;
-  table.innerHTML = models.map((x, i) => `<tr><th scope="row">${x.name}, ${x.note}</th><td>${x.out ? "dropped" : "score " + x.utility.toFixed(2) + ", wins " + Math.round(100 * wins[i] / DRAWS) + "%"}</td></tr>`).join("");
+  $("arena-say").textContent = `The request goes to ${m.name}. It wins ${percent(p)}% of 1,500 simulated draws. ${$("flag").textContent}`;
+  table.innerHTML = models.map((x, i) => `<tr><th scope="row">${x.name}, ${x.note}</th><td>${x.out ? "dropped" : "score " + x.utility.toFixed(2) + ", wins " + percent(wins[i] / DRAWS) + "%"}</td></tr>`).join("");
 }
 function percents() {
   for (let i = 0; i < LANES; i++) {
-    const m = models[i]; shares[i].textContent = m.out ? "out" : Math.round(100 * wins[i] / DRAWS) + "%";
+    const m = models[i]; shares[i].textContent = m.out ? "out" : percent(wins[i] / DRAWS) + "%";
     names[i].classList.toggle("best", i === best); shares[i].classList.toggle("best", i === best);
     names[i].classList.toggle("out", m.out); shares[i].classList.toggle("out", m.out);
   }
@@ -350,8 +370,8 @@ function run(play) {
   best = models.reduce((b, m, i) => !m.out && (b < 0 || m.utility > models[b].utility) ? i : b, -1);
   models.forEach((m, i) => { want.alive[i] = m.out ? 0 : 1; want.glow[i] = i === best ? 1 : 0; });
   draws = simulate(models, profile, want.n);
-  const data = new Float32Array(DRAWS * 4);
-  draws.forEach(([lane, q], i) => data.set([toX(q), lane, Math.random(), play ? RAIN + LENGTH * (i + Math.random()) / DRAWS : -9], i * 4));
+  const data = new Float32Array(DRAWS * 4), spot = models.map(m => source(m, want.n));
+  draws.forEach(([lane, q], i) => data.set([toX(spot[lane](q)), lane, Math.random(), play ? RAIN + LENGTH * (i + Math.random()) / DRAWS : -9], i * 4));
   grains = data; if (view) view.rain(data);
   began = clock; landed = 0; wins = MODELS.map(() => 0); settled = false; facts();
   if (!play || still) { draws.forEach(d => wins[d[0]]++); landed = DRAWS; settled = true; began = clock - 60; percents(); words(true); step(3); }
