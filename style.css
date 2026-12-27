@@ -151,16 +151,16 @@ h1 > span { display: block; }
 /* the opening: these wait for their moment, and come by themselves after four
    seconds even if nothing ever calls them */
 .opening { --beat: 1; }
-.opening.again { --beat: 0.5; }
+.opening.short { --beat: 0.5; }
 .opening :is(.open, h1 small, .role, .lead, .actions, .hint, .facts li) { animation: arrive 0.6s var(--glide) 4s backwards; }
 .opening h1 [data-metal] { animation: shown 0.01s 4s backwards; }
-.opening.go h1 small { animation-delay: calc(var(--beat) * 1.05s); }
-.opening.go .open { animation-delay: calc(var(--beat) * 1.35s); }
-.opening.go .role { animation-delay: calc(var(--beat) * 1.4s); }
-.opening.go .lead { animation-delay: calc(var(--beat) * 1.47s); }
-.opening.go .actions { animation-delay: calc(var(--beat) * 1.54s); }
-.opening.go :is(.hint, .facts li) { animation-delay: calc(var(--beat) * (1.6s + var(--n, 0) * 0.05s)); }
-.opening.go h1 [data-metal] { animation: none; }
+.opening.begun h1 small { animation-delay: calc(var(--beat) * 1.05s); }
+.opening.begun .open { animation-delay: calc(var(--beat) * 1.35s); }
+.opening.begun .role { animation-delay: calc(var(--beat) * 1.4s); }
+.opening.begun .lead { animation-delay: calc(var(--beat) * 1.47s); }
+.opening.begun .actions { animation-delay: calc(var(--beat) * 1.54s); }
+.opening.begun :is(.hint, .facts li) { animation-delay: calc(var(--beat) * (1.6s + var(--n, 0) * 0.05s)); }
+.opening.begun h1 [data-metal] { animation: none; }
 .facts li:nth-child(2) { --n: 1; } .facts li:nth-child(3) { --n: 2; } .facts li:nth-child(4) { --n: 3; }
 @keyframes arrive { from { opacity: 0; transform: translateY(16px); } }
 @keyframes shown { from { opacity: 0; } }

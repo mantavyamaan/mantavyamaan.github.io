@@ -643,7 +643,7 @@ async function start() {
     const k = 1 - Math.pow(0.002, dt / 1000);
     ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; ptr.on += ((ptr.seen ? 1 : 0) - ptr.on) * k;
     if (arrived.length) { const m = arrived.shift(); ready++; if (!forms[m.name]) forms[m.name] = buffer(m.points); if (!solids[m.name]) solids[m.name] = load(m.solid); warm = m.name; }
-    if (show < 1) show = Math.min(1, show + Math.min(dt, 40) / 1000 / (root.classList.contains("opening") ? root.classList.contains("again") ? 0.95 : 1.9 : 0.35));
+    if (show < 1) show = Math.min(1, show + Math.min(dt, 40) / 1000 / (root.classList.contains("opening") ? root.classList.contains("short") ? 0.95 : 1.9 : 0.35));
     pace(dt / 1000); draw(now, dt / 1000); if (warm) { ready_(solids[warm]); warm = null; }
     /* on slower machines, draw fewer points at a lower resolution, but never switch in the middle of a scroll */
     if (full || still || lite) return;
