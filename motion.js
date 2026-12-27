@@ -90,7 +90,7 @@ function direct() {
   const y = scrollY, H = innerHeight, now = performance.now(), dy = y - y0, dt = Math.max(now - t0, 8);
   /* the first step of a scroll comes after a rest, so it says little about speed */
   speed = dt > 120 ? Math.abs(dy) / 0.12 : speed * 0.4 + Math.abs(dy) / dt * 1000 * 0.6; y0 = y; t0 = now;
-  const fast = speed > FAST || Math.abs(dy) > H * 0.8, line = y + H + (fast ? speed * 0.18 : -36);
+  const fast = speed > FAST || Math.abs(dy) > H * 0.8, line = y + H + (fast ? speed * 0.28 : -36);
   for (const p of waits) {
     if (p === hero && !named) continue;
     if (p.waiting) { if (p.top < line) enter(p, p.top + p.tall < y ? "none" : fast ? "fast" : "slow"); }
