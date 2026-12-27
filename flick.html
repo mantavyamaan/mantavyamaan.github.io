@@ -15,12 +15,14 @@ function look(w) {   /* what is on the screen now, and is it finished? */
   for (const e of d.querySelectorAll(SLABS)) { if (!seen(e)) continue; n++; const t = cs(e).transform; if (t === "none") continue; const m = t.split("(")[1].match(/[-\d.e]+/g).map(Number); if (m.length === 16 && Math.acos(Math.min(1, m[5] / Math.hypot(m[4], m[5], m[6]))) * 57.3 > 9) bad.push("panel tilted"); }
   for (const e of d.querySelectorAll(".lit")) { if (!seen(e)) continue; n++; const c = cs(e); if (c.color === "rgba(0, 0, 0, 0)" && parseFloat(c.backgroundPositionY || c.backgroundPosition.split(" ")[1]) > 45) bad.push("text dark"); }
   for (const e of d.querySelectorAll("img")) { if (!seen(e)) continue; n++; if (!e.complete || !e.naturalWidth) bad.push("picture empty"); }
+  const J = [...d.querySelectorAll(".job")], R = J.map(j => j.getBoundingClientRect());
+  J.forEach((j, i) => { const r = R[i], next = R[i + 1], t = [...j.querySelectorAll("h3, time")].map(e => e.getBoundingClientRect()), foot = Math.max(...t.map(x => x.bottom)); if (r.top < 60 || foot > H) return; n++; if (next && next.top < foot) bad.push("job name covered"); });
   return { n, bad };
 }
 async function run(w, v, from, to, start = 0) { /* px a second */
   w.scrollTo(0, from); await sleep(1600);
   let y = from, last = await frame(), frames = 0, items = 0, long = 0; const count = {};
-  while (y < to) { const t = await frame(), dt = Math.min(t - last, 100); last = t; long = Math.max(long, dt); if (y >= start) { const r = look(w); frames++; items += r.n; r.bad.forEach(b => count[b] = (count[b] || 0) + 1); } y = Math.min(to, y + v * dt / 1000); w.scrollTo(0, y); }
+  const down = to > from; while (down ? y < to : y > to) { const t = await frame(), dt = Math.min(t - last, 100); last = t; long = Math.max(long, dt); if (down ? y >= start : y <= start) { const r = look(w); frames++; items += r.n; r.bad.forEach(b => count[b] = (count[b] || 0) + 1); } y = down ? Math.min(to, y + v * dt / 1000) : Math.max(to, y - v * dt / 1000); w.scrollTo(0, y); }
   return { frames, items, count, long };
 }
 function freeze(w) { const hold = () => w.document.getAnimations().forEach(a => { try { a.pause(); } catch {} }); w.requestAnimationFrame = () => 0; hold(); const k = () => { hold(); requestAnimationFrame(k); }; k(); }
@@ -34,7 +36,7 @@ setTimeout(async () => {
   }
   const lines = [];
   for (const ref of q.get("a").split(",")) for (const v of (q.get("v") || "400,3000,6000").split(",")) {
-    const w = await open(ref), top = q => { let y = 0; for (let x = w.document.querySelector(q); x; x = x.offsetParent) y += x.offsetTop; return y; }, end = q.has("to") ? top(q.get("to")) - H * 0.5 : w.document.documentElement.scrollHeight - H, r = await run(w, +v, q.has("from") ? top(q.get("from")) - H * 2 : 0, end, q.has("from") ? top(q.get("from")) - H * 0.9 : 0);
+    const w = await open(ref), top = q => { let y = 0; for (let x = w.document.querySelector(q); x; x = x.offsetParent) y += x.offsetTop; return y; }, end = q.has("to") ? top(q.get("to")) - H * 0.5 : w.document.documentElement.scrollHeight - H, r = q.has("back") ? await run(w, +v, end + H * 2, top(q.get("from")) - H * 0.5, end + H * 0.9) : await run(w, +v, q.has("from") ? top(q.get("from")) - H * 2 : 0, end, q.has("from") ? top(q.get("from")) - H * 0.9 : 0);
     const bad = Object.values(r.count).reduce((a, b) => a + b, 0);
     lines.push(ref.slice(0, 7) + "  " + v + " px/s  unfinished " + (100 * bad / r.items).toFixed(1) + "%  " + JSON.stringify(r.count) + "  things seen " + r.items + "  frames " + r.frames + "  longest " + r.long.toFixed(0) + " ms"); o.textContent = lines.join("\n");
   }
