@@ -1,0 +1,55 @@
+<!DOCTYPE html><meta charset="utf-8"><title>work per frame</title>
+<style>body{margin:0;background:#000;color:#ddd;font:13px/1.4 monospace;overflow:hidden}iframe{border:0;position:fixed;left:0;top:0}pre{position:fixed;inset:0;margin:0;padding:14px;background:#000;white-space:pre-wrap;z-index:2;overflow:auto}pre:empty{display:none}</style>
+<iframe id="f" aria-hidden="true"></iframe><pre id="o"></pre>
+<script>
+/* ?a=ref,ref&v=1200&off=none,sheen,...   main-thread work for every frame of an even scroll, section by section */
+const q = new URLSearchParams(location.search), f = document.getElementById("f"), o = document.getElementById("o"), base = location.pathname.split("/").slice(0, 3).join("/");
+const W = +(q.get("w") || 1440), H = +(q.get("h") || 900); f.width = W; f.height = H;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const OFF = {
+  none: "", letters: ".l{transform:none!important;opacity:1!important;transition:none!important}", figures: "canvas[data-figure]{display:none!important}",
+  flows: ".d-flow{animation:none!important}", nav: ".nav{backdrop-filter:none!important}", shadows: "*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}", foil: ".foil::before,.foil::after{display:none!important}",
+  calm: ".calm::before{display:none!important}", sheen: "", rise: "[data-in]{animation:none!important;transform:none!important}", arena: "#arena-view{display:none!important}", clip: "[data-metal],.l::after{background:none!important;color:#ddd!important}"
+};
+async function open(ref, off) {
+  const url = base + "/" + ref + "/"; let html = await (await fetch(url + "index.html")).text();
+  const patch = `<base href="${url}"><script>(()=>{const J=window.__j={js:0,who:{},on:false,reads:0};const raf=window.requestAnimationFrame.bind(window);window.__raf=raf;
+    window.requestAnimationFrame=cb=>{const w=((new Error().stack||"").match(/(\\w+)\\.js/)||[,"page"])[1];return raf(t=>{const a=performance.now();try{cb(t)}finally{const d=performance.now()-a;J.js+=d;J.who[w]=(J.who[w]||0)+d}})};
+    ${off.includes("sheen") ? "const sp=CSSStyleDeclaration.prototype.setProperty;CSSStyleDeclaration.prototype.setProperty=function(n,v,p){if(n==='--sheen')return;return sp.call(this,n,v,p)};" : ""}
+    const g=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){J.reads++;return g.call(this)};})();<\/script><style>${off.map(k => OFF[k] || "").join("")}</style>`;
+  html = html.replace(/<head>/i, "<head>" + patch); f.srcdoc = html; await new Promise(r => f.onload = r); await sleep(4200);
+  const w = f.contentWindow; w.document.documentElement.style.scrollBehavior = "auto"; return w;
+}
+const med = a => { const s = [...a].sort((x, y) => x - y); return [s[s.length >> 1] || 0, s[Math.floor(s.length * 0.95)] || 0]; };
+async function run(w, v) {
+  const d = w.document, J = w.__j, top = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+  const S = [["opening", "#home"], ["projects", ".stage"], ["router", "#router"], ["scoring", "#scoring"], ["cards", ".cards"], ["experience", "#experience"], ["skills", "#skills"], ["about", "#about"], ["contact", "#contact"]].map(([n, s]) => [n, top(d.querySelector(s))]);
+  const rows = {}; let y = 0, last = 0; const end = d.documentElement.scrollHeight - H;
+  w.scrollTo(0, 0); await sleep(900);
+  await new Promise(done => {
+    const ch = new w.MessageChannel(); let t0 = 0, layout = 0, js = 0, sec = "", gap = 0; ch.port1.onmessage = () => { const paint = w.performance.now() - t0; const r = rows[sec] ||= { js: [], layout: [], paint: [], gap: [] }; r.js.push(js); r.layout.push(layout); r.paint.push(paint); if (gap) r.gap.push(gap); };
+    const step = t => {
+      gap = last ? t - last : 0; const dt = last ? Math.min(gap, 60) : 16; last = t;
+      js = J.js; J.js = 0; y = Math.min(end, y + v * dt / 1000); w.scrollTo(0, y);
+      const mid = y + H * 0.6; sec = S.filter(s => s[1] <= mid).pop()?.[0] || "opening";
+      if (y >= end) return done();
+      w.__raf(step);
+      /* a second callback in the same frame, after all of the page's own */
+    };
+    const tail = () => { if (y >= end) return; const a = w.performance.now(); d.body.offsetHeight; w.getComputedStyle(d.querySelector("footer")).color; layout = w.performance.now() - a; t0 = w.performance.now(); ch.port2.postMessage(0); w.__raf(() => w.__raf2 || Promise.resolve().then(tail)); };
+    w.__raf(step); w.__raf(tail);
+  });
+  return rows;
+}
+setTimeout(async () => {
+  const out = [];
+  for (const ref of q.get("a").split(",")) for (const off of (q.get("off") || "none").split(",")) for (const v of (q.get("v") || "1200").split(",")) {
+    const w = await open(ref, off.split("+")), who = w.__j.who; for (const k in who) delete who[k]; w.__j.reads = 0;
+    const rows = await run(w, +v), all = { js: [], layout: [], paint: [], gap: [] };
+    let s = "";
+    for (const [n, r] of Object.entries(rows)) { for (const k in all) all[k].push(...r[k]); if (q.has("sections")) s += "\n   " + n.padEnd(11) + ["js", "layout", "paint", "gap"].map(k => k + " " + med(r[k]).map(x => x.toFixed(1).padStart(5)).join("/")).join("   ") + "   frames " + r.js.length; }
+    const N = all.js.length; out.push(ref.slice(0, 7) + " off:" + off.padEnd(10) + v + "px/s  " + ["js", "layout", "paint", "gap"].map(k => k + " " + med(all[k]).map(x => x.toFixed(1).padStart(5)).join("/")).join("   ") + "   frames " + N + "  rect reads/frame " + (w.__j.reads / N).toFixed(1) + "  js by file " + Object.entries(who).map(([k, x]) => k + " " + (x / N).toFixed(2)).join(", ") + s); o.textContent = out.join("\n");
+  }
+  o.textContent += "\ndone"; document.title = "ready";
+}, 9000);
+</script>
