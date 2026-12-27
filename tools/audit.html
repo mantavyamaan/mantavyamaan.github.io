@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>wait</title><body style="background:#333;color:#fff;font:14px monospace"><p>Audit</p><pre id=o></pre><script>
+const q=new URLSearchParams(location.search), tools=(q.get("t")||"lead,employee,project,growth").split(","), widths=(q.get("w")||"320,390,768,1024,1180,1440").split(",").map(Number), wait=ms=>new Promise(r=>setTimeout(r,ms)), out=[];
+const say=s=>{ out.push(s); o.textContent=out.join("\n"); };
+async function one(t,w){
+  const f=document.createElement("iframe"); f.width=w; f.height=w<800?844:760; f.style.cssText="position:absolute;left:0;top:200px;border:0;opacity:.2"; f.src="look-"+t+".html?calm&read"; document.body.append(f); await new Promise(r=>f.onload=r);
+  const W=f.contentWindow, D=f.contentDocument, bad=[], A=q=>[...D.querySelectorAll(q)]; W.addEventListener("error",e=>bad.push("error "+e.message)); await D.fonts.ready; await wait(300);
+  let saved=0; W.HTMLAnchorElement.prototype.click=function(){ saved++; }; Object.defineProperty(W.navigator,"clipboard",{value:{writeText:async t=>{ saved+=t.length>50?1:0; }},configurable:true});
+  const look=where=>{ const v=D.documentElement.clientWidth; if(D.documentElement.scrollWidth>v) bad.push(where+": page wider by "+(D.documentElement.scrollWidth-v));
+    A("button, a, input, select, summary, label, h1, h2, h3, p, b, em, span, td, th, small").forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width||!r.height||e.closest(".sr,.skip,.scene,.tags,.mini,.toast,.scroll,math")) return; const cs=W.getComputedStyle(e); if(cs.visibility==="hidden") return;
+      if(r.right>v+1||r.left<-1) bad.push(where+": outside "+e.tagName+" "+(e.textContent||e.id).trim().slice(0,30)+" "+Math.round(r.left)+".."+Math.round(r.right));
+      if(!e.children.length&&e.scrollWidth>e.clientWidth+2&&cs.display!=="inline"&&!e.matches("input,.metal")) bad.push(where+": cut "+e.tagName+" "+e.textContent.trim().slice(0,30)+" by "+(e.scrollWidth-e.clientWidth));
+      if(w<800&&e.matches("button, select, summary, input:not([hidden])")&&r.height<40) bad.push(where+": small "+(e.textContent||e.id||e.dataset.key||"").trim().slice(0,24)+" "+Math.round(r.height)); }); };
+  look("start"); let n=0;
+  for(const tab of A('.bar [role="tab"]')){ tab.click(); n++; await wait(20); A('[role="tabpanel"]:not([hidden]) .head[aria-expanded="false"]').forEach(h=>{ h.click(); n++; }); A("details").forEach(d=>d.open=true); await wait(30); look(tab.textContent);
+    A('[role="tabpanel"]:not([hidden]) button').forEach(b=>{ if(b.matches(".head")) return; if(b.dataset.by){ b.dispatchEvent(new W.PointerEvent("pointerdown",{bubbles:true,button:0,pointerType:"mouse"})); W.dispatchEvent(new W.PointerEvent("pointerup",{bubbles:true})); } else b.click(); n++; }); await wait(30); look(tab.textContent+" after"); }
+  for(const b of A(".notes button, .tags button")){ b.click(); n++; }
+  const role=D.querySelector("#role"); if(role) for(const op of role.options){ role.value=op.value; role.dispatchEvent(new W.Event("change",{bubbles:true})); n++; await wait(10); look("role "+op.value); }
+  for(let i=0;i<4;i++) for(const b of A(".acts button")) if(b.dataset.act!=="load"){ b.click(); n++; await wait(10); } look("end");
+  const s=D.querySelector("#score").textContent, want={lead:"65.91",employee:"73.11",project:"76.54",growth:"420"}[t]; A('[data-act="reset"]')[0].click(); await wait(20); const s2=D.querySelector("#score").textContent; if(s2!==want) bad.push("after reset "+s2);
+  say(t+" "+w+": pressed "+n+", saved or copied "+saved+", problems "+bad.length); [...new Set(bad)].slice(0,12).forEach(b=>say("   "+b)); f.remove();
+}
+setTimeout(async()=>{ for(const t of tools) for(const w of widths) try{ await one(t,w); }catch(e){ say(t+" "+w+" STOPPED "+e.message); } document.title="done"; say("done"); },5000);
+</script>
