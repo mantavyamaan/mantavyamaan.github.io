@@ -19,7 +19,8 @@ let glides = !still && matchMedia("(hover: hover) and (pointer: fine)").matches;
 /* ─── THE GLIDE ────────────────────────────────────────────── */
 let to = scrollY, at = scrollY, pace = 0, soft = 0.12, on = false, set = scrollY, trip = null;
 const put = y => { scrollTo({ top: y, behavior: "instant" }); set = scrollY; };
-const begin = () => { if (!on) { on = true; at = scrollY; to = at; pace = 0; } };
+/* it always starts from where the page is now, whoever brought it there: the scroll bar, a reload, the back button */
+const begin = () => { if (!on) { on = true; at = to = set = scrollY; pace = 0; } };
 function push(by, softness) { trip = null; begin(); to = clamp(to + by, 0, limit()); soft = softness; }
 /* a long way, as from the menu: a slow start, a fast middle, a soft landing */
 function travel(y) {

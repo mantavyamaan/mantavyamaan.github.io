@@ -587,4 +587,17 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (forced-colors: active) { [data-metal], .lit, .l::after, .facts b, .goes b { color: CanvasText; } }
-@media print { .nav, #field, .arena { display: none; } .pile .job { position: static; margin: 0 0 24px; } }
+/* ─── ON PAPER ───────────────────────────────────────────────
+   Browsers leave dark backgrounds out, so everything turns to black on white. */
+@media print {
+  :root { color-scheme: light; --text: #000; --white: #000; --muted: #333; --quiet: #555; --line: #ccc; --line-strong: #999; --bg: #fff; }
+  .nav, .skip, #field, #marks, .slot:not(.portrait), .arena, .legend, #arena-steps, .wall, .how, .cap, .again, .skills canvas, .side, section::before, section::after, .foil::before, .foil::after, .calm::before, .l::before, .l::after, .pile::after, body::before { display: none !important; }
+  *, *::before, *::after { background: none !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transform: none !important; opacity: 1 !important; }
+  [data-metal], .lit, .facts b, .job h3 b, .card h3, .skills h3, .model h4, .mail > a, .study dd b, .btn, .chips li { color: #000 !important; }
+  .portrait { display: block; width: 260px; margin: 0 0 0 auto; } .portrait img { filter: none; }
+  .hero { min-height: 0; padding-top: 0; } section { padding-block: 26px; } .suite, .cards { margin-top: 30px; }
+  .stage, .beside, .study, .contact, .contact .wrap { display: block; min-height: 0; }
+  .model[hidden] { display: grid; }
+  .foil { border: 1px solid #ccc; break-inside: avoid; } .chips li, .btn { border: 1px solid #bbb; } .points li::before { border: 1px solid #333; }
+  .pile .job { position: static; margin: 0 0 24px; } .year { color: #555; -webkit-text-stroke: 0; }
+}

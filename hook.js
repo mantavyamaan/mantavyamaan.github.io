@@ -16,8 +16,10 @@ const patch = () => { for (const s of document.styleSheets) { let r; try { r = s
 if (touch || still || q.has("print")) document.addEventListener("DOMContentLoaded", patch);
 if (q.has("nofont")) { /* Safari has no scroll anchoring */ }
 if (q.has("noanchor")) document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "* { overflow-anchor: none !important }"; document.head.append(s); });
+/* a clock that ticks as on a computer that shows 30 frames a second, or on one whose graphics card is too slow */
+if (q.has("fps")) { const raf = window.requestAnimationFrame.bind(window); let fake = performance.now(), last = 0; window.requestAnimationFrame = f => raf(t => { if (t !== last) { last = t; fake = Math.max(fake + (q.get("fps") === "slow" ? 18 + 60 * ((window.__gl.points || 80000) / 80000) : 1000 / +q.get("fps")), 0); } f(fake); }); }
 /* a stand-in for WebGL2: nothing is drawn, but every call is checked and counted */
-const G = window.__gl = { made: {}, gone: {}, draws: 0, bad: [], last: {}, ctx: [] };
+const G = window.__gl = { made: {}, gone: {}, draws: 0, bad: [], last: {}, ctx: [], steps: [] };
 if (q.has("mock")) {
   const real = HTMLCanvasElement.prototype.getContext, K = WebGL2RenderingContext;
   HTMLCanvasElement.prototype.getContext = function (kind, o) {
@@ -30,7 +32,7 @@ if (q.has("mock")) {
       getUniformLocation: (p, n) => p.names.includes(n) || p.names.includes(n + "[0]") ? { p, n } : null, useProgram: p => { prog = p; }, isContextLost: () => false,
       createBuffer: () => { G.made.buffer = (G.made.buffer || 0) + 1; return {}; }, createTexture: () => { G.made.texture = (G.made.texture || 0) + 1; return {}; }, deleteBuffer: () => { G.gone.buffer = (G.gone.buffer || 0) + 1; },
       bindBuffer: (t, b) => { bound[t] = b; if (!b) note("gl", "empty buffer bound on " + cv); }, bufferData: (t, d) => { bound[t].n = d.byteLength ?? d; if (d.length) { const i = Math.floor(d.length / 2); for (const k of [0, i, d.length - 1]) if (!Number.isFinite(d[k])) note("gl", "not a number in a buffer on " + cv); } },
-      drawElements: (m, n) => { G.draws++; if (!n) note("gl", "drew nothing"); if (!bound[K.ELEMENT_ARRAY_BUFFER]) note("gl", "no index"); }, drawArrays: (m, a, n) => { G.draws++; if (!(n > 0)) note("gl", "drew no points"); },
+      drawElements: (m, n) => { G.draws++; if (!n) note("gl", "drew nothing"); if (!bound[K.ELEMENT_ARRAY_BUFFER]) note("gl", "no index"); }, drawArrays: (m, a, n) => { G.draws++; if (cv === "field" && m === K.POINTS && prog.v !== n && n > 4000) { G.points = n; if (G.steps[G.steps.length - 1] !== n) G.steps.push(n); } if (!(n > 0)) note("gl", "drew no points"); },
       getExtension: () => null };
     const m = new Proxy({}, { get: (_, k) => { if (k in fns) return fns[k]; if (typeof k === "string" && /^[A-Z]/.test(k)) return K[k];
       if (typeof k === "string" && /^uniform/.test(k)) return (loc, ...v) => { if (!loc) return; if (loc.p !== prog) note("gl", "wrong program for " + loc.n); const f = v.flatMap(x => x && x.length !== undefined ? [...x] : typeof x === "boolean" ? [] : [x]); if (f.some(x => !Number.isFinite(x)) && G.bad.length < 20) { G.bad.push(cv + " " + loc.n + " = " + f.join(",")); } G.last[cv + loc.p.id + "." + loc.n] = f; };
