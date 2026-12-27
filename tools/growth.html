@@ -320,7 +320,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
 }
 @media (min-width: 1021px) { #ledger th div { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
-@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .ideas { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .names { font-size: 0.8rem; } .ideas { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1020px) {
   :root { --nav: 62px; }
   .wrap { width: min(720px, 100% - 40px); }
@@ -370,6 +370,8 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .ideas, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
   .proof, .tile, .ideas article { margin-inline: -8px; }
 }
+@media (max-width: 1020px) { summary { min-height: 44px; } }
+@media (max-width: 359px) { .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.78rem; padding: 0 4px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
 @media (hover: none), (pointer: coarse) { body { cursor: auto; } .row:hover, .rule:hover, .btn:hover { transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .metal { color: CanvasText; } .metal::before, .metal::after { content: none; } }
