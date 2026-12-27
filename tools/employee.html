@@ -60,6 +60,8 @@ p { text-wrap: pretty; }
 .metal::before, .metal::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em; pointer-events: none; }
 .metal::before { color: #202127; text-shadow: 0 0.01em 0 #565965, 0 0.022em 0 #43454f, 0 0.034em 0 #33353d, 0 0.046em 0 #26272e, 0 0.058em 0 #1b1c21, 0 0.16em 0.2em rgba(0, 0, 0, 0.85); }
 .metal::after { background: linear-gradient(105deg, transparent 38%, #fff 50%, transparent 62%) var(--sheen, -400px) 0 / 260px 100% no-repeat, var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1.metal { --chrome: linear-gradient(177deg, #fff 8%, #dde0e8 30%, #a0a3af 47%, #858894 52%, #f4f5f9 58%, #c2c5cf 78%, #fff 96%); }
+h3 .metal { --chrome: linear-gradient(178deg, #fff 20%, #d3d6df 48%, #b4b7c3 58%, #f3f4f8 72%); }
 span.metal, b.metal { display: inline-block; }
 .calm { position: relative; isolation: isolate; }
 
