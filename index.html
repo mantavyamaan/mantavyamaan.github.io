@@ -51,7 +51,7 @@
   const root = document.documentElement, how = (performance.getEntriesByType("navigation")[0] || {}).type;
   if (!location.hash && how !== "back_forward" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.classList.add("opening");
-    try { if (localStorage.getItem("been") && how !== "reload") root.classList.add("again"); localStorage.setItem("been", 1); } catch { /* no storage here */ }
+    try { if (localStorage.getItem("been") && how !== "reload") root.classList.add("short"); localStorage.setItem("been", 1); } catch { /* no storage here */ }
   }
 }
 </script>

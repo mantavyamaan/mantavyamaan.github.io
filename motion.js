@@ -73,12 +73,12 @@ const measure = () => { for (const p of [...waits, ...slabs, ...glow, ...figures
    swings in once the portrait stands. A scroll, a key or a click ends it at once. */
 const root = document.documentElement, hero = waits.find(p => p.el.closest("h1")); let named = !root.classList.contains("opening");
 const name = how => { if (named) return; named = true; if (hero) enter(hero, how); };
-const finish = () => { if (!root.classList.contains("opening")) return; name("fast"); root.classList.remove("opening", "again", "go"); stops.forEach(s => removeEventListener(s, finish)); };
+const finish = () => { if (!root.classList.contains("opening")) return; name("fast"); root.classList.remove("opening", "short", "begun"); stops.forEach(s => removeEventListener(s, finish)); };
 const stops = ["scroll", "wheel", "touchmove", "pointerdown", "keydown"];
 if (!named) {
   const start = () => {
-    if (root.classList.contains("go") || !root.classList.contains("opening")) return;
-    const beat = root.classList.contains("no-gl") ? 0.3 : root.classList.contains("again") ? 0.5 : 1; root.style.setProperty("--beat", beat); root.classList.add("go");
+    if (root.classList.contains("begun") || !root.classList.contains("opening")) return;
+    const beat = root.classList.contains("no-gl") ? 0.3 : root.classList.contains("short") ? 0.5 : 1; root.style.setProperty("--beat", beat); root.classList.add("begun");
     setTimeout(() => cutting.then(() => name("slow")), 1150 * beat); setTimeout(finish, 2300 * beat + 500);
   };
   if (scrollY > innerHeight * 0.3) requestAnimationFrame(finish);
