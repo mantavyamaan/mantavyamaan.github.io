@@ -121,13 +121,13 @@ function streaks() {
    before it could be read. In a low window they first draw in a little, and if
    that is not enough they simply follow one another. The browser does the rest
    by itself, so it is right at any speed, and on the way back up. */
-const pile = document.querySelector(".jobs"), jobs = all(".job"), GAP = 34;
+const pile = document.querySelector(".jobs"), jobs = all(".job"), side = document.querySelector(".beside > .side"), GAP = 34;
 function pin() {
   if (lite || still || !jobs.length) return;
-  const H = innerHeight;
+  const H = innerHeight; let end = 0;
   const fit = first => {
     let at = first; const p = jobs.map(j => { const head = j.querySelector(".head"), r = { at, end: at + j.offsetHeight }; at += head.offsetTop + head.offsetHeight + 16; return r; });
-    const end = Math.max(...p.map(r => r.end)); if (end > H - 14) return false;
+    end = Math.max(...p.map(r => r.end)); if (end > H - 14) return false;
     /* all three let go at the same moment, so the strips stay clear to the end */
     p.forEach((r, i) => { const s = jobs[i].style; s.setProperty("--at", r.at + "px"); s.setProperty("--under", end - r.end + "px"); if (i) s.setProperty("--over", GAP - (end - p[i - 1].end) + "px"); });
     return true;
@@ -135,6 +135,8 @@ function pin() {
   pile.classList.remove("low"); let ok = fit(92);
   if (!ok) { pile.classList.add("low"); ok = fit(82); if (!ok) pile.classList.remove("low"); }
   pile.classList.toggle("pile", ok);
+  /* the metal ball beside them holds on for just as long */
+  pile.style.marginBottom = ok ? Math.max(0, parseFloat(getComputedStyle(side).top) + side.offsetHeight - end) + "px" : "";
 }
 
 let asked = false, moved = false;
