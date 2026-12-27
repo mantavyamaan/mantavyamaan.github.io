@@ -436,11 +436,11 @@ function compute(){
   // X2
   {const d=D.p2;
    const mr=Math.max(0,Math.min((d.v-d.c)/d.v,1));
-   const v_n=1+1/(exp(-0.00003)*(d.v-150000));
+   const v_n=1/(1+exp(-0.00003*(d.v-150000)));
    const cpi=d.pp*d.tb/(d.bs+EPS);
    const cpi_n=Math.min(cpi,1.3)/1.3;
    const h_cash=(2*Math.min(d.crr,1)*d.cm)/(Math.min(d.crr,1)+d.cm+EPS);
-   const o_pen=Math.max(0,ln(1+d.co)/ln(5));
+   const o_pen=Math.max(0,1-ln(1+d.co)/ln(5));
    const m_stab=0.3*Math.min(d.mg/0.4,1)+0.25*d.rv+0.25*d.cp+0.25*d.rr;
    const f_pre=0.3*mr+0.25*d.ps+0.2*d.bc+0.15*v_n+0.1*d.dk;
    const f_flight=0.25*cpi_n+0.25*h_cash+0.25*o_pen+0.25*m_stab;
@@ -459,7 +459,7 @@ function compute(){
    r.x3=0.25*s_cap+0.2*c_comp+0.1*e_conf+0.15*r_res+0.15*f_fat+0.15*i_r;}
   // X4
   {const d=D.p4;
-   const tz_p=Math.max(0,1-Math.abs(12-d.tz)/12);
+   const tz_p=Math.max(0,1-Math.abs(d.tz)/12);
    const t_p=Math.min(d.tr/d.te_est,1);
    const spi=d.mc/(d.mc+d.md+EPS);
    const d_sev=exp(-0.5*d.cd)*Math.max(0,1-d.ad/(d.bf+1));
@@ -580,7 +580,7 @@ const FACTORS=[
    ["tb","Approved budget","","money"],["bs","Spent so far","","money"],
    ["pp","Work finished","Share of the project that is really done.","r"],["ps","Safe payment terms","1 is all paid up front.","r"],
    ["bc","Budget confirmed","1 is a signed order.","r"],["crr","Costs already invoiced","Share of what we have spent.","r"],
-   ["co","Cost overruns","How many were flagged.","i"],["cm","Client pays on time","Share of invoices.","r"],
+   ["co","Cost overruns","How many were flagged. Lower is better.","i"],["cm","Client pays on time","Share of invoices.","r"],
    ["rv","Revenue under contract","Share that is certain.","r"],["cp","Extra work that gets paid","Share of scope changes we charged for.","r"],
    ["mg","Profit margin now","","r"],["rr","Chance of repeat income","","r"],["dk","Safe country and currency","1 is at home, in a stable currency.","r"]]},
  {name:"Team", ask:"Do we have the right people, and are they free?", fields:[
@@ -597,7 +597,7 @@ const FACTORS=[
    ["ad","Average delay in days","For each late milestone. "+LOW,"f"],["bf","Spare days left","","i"],
    ["cd","Delays that move the end date",LOW,"i"],["vl","Speed against the plan","1 is as planned.","r"],["bl","Remaining work is planned","","r"],
    ["de","Things we wait on others for",LOW,"i"],["ph","Can be delivered in stages","","r"],
-   ["pn","Risk of penalties",LOW,"r"],["tz","Time difference in hours","","f"]]},
+   ["pn","Risk of penalties",LOW,"r"],["tz","Time difference in hours","Lower is better.","f"]]},
  {name:"Client", ask:"Is this client reliable and easy to work with?", fields:[
    ["ch","History with us","","r"],["cr","Reputation","","r"],["rt","Hours to answer","On average. "+LOW,"f"],
    ["fd","Useful, detailed feedback","","r"],["dma","Access to the decision-maker","","r"],["py","Pays reliably","","r"],
