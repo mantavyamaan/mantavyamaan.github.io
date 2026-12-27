@@ -92,7 +92,7 @@ span.metal, b.metal { display: inline-block; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; min-height: 26px; margin-bottom: 8px; }
 .kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; }
 .versions { padding: 4px 4px 7px; border-radius: 13px; }
-.versions a { display: block; min-height: 0; padding: 5px 13px 6px; border-radius: 9px; font-size: 0.92rem; line-height: 1.4; }
+.versions a { display: block; min-height: 0; text-align: center; padding: 5px 13px 6px; border-radius: 9px; font-size: 0.92rem; line-height: 1.4; }
 .versions i { margin-left: 4px; font-weight: 500; opacity: 0.68; }
 h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; letter-spacing: -0.045em; }
 .verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; text-wrap: pretty; }
@@ -288,7 +288,7 @@ code { font: 0.86em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--quie
 .ground { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; background: var(--land) 62% 30% / cover no-repeat; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent); }
 section[id="how"], section[id="ideas"] { position: relative; padding-block: clamp(70px, 8vw, 118px); }
 section[id="how"]::before, section[id="ideas"]::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 20% 80%, transparent); }
-#ideas { padding-top: 0 !important; } #ideas::before { content: none !important; }
+#ideas, #versions { padding-top: 0 !important; } #ideas::before { content: none !important; }
 h2 { font-size: clamp(2.3rem, 5vw, 4.3rem); font-weight: 660; letter-spacing: -0.05em; }
 .sub { color: var(--muted); font-size: 1.12rem; max-width: 46em; margin-top: 20px; }
 .sum { display: flex; align-items: stretch; gap: 14px; margin-top: 46px; }
@@ -1023,7 +1023,7 @@ function label(){
     const yaw=at[i]-cam.yaw, x=Math.sin(yaw), z=-Math.cos(yaw), back=ease(clamp((0.25-z)/0.7)), y=mix(foot[1],Math.min(foot[1],top[1]-12),back), px=mix(foot[0],mix(top[0],foot[0],Math.abs(x)),back);
     return [px+dx+w*0.5*clamp(x*1.5,-1,1), y+dy+t*mix(-0.3*back,0.5,ease(clamp((z-0.25)/0.3))), w, t];
   });
-  const keep=p=>{ p[0]=clamp(p[0],p[2]/2-8,room[0]-p[2]/2+8); p[1]=clamp(p[1],p[3]/2-10,room[1]-p[3]/2+6); };
+  const keep=p=>{ p[0]=clamp(p[0],p[2]/2-8,room[0]-p[2]/2+8); p[1]=clamp(p[1],p[3]/2-10,room[1]-p[3]/2-4); };
   for(let r=0;r<10;r++){
     for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){
       const a=P[i], b=P[j], ox=(a[2]+b[2])/2-4-Math.abs(a[0]-b[0]), oy=(a[3]+b[3])/2-3-Math.abs(a[1]-b[1]); if(ox<=0||oy<=0) continue;
@@ -1118,7 +1118,7 @@ const App={
   /* three of the tools come in two versions */
   versions:{
     lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
-          ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added. A better deal always scores higher."]],
+          ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added up."]],
     employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
               ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
     project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
@@ -1185,7 +1185,7 @@ function groups(f,i){
   const plus=f.fields.filter(x=>!x.neg), minus=f.fields.filter(x=>x.neg);
   return (MODEL.points&&minus.length?`<p class="group">Adds points</p>`:"")+`<div class="fields">${plus.map(x=>field(i,x)).join("")}</div>`+(minus.length?`<p class="group">Takes points off</p><div class="fields">${minus.map(x=>field(i,x)).join("")}</div>`:"");
 }
-const tabs=[["factors",MODEL.points?"Points":"Factors",factors().length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks",MODEL.risks.length>1?"Risk factors":"Risk factor",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
+const tabs=[["factors",MODEL.points?"Points":"Factors",factors().filter(f=>!f.free).length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks",MODEL.risks.length>1?"Risk factors":"Risk factor",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
 const acts=[["random","Randomize","Fill in random answers"],["reset","Reset","Back to the sample"],["copy","Copy","Copy a summary"]].concat(MODEL.save?[["save","Export","Save your answers as a file"],["load","Import","Open a file you saved"]]:[]);
 const app=document.createElement("div"); app.id="app";
 app.innerHTML=`
@@ -1212,7 +1212,7 @@ app.innerHTML=`
         <div class="notes" id="notes"></div>
       </section>
       <section class="panel" id="inputs" aria-label="Inputs">
-        ${MODEL.role?`<div class="roles foil"><h2 id="role-name">Role</h2><div role="radiogroup" aria-labelledby="role-name">${MODEL.role.list.map(([id,n])=>`<button type="button" role="radio" data-role="${id}">${n}</button>`).join("")}</div><p id="role-text"></p></div>`:""}
+        ${MODEL.role?`<div class="roles foil"><h2 id="role-name">Role</h2><div class="picks" role="radiogroup" aria-labelledby="role-name">${MODEL.role.list.map(([id,n])=>`<button type="button" role="radio" data-role="${id}">${n}</button>`).join("")}</div><p id="role-text"></p></div>`:""}
         <div class="bar foil">
           <div class="seg" role="tablist" aria-label="What to change" style="--n:${tabs.length}">${tabs.map(([id,name,n],i)=>`<button type="button" role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="${!i}"${i?' tabindex="-1"':""}>${name}${n?` <i>${n}</i>`:""}</button>`).join("")}</div>
           <div class="acts">${acts.map(([id,name,title])=>`<button type="button" data-act="${id}" title="${title}">${icon[id]}<span>${name}</span></button>`).join("")}</div>
@@ -1230,7 +1230,7 @@ app.innerHTML=`
 </main>
 <footer><div class="wrap">
   <div><a class="brand" href="${App.site}#scoring"><span aria-hidden="true">MM</span><b>Mantavya Maan</b></a><p>Everything runs in your browser. Nothing you type leaves it.</p></div>
-  <nav aria-label="Other tools">${App.tools.filter(t=>t[0]!==MODEL.id).map(t=>`<a href="${App.link(t)}"><b>${t[1]} score</b><span>${t[3]}</span></a>`).join("")}</nav>
+  <nav aria-label="Other tools">${App.tools.filter(t=>t[0]!==family).map(t=>`<a href="${App.link(t)}"><b>${t[1]} score</b><span>${t[3]}</span></a>`).join("")}</nav>
 </div></footer>
 <p class="sr" id="say" aria-live="polite"></p><div class="toast" id="toast" role="status"></div>`;
 document.body.append(app);
