@@ -397,6 +397,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
   .ledger { padding: 24px 18px 14px; margin-inline: -8px; } th, td { padding: 10px 6px; font-size: 0.9rem; } thead th { font-size: 0.82rem; line-height: 1.25; vertical-align: bottom; }
   .ideas, .pair, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
+  .verdict { min-height: 4.65em; }
   .versions a { min-height: 36px; padding: 7px 11px; font-size: 0.89rem; } .top { gap: 10px; } .picks button { font-size: 0.9rem; min-height: 46px; } .part button { min-height: 40px; }
   .proof, .tile, .ideas article, .pair article { margin-inline: -8px; }
 }
@@ -779,6 +780,8 @@ function under(px,py){
   return [Math.atan2(x,-z), Math.hypot(x,z)];
 }
 const nearest=(px,py)=>{ const [a,r]=under(px,py); if(r<0.4||r>1.05) return -1; let b=-1,d=9; at.forEach((c,i)=>{ const e=apart(a-c)/half[i]; if(e<d){ d=e; b=i; } }); return b; };
+/* a canvas goes blank when it gets a size, even the same one */
+function fit(dpr){ const w=Math.round(cam.W*dpr), h=Math.round(cam.H*dpr); if(canvas.width!==w) canvas.width=w; if(canvas.height!==h) canvas.height=h; }
 function frame(){
   const C=canvas.getBoundingClientRect(), B=crown.getBoundingClientRect(); cam.W=canvas.clientWidth; cam.H=canvas.clientHeight;
   const small=B.width<620, side=small?14:92, tight=B.height<350, top=small?30:tight?22:44, low=small?6:tight?24:42; crown.classList.toggle("tight",tight); room=[B.width,B.height]; box=tags.map(el=>[el.offsetWidth,el.offsetHeight]);
@@ -949,7 +952,7 @@ function metal(){
   const common=P=>{ gl.useProgram(P.p); gl.uniform4fv(P.u("uL[0]"),hills); gl.uniform1i(P.u("uN"),names); gl.uniform4f(P.u("uCam"),cam.yaw,cam.pitch,cam.dist,cam.F); gl.uniform4f(P.u("uView"),cam.x,cam.y,cam.W,cam.H); gl.uniform1f(P.u("uTime"),clock%3600); gl.uniform1f(P.u("uLift"),now.lift); gl.uniform1f(P.u("uDead"),now.dead); };
   return {
     kind:"gl",
-    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); canvas.width=Math.round(cam.W*dpr); canvas.height=Math.round(cam.H*dpr); },
+    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); fit(dpr); },
     dust(data){ count=data.length/4; gl.bindBuffer(gl.ARRAY_BUFFER,dust); gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW); },
     draw(){
       hills=new Float32Array(MOST*4); for(let i=0;i<names;i++) hills.set([at[i],half[i],now.h[i],now.glow[i]],i*4);
@@ -983,7 +986,7 @@ function paper(){
   }
   return {
     kind:"2d", dust(){},
-    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); canvas.width=Math.round(cam.W*dpr); canvas.height=Math.round(cam.H*dpr); },
+    size(cap){ dpr=Math.min(devicePixelRatio||1,cap); fit(dpr); },
     draw(){
       g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cam.W,cam.H); g.lineJoin="round";
       const glow=g.createRadialGradient(cam.x,cam.y,0,cam.x,cam.y,cam.R*1.7); glow.addColorStop(0,"rgba(255,255,255,.1)"); glow.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=glow; g.fillRect(0,0,cam.W,cam.H);
@@ -1034,9 +1037,13 @@ function label(){
 
 /* ─── RUN ──────────────────────────────────────────────────── */
 const pointer={x:0,y:0,tx:0,ty:0,zx:0.6,zy:0.4,sx:0.6,sy:0.4}; let words=[0,0,0,0], last=0, seen=true, cap=2, slow=0, ticks=0, push_=0, sway=0, held=false, lost=false, quiet=0;
+let deep=640, wide_=0;
 function measure(){
+  /* on a phone the scene ends just under the crown, however long the text above it is */
+  if(wide_!==innerWidth){ wide_=innerWidth; deep=640; } const end=crown.getBoundingClientRect().bottom-host.getBoundingClientRect().top+34;
+  if(innerWidth<=1020&&end>deep) deep=Math.ceil(end/20)*20; host.style.setProperty("--deep",deep+"px");
   frame(); const C=canvas.getBoundingClientRect(), T=document.querySelector(".stage header"); if(T){ const r=T.getBoundingClientRect(); words=[r.left-C.left+r.width/2,r.top-C.top+r.height/2,r.width*0.46,r.height*0.42]; }
-  view.size(cap); dirty=true;
+  view.size(cap); dirty=true; if(last&&seen){ view.draw(); label(); }
 }
 function step(dt){
   const k=still?1:1-Math.pow(0.0025,dt), near=(a,b)=>Math.abs(b-a)<0.0004?b:a+(b-a)*k; let moving=false;
@@ -1067,7 +1074,7 @@ function start(options){
   if(!view) view=paper(); document.documentElement.classList.add(view.kind==="gl"?"gl":"no-gl",lite?"lite":"wide");
   canvas.addEventListener("webglcontextlost",e=>{ e.preventDefault(); lost=true; });
   canvas.addEventListener("webglcontextrestored",()=>{ try{ view=metal(); lost=false; if(grains) view.dust(grains); measure(); }catch(e){ console.warn("The crown is off:",e); } });
-  new ResizeObserver(measure).observe(crown); new ResizeObserver(measure).observe(canvas);
+  new ResizeObserver(measure).observe(crown); new ResizeObserver(measure).observe(canvas); const head=document.querySelector(".stage header"); if(head) new ResizeObserver(measure).observe(head);
   new IntersectionObserver(e=>{ seen=e[0].isIntersecting; }).observe(crown);
   /* the mouse tilts the light a little; a drag turns the crown; a click picks a hill */
   addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; pointer.tx=e.clientX/innerWidth*2-1; pointer.ty=e.clientY/innerHeight*2-1; pointer.sx=(e.clientX/innerWidth-0.32)*4.4; pointer.sy=1.6-e.clientY/innerHeight*1.9; },{passive:true});
