@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Scoring tools preview</title>
-<meta name="claude:search" content="Preview of four scoring tools in one black, white and silver design: lead score, employee score, project score and growth score. Each shows its score inside a ring of 3D metal hills, one hill for each factor, with sliders and number fields beside it, yes-or-no rules, risk factors and an explanation of the formula. Also called scoring consoles or score calculators.">
+<meta name="claude:search" content="Preview of seven scoring tools in one black, white and silver design: lead score, employee score, project score and growth score, a simplified lead score, a simplified project score and an employee score by role. Each shows its score inside a ring of 3D metal hills, one hill for each factor, with sliders and number fields beside it, yes-or-no rules, risk factors and an explanation of the formula. Also called scoring consoles or score calculators.">
 <meta name="theme-color" content="#030305">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23d1d5db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial, sans-serif' font-size='30' font-weight='700' fill='%23000000' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
@@ -73,9 +73,9 @@ span.metal, b.metal { display: inline-block; }
 .brand svg { margin: 0 -6px 0 -6px; transition: transform 0.25s var(--glide); }
 .brand:hover svg { transform: translateX(-3px); }
 .tools, .seg { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 4px; padding: 5px 5px 8px; border-radius: 15px; background: #000; box-shadow: inset 0 3px 8px #000, inset 0 0 0 1px var(--line), 0 1px 0 rgba(255, 255, 255, 0.2); }
-.tools a, .seg button { display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
-.tools a:hover, .seg button:hover { color: #fff; }
-.tools [aria-current], .seg [aria-selected="true"], .seg [aria-checked="true"], .tools [aria-current]:hover, .seg [aria-selected="true"]:hover, .seg [aria-checked="true"]:hover { background: var(--steel); color: #000; box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8b8e9a, 0 4px 0 #4b4d57, 0 0 34px -8px rgba(255, 255, 255, 0.6); }
+.tools a, .seg button, .seg a { display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
+.tools a:hover, .seg button:hover, .seg a:hover { color: #fff; }
+:is(.tools, .seg) [aria-current], .seg [aria-selected="true"], .seg [aria-checked="true"], .picks [aria-checked="true"], :is(.tools, .seg) [aria-current]:hover, .seg [aria-selected="true"]:hover, .seg [aria-checked="true"]:hover, .picks [aria-checked="true"]:hover { background: var(--steel); color: #000; box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8b8e9a, 0 4px 0 #4b4d57, 0 0 34px -8px rgba(255, 255, 255, 0.6); }
 .repo { justify-self: end; font-weight: 500; font-size: 0.97rem; color: var(--muted); padding: 8px 0; transition: color 0.2s; }
 .repo:hover { color: #fff; }
 
@@ -88,7 +88,11 @@ span.metal, b.metal { display: inline-block; }
 .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg)); }
 .cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 44px; align-items: start; }
 .stage { position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; padding: clamp(14px, 3svh, 30px) 0 clamp(14px, 3svh, 28px); }
-.kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; margin-bottom: 8px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; min-height: 26px; margin-bottom: 8px; }
+.kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; }
+.versions { padding: 4px 4px 7px; border-radius: 13px; }
+.versions a { display: block; min-height: 0; padding: 5px 13px 6px; border-radius: 9px; font-size: 0.92rem; line-height: 1.4; }
+.versions i { margin-left: 4px; font-weight: 500; opacity: 0.68; }
 h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; letter-spacing: -0.045em; }
 .verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; text-wrap: pretty; }
 .verdict b { color: #fff; font-weight: 640; }
@@ -104,6 +108,8 @@ h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; lette
 .tags b { font-weight: 600; color: #e8e9f0; transition: color 0.25s; }
 .tight .tags i { display: none; }
 .tags i { color: var(--muted); font-size: 0.86rem; transition: color 0.25s; }
+.tags .own b::before, .own .who b::before, .own th span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; background: currentColor; transform: translateY(-2px) rotate(45deg); }
+.tags .own b::before { margin-right: 6px; }
 .tags .over b { color: #fff; }
 .tags .on { background: #fff; text-shadow: none; box-shadow: 0 0 26px -4px rgba(255, 255, 255, 0.8); z-index: 1; }
 .tags .on b, .tags .on i { color: #000; }
@@ -236,6 +242,21 @@ code { font: 0.86em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--quie
 .risk small { grid-column: 1 / -1; font-size: 0.9rem; color: var(--muted); }
 .risk > input, .risk > .seg { grid-column: 1 / -1; margin-top: 8px; }
 
+/* an answer that makes no difference while another one is set as it is */
+.field > * { transition: opacity 0.25s; } .idle > * { opacity: 0.45; }
+
+/* the role: which three factors are added, and what weighs more */
+.roles { padding: 18px 20px 20px; margin-bottom: 20px; }
+.roles > * { position: relative; z-index: 4; }
+.roles h2 { font: 640 1.14rem/1.25 var(--display); font-stretch: 116%; letter-spacing: -0.02em; }
+.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 12px 0 14px; padding: 5px 5px 9px; border-radius: 15px; background: #000; box-shadow: inset 0 3px 8px #000, inset 0 0 0 1px var(--line), 0 1px 0 rgba(255, 255, 255, 0.2); }
+.picks button { min-height: 42px; padding: 0 6px; border-radius: 11px; font-size: 0.95rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+.picks button:hover { color: #fff; }
+.roles p { color: var(--muted); font-size: 0.95rem; } .roles p b { color: #fff; font-weight: 600; }
+.part { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 6px 0 4px; } .part ~ .part { margin-top: 14px; }
+.part h2 { font: 640 1.14rem/1.25 var(--display); font-stretch: 116%; letter-spacing: -0.02em; }
+.part button { color: var(--muted); font-size: 0.93rem; font-weight: 550; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.35); } .part button:hover { color: #fff; }
+
 /* growth: who it is about, and the months */
 .person { display: grid; grid-template-columns: 1.1fr 1fr 0.8fr; gap: 14px; padding: 16px 20px 20px; margin-bottom: 20px; }
 .person > div { position: relative; z-index: 4; display: grid; gap: 6px; align-content: end; }
@@ -295,6 +316,13 @@ tr:last-child > * { border: 0; } .foot > * { border-top: 1px solid var(--line-st
 .ideas h3 { font-size: 1.24rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.03em; min-height: 2.4em; }
 .ideas p { color: var(--muted); font-size: 0.97rem; margin-top: 10px; }
 .ideas svg * { vector-effect: non-scaling-stroke; }
+/* the two versions of one tool, side by side */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 46px; }
+.pair article { display: flex; flex-direction: column; padding: 28px 32px 32px; } .pair article > * { position: relative; z-index: 4; }
+.pair h3 { font-size: 1.7rem; font-weight: 650; letter-spacing: -0.035em; } .pair article > p { color: var(--muted); margin: 10px 0 18px; }
+.pair dl { margin-bottom: 24px; } .pair dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); } .pair dt { color: var(--muted); } .pair dd { font-weight: 600; }
+.pair .btn { width: fit-content; margin-top: auto; } .pair article > .now { display: flex; align-items: center; min-height: 50px; margin: auto 0 0; color: #fff; font-weight: 600; } .pair .now::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.8); margin-right: 12px; }
+.here { background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.1)), #0a0a0f; }
 .faint { fill: none; stroke: rgba(255, 255, 255, 0.24); } .soft, .soft * { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; } .hard { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 path.fill { fill: #fff; } .dash { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-dasharray: 3 5; } .dots * { fill: #fff; } circle.ring, rect.ring { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.4; } .bars rect { fill: #d5d8e1; }
 .ideas text { font: 500 11.5px 'Mona Sans', sans-serif; fill: var(--quiet); text-anchor: middle; }
@@ -315,7 +343,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
 
 /* ─── ROOM ─────────────────────────────────────────────────── */
 @media (min-width: 1021px) {
-  @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .kind { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
+  @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .top { min-height: 0; margin-bottom: 4px; } .top:not(:has(nav)) { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
   @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
 }
 @media (min-width: 1021px) { #ledger th div { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
@@ -350,6 +378,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .step { grid-template-columns: 50px minmax(0, 1fr) 50px; } .step input { height: 48px; }
   .sum { display: grid; gap: 0; } .sum > i { justify-self: center; line-height: 1; padding: 8px 0 10px; }
   .tile { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 16px 22px; } .tile span { text-align: right; } .tile b { font-size: 1.9rem; }
+  .pair { gap: 20px; } .pair article { padding: 24px 24px 28px; }
   .proof { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 24px; } .proof p { border: 0; padding: 0; } .proof math { font-size: 1.42rem; }
   .ideas { grid-template-columns: 1fr 1fr; gap: 20px; }
   footer .wrap { grid-template-columns: minmax(0, 1fr); }
@@ -360,17 +389,19 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .rule { grid-template-columns: 30px minmax(0, 1fr) auto; } .rule .lamp { grid-row: 1; margin: 0; } .rule b { align-self: center; } .rule em { align-self: center; }
   .tools a { font-size: 0.88rem; } .legend { margin: 6px 0 14px; }
   .acts { justify-content: space-around; } .acts button { flex-direction: column; gap: 3px; padding: 7px 4px 5px; font-size: 0.8rem; min-width: 60px; } .acts svg { width: 22px; height: 22px; }
-  .bar { padding-inline: 12px; margin-inline: -8px; } .row, .risks, .person, .months, .past { margin-inline: -8px; }
+  .bar { padding-inline: 12px; margin-inline: -8px; } .row, .risks, .person, .roles, .months, .past { margin-inline: -8px; }
   .bar .seg button { font-size: 0.92rem; } .bar .seg i { display: none; }
   .person { grid-template-columns: 1fr 1fr; } .person > div:first-child { grid-column: 1 / -1; }
   .person input, .person select, .step input { font-size: 1rem; }
   .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
   .ledger { padding: 24px 18px 14px; margin-inline: -8px; } th, td { padding: 10px 6px; font-size: 0.9rem; } thead th { font-size: 0.82rem; line-height: 1.25; vertical-align: bottom; }
-  .ideas, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
-  .proof, .tile, .ideas article { margin-inline: -8px; }
+  .ideas, .pair, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
+  .versions a { min-height: 36px; padding: 7px 11px; font-size: 0.89rem; } .top { gap: 10px; } .picks button { font-size: 0.9rem; min-height: 46px; } .part button { min-height: 40px; }
+  .proof, .tile, .ideas article, .pair article { margin-inline: -8px; }
 }
 @media (max-width: 1020px) { summary { min-height: 44px; } .seg button { min-height: 42px; } }
-@media (max-width: 359px) { .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.75rem; padding: 0 2px; } .risk b { white-space: normal; overflow-wrap: anywhere; } .crown { margin-inline: -6px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
+@media (max-width: 380px) { .versions i { display: none; } }
+@media (max-width: 359px) { .picks button { font-size: 0.82rem; padding: 0 2px; } .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.75rem; padding: 0 2px; } .risk b { white-space: normal; overflow-wrap: anywhere; } .crown { margin-inline: -6px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
 @media (hover: none), (pointer: coarse) { body { cursor: auto; } .row:hover, .rule:hover, .btn:hover { transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .metal { color: CanvasText; } .metal::before, .metal::after { content: none; } }
@@ -386,7 +417,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
 <body>
 <script>
 const MODELS = {
-lead: () => {
+"lead": () => {
 /* ============================================================
    HELPER FUNCTIONS — ported from the notebook
    ============================================================ */
@@ -801,7 +832,339 @@ return {
 };
 },
 
-employee: () => {
+"lead-simple": () => {
+/* ============================================================
+   THE MATH  (the same as in the notebook)
+   ============================================================ */
+function logGamma(x) {
+  var g = 7;
+  var coef = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGamma(1 - x);
+  x -= 1;
+  var a = coef[0];
+  var t = x + g + 0.5;
+  for (var i = 1; i < g + 2; i++) a += coef[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+function betacf(x, a, b) {
+  var MAXIT = 200, EPS = 3e-12, FPMIN = 1e-300;
+  var qab = a + b, qap = a + 1, qam = a - 1;
+  var c = 1.0;
+  var d = 1.0 - (qab * x) / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1.0 / d;
+  var h = d;
+  for (var m = 1; m <= MAXIT; m++) {
+    var m2 = 2 * m;
+    var aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+    d = 1.0 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1.0 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1.0 / d; h *= d * c;
+    aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+    d = 1.0 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1.0 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1.0 / d;
+    var de = d * c; h *= de;
+    if (Math.abs(de - 1.0) < EPS) break;
+  }
+  return h;
+}
+
+function betai(x, a, b) {
+  if (x <= 0) return 0.0;
+  if (x >= 1) return 1.0;
+  var bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return (bt * betacf(x, a, b)) / a;
+  return 1.0 - (bt * betacf(1 - x, b, a)) / b;
+}
+
+function betaPPF(p, a, b) {
+  var lo = 0.0, hi = 1.0;
+  for (var i = 0; i < 200; i++) {
+    var mid = (lo + hi) / 2;
+    var v = betai(mid, a, b);
+    if (v < p) lo = mid; else hi = mid;
+    if (hi - lo < 1e-10) break;
+  }
+  return (lo + hi) / 2;
+}
+
+function bci(successes, trials, confidence) {
+  confidence = confidence === undefined ? 0.05 : confidence;
+  if (trials <= 0) return 0.0;
+  return betaPPF(confidence, successes + 1, trials - successes + 1);
+}
+
+function edp(x, k) { return Math.exp(-k * x); }
+
+function lognorm(count, cap) {
+  if (cap <= 0) return 0.0;
+  return Math.min(Math.log(1 + count) / Math.log(1 + cap), 1.0);
+}
+
+/* the five factors */
+
+function computeP1(p) {
+  var Br = p.budget / p.deal_value;
+  var details = {};
+  var Cadj;
+  if (p.use_evidence && p.n_similar_deals > 0) {
+    var Cevidence = bci(p.n_confirmed_budget, p.n_similar_deals);
+    Cadj = 0.5 * p.budget_confirmation + 0.5 * Cevidence;
+    details.C_evidence = Cevidence;
+  } else {
+    Cadj = p.budget_confirmation;
+  }
+  var R1 = Br * (0.6 * Cadj + 0.4 * p.funding_security);
+  var L1 = Math.log(1 + R1);
+  details.Br = Br; details.C_adj = Cadj; details.R1 = R1; details.L1 = L1;
+  return { L: L1, details: details };
+}
+
+function computeP2(p) {
+  var Tadj = p.n_features_available / Math.max(p.n_features_needed, 1);
+  var Metrics = 0.40 * p.roi_quantified + 0.35 * p.metric_agreed + 0.25 * p.cost_of_inaction;
+  var Fcore = 0.25 * p.solution_fit + 0.20 * p.problem_clarity + 0.20 * Tadj + 0.15 * p.dissatisfaction + 0.20 * Metrics;
+  var R2 = Fcore * (1 + 0.5 * p.icp_match);
+  var L2 = Math.log(1 + R2);
+  return { L: L2, details: { Tadj: Tadj, Metrics: Metrics, Fcore: Fcore, R2: R2, L2: L2 } };
+}
+
+function computeP3(p) {
+  var A = p.seniority * p.decision_involvement;
+  var Nscore = lognorm(p.n_stakeholders, 5);
+  var Champ = p.champion_identified * (0.50 * p.champion_strength + 0.50 * p.champion_active);
+  var EB = p.econ_buyer_identified * p.econ_buyer_engaged;
+  var blend = 0.30 * A + 0.30 * Champ + 0.20 * EB + 0.20 * p.org_alignment;
+  var R3 = blend * (1 + Nscore) * (0.5 + 0.5 * p.access_to_power);
+  var L3 = Math.log(1 + R3);
+  return { L: L3, details: { A: A, Nscore: Nscore, Champ: Champ, EB: EB, blend: blend, R3: R3, L3: L3 } };
+}
+
+function computeP4(p) {
+  var Tprime = edp(p.days_to_decision, 0.015);
+  var Enorm = p.engagement_score / 10.0;
+  var Vbonus = Math.max(p.velocity - 1.0, 0.0);
+  var DProc = 0.40 * p.decision_process_mapped + 0.35 * p.procurement_stage + 0.25 * p.paper_process_clear;
+  var R4 = (Tprime + Enorm + Vbonus + DProc) * (1 + 0.5 * p.next_step_defined + 0.5 * p.trigger_event);
+  var L4 = Math.log(1 + R4);
+  return { L: L4, details: { Tprime: Tprime, Enorm: Enorm, Vbonus: Vbonus, DProc: DProc, R4: R4, L4: L4 } };
+}
+
+function computeP5(p) {
+  var R5, details;
+  if (p.sole_vendor === 1) {
+    R5 = 2.0 * (0.5 * p.differentiation + 0.5 * p.relationship_strength);
+    details = { mode: "Sole vendor", R5: R5 };
+  } else {
+    var Cpress = edp(p.n_competitors, 0.18);
+    var Wadj;
+    if (p.use_win_evidence && p.n_competitive_deals > 5) {
+      Wadj = bci(p.n_wins, p.n_competitive_deals);
+    } else {
+      Wadj = p.win_rate;
+    }
+    R5 = 0.30 * Wadj + 0.30 * p.differentiation + 0.20 * p.relationship_strength + 0.20 * Cpress;
+    details = { mode: "Competitive", Cpress: Cpress, Wadj: Wadj, R5: R5 };
+  }
+  var L5 = Math.log(1 + R5);
+  details.L5 = L5;
+  return { L: L5, details: details };
+}
+
+var WEIGHTS = { L1: 0.25, L2: 0.20, L3: 0.25, L4: 0.20, L5: 0.10 };
+var GAUGE_MAX = 160;
+var RADAR_REF = { L1: 1.4, L2: 1.0, L3: 1.1, L4: 2.4, L5: 1.1 };
+
+function computeFinalScore(p) {
+  var G = (p.gate1 && p.gate2 && p.gate3) ? 1 : 0;
+  var M = Math.max(0.5, Math.min(1.0, p.modifier));
+  var p1 = computeP1(p), p2 = computeP2(p), p3 = computeP3(p), p4 = computeP4(p), p5 = computeP5(p);
+  var weightedSum = WEIGHTS.L1 * p1.L + WEIGHTS.L2 * p2.L + WEIGHTS.L3 * p3.L + WEIGHTS.L4 * p4.L + WEIGHTS.L5 * p5.L;
+  var score = 100 * G * M * weightedSum;
+  return {
+    G: G, M: M, weightedSum: weightedSum, score: score,
+    p1: p1, p2: p2, p3: p3, p4: p4, p5: p5,
+    contributions: {
+      p1: 100 * G * M * WEIGHTS.L1 * p1.L,
+      p2: 100 * G * M * WEIGHTS.L2 * p2.L,
+      p3: 100 * G * M * WEIGHTS.L3 * p3.L,
+      p4: 100 * G * M * WEIGHTS.L4 * p4.L,
+      p5: 100 * G * M * WEIGHTS.L5 * p5.L
+    }
+  };
+}
+
+/* the sample deal */
+
+var DEFAULTS = {
+  budget: 50000, deal_value: 45000, budget_confirmation: 0.75, funding_security: 0.7,
+  use_evidence: true, n_confirmed_budget: 8, n_similar_deals: 12,
+
+  solution_fit: 0.9, problem_clarity: 0.7, n_features_available: 17, n_features_needed: 20,
+  dissatisfaction: 0.6, icp_match: 0.85, roi_quantified: 0.7, metric_agreed: 0.6, cost_of_inaction: 0.5,
+
+  seniority: 0.8, decision_involvement: 1.0, n_stakeholders: 4, org_alignment: 0.8, access_to_power: 0.7,
+  champion_identified: 1, champion_strength: 0.75, champion_active: 0.8,
+  econ_buyer_identified: 1, econ_buyer_engaged: 0.65,
+
+  days_to_decision: 45, engagement_score: 7.0, velocity: 1.5, next_step_defined: 1, trigger_event: 1,
+  decision_process_mapped: 0.7, procurement_stage: 0.4, paper_process_clear: 0.5,
+
+  win_rate: 0.6, differentiation: 0.8, relationship_strength: 0.7, n_competitors: 3, sole_vendor: 0,
+  use_win_evidence: true, n_competitive_deals: 30, n_wins: 18,
+
+  gate1: true, gate2: true, gate3: true, modifier: 0.9
+};
+
+var state = JSON.parse(JSON.stringify(DEFAULTS));
+
+var BANDS = [
+  { max: 25, label: "COLD" },
+  { max: 50, label: "DEVELOPING" },
+  { max: 80, label: "QUALIFIED" },
+  { max: 115, label: "STRONG" },
+  { max: Infinity, label: "EXCEPTIONAL" }
+];
+function bandFor(score) {
+  for (var i = 0; i < BANDS.length; i++) if (score < BANDS[i].max) return BANDS[i];
+  return BANDS[BANDS.length - 1];
+}
+
+/* ============================================================
+   WHAT THE SCREEN SHOWS
+   Every input by its key in state, with a name and a line of help.
+   ============================================================ */
+const FACTORS=[
+  {name:"Money", ask:"Can they pay?", fields:[
+    ["budget","Budget","What the buyer can realistically spend.","money"],
+    ["deal_value","Deal value","The expected contract value.","money"],
+    ["budget_confirmation","Budget confirmed","How sure you are that the money is really there.","r"],
+    ["funding_security","Funding security","How stable their source of money is.","r"],
+    ["use_evidence","Use our track record","Half of \"Budget confirmed\" then comes from your past deals.","toggle"],
+    ["n_confirmed_budget","Past deals with a confirmed budget","Out of the similar deals.","n"],
+    ["n_similar_deals","Similar past deals","How many you are comparing against.","n"]]},
+  {name:"Fit", ask:"Does our product solve their problem?", fields:[
+    ["solution_fit","Solution fit","How directly we solve their problem.","r"],
+    ["problem_clarity","Problem clarity","How well they can explain the problem.","r"],
+    ["n_features_available","Features we already have","Out of the ones they need.","n"],
+    ["n_features_needed","Features they need","Everything they expect.","n"],
+    ["dissatisfaction","Unhappy with what they have","How much the current way frustrates them.","r"],
+    ["icp_match","Our kind of customer","How close they are to the customers we serve best.","r"],
+    ["roi_quantified","The gain is worked out","How well we know what they would earn or save.","r"],
+    ["metric_agreed","We agree on what success means","The number both sides will look at.","r"],
+    ["cost_of_inaction","They see the cost of waiting","What doing nothing would cost them.","r"]]},
+  {name:"Power", ask:"Are we talking to the decision-maker?", fields:[
+    ["seniority","Seniority of our contact","How high up they are.","r"],
+    ["decision_involvement","Say in the decision","How directly they take part in the approval.","r"],
+    ["n_stakeholders","People who must approve","How many we have identified. Counts up to 5.","n"],
+    ["org_alignment","Agreement inside the company","Do they agree this is a real priority?","r"],
+    ["access_to_power","Access to the decision-maker","How well we can reach the real budget holder.","r"],
+    ["champion_identified","Someone there is on our side","A person inside who pushes for us.","toggle"],
+    ["champion_strength","How much weight they carry","How trusted and influential that person is.","r"],
+    ["champion_active","How hard they push","What that person does for us inside.","r"],
+    ["econ_buyer_identified","We know who approves the money","The person who can truly say yes.","toggle"],
+    ["econ_buyer_engaged","That person is involved","Informed, and answers us.","r"]]},
+  {name:"Momentum", ask:"Is this deal moving forward?", fields:[
+    ["days_to_decision","Days until they decide","Expected days to a decision. Fewer is better.","n"],
+    ["engagement_score","How active they are","From 0 to 10. Meetings, answers and activity.",{type:"slide",min:0,max:10,step:0.1}],
+    ["velocity","Speed of the deal","1 is steady. Only what is above 1 adds points.",{type:"slide",min:0,max:3,step:0.1}],
+    ["next_step_defined","Next step agreed","Both sides know what happens next.","toggle"],
+    ["trigger_event","Something forces a decision","A deadline or event on their side.","toggle"],
+    ["decision_process_mapped","We know how they decide","Their real path to an approval.","r"],
+    ["procurement_stage","Progress with their buying team","Purchasing, legal and vendor checks.","r"],
+    ["paper_process_clear","The paperwork is clear","Contract, order and security review.","r"]]},
+  {name:"Edge", ask:"Why would they choose us?", fields:[
+    ["sole_vendor","We are the only vendor","Then only the next two answers count.","toggle"],
+    ["differentiation","How different we are","How clearly we stand apart.","r"],
+    ["relationship_strength","Trust between us","How good the relationship is.","r"],
+    ["n_competitors","Competitors in the deal","Serious ones. Lower is better.","n"],
+    ["win_rate","Share of such deals we win","Your own estimate.","r"],
+    ["use_win_evidence","Use our track record","A careful estimate from your past deals, once there are more than 5.","toggle"],
+    ["n_competitive_deals","Competitive deals so far","","n"],
+    ["n_wins","Of those, deals we won","","n"]]}
+];
+const RULES=[
+  ["Capital","They have the money, or a real way to get it."],
+  ["Legal","Nothing legal stops us from selling to them."],
+  ["Technical","Our product can do the core job."]
+];
+const FRICTION=m=>m>=0.95?"A clean, simple deal.":m>=0.75?"Some friction, such as complex buying. You can manage it.":m>=0.55?"A lot of friction, such as several countries or heavy legal work.":"As much friction as a deal can have before you would drop it.";
+const ADVICE=["Still weak on the basics, so check harder before you spend more time.","There is real interest, with gaps in money, power or momentum.","A healthy deal with a clear way to close.","Strong nearly everywhere, so put it first.","About as good as a deal gets here."];
+/* the lowest and highest value each number can have */
+const LIMITS={budget:[0,1e8],deal_value:[1,1e8],n_confirmed_budget:[0,500],n_similar_deals:[0,500],n_features_available:[0,200],n_features_needed:[1,200],n_stakeholders:[0,30],days_to_decision:[0,365],n_competitors:[0,20],n_competitive_deals:[0,500],n_wins:[0,500]};
+/* the most each factor can reach. Money has no end, so there it is a very strong value */
+const FULL=Object.values(RADAR_REF), W=Object.values(WEIGHTS), KEYS=["p1","p2","p3","p4","p5"];
+const CODES=["P1","P2","P3","P4","P5"], GATES=["gate1","gate2","gate3"];
+/* answers that make no difference while another one is set as it is */
+const IDLE={
+  n_confirmed_budget:s=>!s.use_evidence, n_similar_deals:s=>!s.use_evidence,
+  champion_strength:s=>s.champion_identified!==1, champion_active:s=>s.champion_identified!==1, econ_buyer_engaged:s=>s.econ_buyer_identified!==1,
+  n_competitors:s=>s.sole_vendor!==0, win_rate:s=>s.sole_vendor!==0||s.use_win_evidence, use_win_evidence:s=>s.sole_vendor!==0,
+  n_competitive_deals:s=>s.sole_vendor!==0||!s.use_win_evidence, n_wins:s=>s.sole_vendor!==0||!s.use_win_evidence };
+/* plain names for the numbers in "Show the working" */
+const WORKING=[
+  [["Br","Budget against price"],["C_evidence","What the track record says"],["C_adj","Budget confirmed, as it counts"],["R1","Raw score, before the logarithm"]],
+  [["Tadj","Features we already have"],["Metrics","Gain, success and cost of waiting"],["Fcore","What fits"],["R2","Raw score, with our kind of customer"]],
+  [["A","Senior and involved contact"],["Nscore","People identified"],["Champ","Someone on our side"],["EB","Person who approves the money"],["blend","Power, taken together"],["R3","Raw score, with breadth and access"]],
+  [["Tprime","Decision is near"],["Enorm","How active they are"],["Vbonus","Faster than steady"],["DProc","Way to a signature"],["R4","Raw score, with next step and deadline"]],
+  [["mode","Kind of deal"],["Cpress","Few competitors"],["Wadj","Share of deals we win"],["R5","Raw score, before the logarithm"]]
+];
+const say=v=>v==="Sole vendor"?"Only vendor":v==="Competitive"?"Competing":(v===undefined||v===null||isNaN(v))?"–":Number(v).toFixed(3);
+
+function randomize(){
+  FACTORS.forEach(f=>f.fields.forEach(([key,,,type])=>{
+    if(type==="toggle"){ const v=Math.random()>0.4; state[key]=typeof DEFAULTS[key]==="boolean"?v:(v?1:0); }
+    else if(LIMITS[key]){ const [lo,max]=LIMITS[key], hi=Math.min(max,60); state[key]=Math.round(lo+Math.random()*(hi-lo)); }
+    else { const max=type.max??1; state[key]=+(Math.random()*max).toFixed(2); }
+  }));
+  GATES.forEach(g=>{ state[g]=Math.random()>0.18; });
+  state.modifier=+(0.5+Math.random()*0.5).toFixed(2);
+  if(state.deal_value<1) state.deal_value=1;
+}
+function summary(){
+  const c=computeFinalScore(state);
+  return ["LEAD SCORE — "+c.score.toFixed(2)+" ("+(c.G===0?"DISQUALIFIED":bandFor(c.score).label)+")",
+    "G="+c.G+"  M="+c.M.toFixed(2)+"  Σ wᵢLᵢ="+c.weightedSum.toFixed(3),
+    ...KEYS.map((k,i)=>CODES[i]+" "+FACTORS[i].name+": L="+c[k].L.toFixed(3)+"  contribution="+c.contributions[k].toFixed(2))].join("\n");
+}
+
+return {
+  id:"lead-simple", repo:"Lead_Score", kind:"Lead score", ask:"Is this deal worth chasing?",
+  noun:"deal", max:160, open:true, places:2, stops:[0,25,50,80,115], bands:["Cold","Developing","Qualified","Strong","Exceptional"], advice:ADVICE,
+  of:"points, no ceiling",
+  factors:FACTORS.map((f,i)=>({...f, weight:W[i]})), rules:RULES,
+  risks:[{name:"Deal friction", text:"How much gets in the way of closing it.", min:0.5, max:1, step:0.01, note:FRICTION}],
+  steps:{budget:1000,deal_value:1000},
+  get:(i,key)=>{ const v=state[key]; return v===true?1:v===false?0:v; },
+  set:(i,key,v)=>{ if(typeof DEFAULTS[key]==="boolean"){ state[key]=v===1; return; } if(isNaN(v)) return; const [lo,hi]=LIMITS[key]??[0,{engagement_score:10,velocity:3}[key]??1]; state[key]=Math.max(lo,Math.min(hi,v)); },
+  idle:(i,key)=>IDLE[key]?.(state)??false,
+  passed:i=>!!state[GATES[i]], flip:i=>{ state[GATES[i]]=!state[GATES[i]]; },
+  risk:()=>state.modifier, setRisk:(i,v)=>{ state.modifier=v; },
+  read(){
+    const c=computeFinalScore(state), L=KEYS.map(k=>c[k].L), share=L.map((l,i)=>Math.max(0,Math.min(1,l/FULL[i])));
+    return {score:c.score, G:c.G, M:c.M, core:c.weightedSum, x:share, L, add:KEYS.map(k=>c.contributions[k]), band:bandFor(c.score).label,
+      own:share.map(s=>(s*100).toFixed(0)+"%"), ends:L.map(l=>l.toFixed(3)),
+      cells:L.map((l,i)=>[l.toFixed(3),(share[i]*100).toFixed(0)+"%",W[i].toFixed(2)]),
+      working:KEYS.map((k,i)=>WORKING[i].filter(([code])=>c[k].details[code]!==undefined).map(([code,name])=>[name,code,say(c[k].details[code])]))};
+  },
+  head:["Own score","Of its full mark","Weight"],
+  reset(){ state=JSON.parse(JSON.stringify(DEFAULTS)); }, randomize, summary,
+  file:"lead-score-scenario.json", save:()=>JSON.stringify(state,null,2),
+  load:text=>{ const parsed=JSON.parse(text), next=JSON.parse(JSON.stringify(DEFAULTS)); for(const k in next) if(Object.prototype.hasOwnProperty.call(parsed,k)) next[k]=parsed[k]; state=next; },
+  cards:{fade:["Near counts for more","The further away the decision is, or the more competitors there are, the less it adds. It falls quickly at first, then slowly.","now","far away"]},
+  formula:"logs",
+  built:["Each of the five factors gets a raw score, and its logarithm is what counts. So the score has no ceiling, but every extra point is harder to earn.","sum"],
+  methods:["logs","bayes","fade","lift"],
+};
+},
+
+"employee": () => {
 /* ============================================================
    MATH HELPERS  (faithful ports of the notebook)
    ============================================================ */
@@ -1133,6 +1496,7 @@ const RULES=[
   ["Data can be trusted","Nothing in the review data is flagged as made up or unreliable."],
   ["No legal hold","No active court case in which a score could cause harm."]
 ];
+
 const RISKS=[
   ["Complete data","How much of the data is really there?"],
   ["Sure of the ratings","How confident is the person who rated them?"],
@@ -1205,7 +1569,741 @@ return {
 };
 },
 
-project: () => {
+"employee-role": () => {
+/* ============================================================
+   THE MATH  (the same as in the notebook)
+   ============================================================ */
+function logGamma(z){
+  const g=[676.5203681218851,-1259.1392167224028,771.32342877765313,
+    -176.61502916214059,12.507343278686905,-0.13857109526572012,
+    9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-logGamma(1-z);
+  z-=1; let x=0.99999999999980993;
+  for(let i=0;i<g.length;i++) x+=g[i]/(z+i+1);
+  const t=z+g.length-0.5;
+  return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);
+}
+function betaln(a,b){return logGamma(a)+logGamma(b)-logGamma(a+b);}
+// regularized incomplete beta  I_x(a,b)
+function betacf(x,a,b){
+  const MAXIT=200,EPS=3e-12,FPMIN=1e-300;
+  let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN)d=FPMIN; d=1/d; let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN;
+    d=1/d; const del=d*c; h*=del;
+    if(Math.abs(del-1)<EPS)break;
+  }
+  return h;
+}
+function betacdf(x,a,b){
+  if(x<=0)return 0; if(x>=1)return 1;
+  const bt=Math.exp(-betaln(a,b)+a*Math.log(x)+b*Math.log(1-x));
+  if(x<(a+1)/(a+b+2)) return bt*betacf(x,a,b)/a;
+  return 1-bt*betacf(1-x,b,a)/b;
+}
+// inverse Beta CDF (quantile) via bisection — replaces scipy beta.ppf
+function betappf(p,a,b){
+  if(p<=0)return 0; if(p>=1)return 1;
+  let lo=0,hi=1;
+  for(let i=0;i<200;i++){
+    const mid=(lo+hi)/2;
+    if(betacdf(mid,a,b)<p) lo=mid; else hi=mid;
+    if(hi-lo<1e-12)break;
+  }
+  return (lo+hi)/2;
+}
+function bci(successes,trials,confidence=0.05){
+  if(trials===0)return 0.0;
+  return betappf(confidence, successes+1, trials-successes+1);
+}
+function edp(x,k){return Math.exp(-k*x);}
+function ln_norm(count,cap){
+  if(cap<=0)return 0.0;
+  return Math.min(Math.log(1+count)/Math.log(1+cap),1.0);
+}
+function gaussian_penalty(actual,ideal,sigma){
+  return Math.exp(-Math.pow(actual-ideal,2)/(2*sigma*sigma));
+}
+function hrc(values,weights,delta=0.15,max_iter=100,tol=1e-6){
+  values=values.map(Number); weights=weights.slice();
+  const wsum=weights.reduce((a,b)=>a+b,0);
+  weights=weights.map(w=>w/wsum);
+  let theta=weights.reduce((s,w,i)=>s+w*values[i],0);
+  for(let it=0;it<max_iter;it++){
+    const adj=weights.slice();
+    for(let i=0;i<values.length;i++){
+      const r=Math.abs(values[i]-theta);
+      if(r>delta) adj[i]=weights[i]*(delta/r);
+    }
+    const aw=adj.reduce((a,b)=>a+b,0);
+    if(aw===0)break;
+    const tn=values.reduce((s,v,i)=>s+adj[i]*v,0)/aw;
+    if(Math.abs(tn-theta)<tol){theta=tn;break;}
+    theta=tn;
+  }
+  return theta;
+}
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const r5=x=>Math.round(x); // round helper
+
+/* ============================================================
+   SAMPLE DATA  (verbatim from notebook)
+============================================================ */
+const CORE_SAMPLE=[
+ {tc:0.88,tvnum:52,tvbench:45,dd:0.85,tot_del:20,adraw:2.5,pr:0.90,escraw:0.08,rwraw:0.10},
+ {qa:0.82,fa:0.78,tot_sub:50,drraw:1.2,cs:0.85,dt:0.80,cr:0.65},
+ {cvsigma:0.12,dp:0.85,fs:0.90,tot_com:20,av:0.80,tot_cri:5,pmest:5.0,pmactual:6.0},
+ {tc4:0.80,cm:0.85,rsphours:3.0,cf:0.75,kn:0.70,fb:0.80,tot_han:60,blraw:0.05},
+ {incount:4,ow:0.85,ps:0.80,au:0.82,bccount:2,imp:0.70},
+ {skcount:2,pd:0.70,ad6:0.80,fp:0.75,lr:0.70,vrroles:2},
+ {ut:0.85,et:0.80,rt:0.75,tot_meet:20,mt:0.70,otratio:0.15,wmraw:0.12},
+ {ga:0.85,tot_task:50,tot_goal:5,gc:0.80,st:0.75,pv:0.78,vi:0.72},
+ {mncount:2,inf:0.70,de:0.50,dm:0.80,te:0.75,cr9:0.72},
+ {va:0.85,eth:0.90,po:0.80,evcount:3,ngcount:0,prc:0.88},
+ {at:0.95,pu:0.90,uaraw:0.05,bn:0.20,wlratio:1.15,tot_days:200,lvratio:0.07,lvtarget:0.08},
+ {csat:0.82,cfbcount:5,tot_acc:20,ret:0.85,revattributed:1100000,revtarget:1000000,nccount:1,re:0.75}
+];
+const SAMPLE_GATES=['f','f','f','f','f','f','f'];
+const SAMPLE_MODS=[1.0,1.0,1.0,0.9,1.0];
+
+const DOMAIN_SAMPLE={
+ sales:[
+  {pv:850000,pvtarget:1000000,lconv:28,lworked:120,dclosed:14,avgdeal:62000,avgdealbench:55000,
+   scdays:38,scdaysbench:35,uprev:45000,baserev:870000,achurn:2,fcsub:900000,fcactual:870000,
+   quota:800000,quotaach:870000,newlogos:5,newlogotgt:4,wpacc:0.82,d2p:0.65,pwin:0.45,
+   discavg:12.0,discbench:15.0,revconc:0.35,mydeals:3,totaldeals:14},
+  {crmcorr:480,crmtotal:520,callsmade:340,callstgt:300,propqual:4.2,discdoc:25,disctotal:28,
+   dlostrerr:2,stageupd:0.88,fucomp:0.92,handoff:0.85,cintel:4,tpadh:0.80,qtacc:0.93},
+  {execcon:8,execcontgt:10,refgen:3,nps:42,custeng:0.78,stracov:0.85,partdeals:2,evleadconv:5,
+   evleadtot:20,tlcontrib:2,chupd:0.90,expplan:4,expplantgt:6}
+ ],
+ projects:[
+  {delscope:42,deltotal:48,actspend:285000,budget:300000,spi:1.05,cpi:0.98,mshit:11,mstotal:13,
+   riskearly:8,risktotal:10,stksat:4.1,chgreq:5,origscope:48,blkdays:4,projdays:180,defects:6,
+   deldel:42,rework:3,accmet:40,acctotal:42,veltrend:1.08,tdadded:5,tdresolved:3,intpass:0.92,deplsucc:0.95},
+  {srpacc:11,srptotal:12,issres:14,issressla:12,docscomp:18,docstotal:20,retroheld:4,resutil:0.88,
+   resutiltgt:1.0,govheld:10,govreq:12,auditcomp:0.90,tooladopt:0.85,escrespdays:1.5,escsla:2.0},
+  {tmsat:4.0,stkcomm:0.92,vendiss:2,vendtotal:15,cliesc:1,reqclar:0.85,ctdepmgd:8,ctdeptot:10,
+   ktsess:3,handoffq:0.88,innovsug:2}
+ ],
+ hr:[
+  {ttf:32,ttfbench:28,offacc:18,offmade:20,qoh90:3.9,volleavers:5,hcscope:120,intxfer:4,divscore:0.72,
+   srceff:0.65,candexp:4.2,hmsat:4.0,regattrn:2,totvollv:5,wfplacc:0.85,offcomp:0.90,i2o:3.5,
+   earlyturn:1,tothires:18},
+  {ercasessla:22,ercasestot:25,polcomp:0.93,trndel:12,trnplan:14,engcurr:3.8,engprior:3.6,formgriev:3,
+   hrbpsat:4.1,payacc:0.995,benenroll:0.92,comptrn:0.96,auditfind:1,hrisacc:0.97,onbcomp:0.88,exitint:0.75},
+  {enps:35,enpsbench:30,succcov:0.60,deicomp:3,deiplan:4,mgrcoach:8,hrresp:6,hrrespsla:8,cultpart:0.82,
+   welluptk:0.45,intmob:0.12,talrev:0.90,pipsucc:0.40,piptot:5,recoguse:0.65}
+ ],
+ accounts:[
+  {restate:0,closesot:11,closestot:12,cleanrec:145,totrec:150,varexpsla:28,vartotal:32,mataudit:0,
+   finfc:4800000,finact:5000000,regcomp:8,regtotal:8,jeacc:0.98,icrecacc:0.95,rptot:0.92,accracc:0.94,
+   taxacc:0.96,bsrev:0.90,mechk:0.95},
+  {soxexc:0,apinterm:420,aptotal:450,arinterm:380,artotal:400,duppay:1,finpoladh:0.92,dichkpass:48,
+   dichktot:50,sodcomp:0.98,accrev:1.0,vmauth:0.97,bnkrec:0.95,woauth:1.0,fraudflag:3,fraudact:3},
+  {bpsat:4.0,qreshrs:18,qressla:24,procimp:3,autoinit:2,costsav:45000,costsavtgt:50000,trnsess:2,
+   dashadopt:0.75,sysup:0.99,doccurr:0.85}
+ ],
+ teammanager:[
+  {tmavg:0.74,tmavgprior:0.70,voldep:2,tmsize:15,tmpromo:2,keysucc:3,keytot:5,pipimp:1,piptot:2,
+   o2oheld:46,o2osched:48,trnhrs:12,trnhrstgt:16,hpret:1.0,tmeng:4.0,carplan:12,carplantgt:15,
+   rampdays:35,ramptgt:30,revcomp:1.0,skgclosed:4,skgtot:6},
+  {prodhc:14,allochc:15,tmbudact:310000,tmbudalloc:300000,cfdelot:5,cfdeltot:6,upfb:4.1,decdays:2.5,
+   decdaysbench:2.0,mtghrs:0.18,slamet:0.90,capacc:0.85,proccomp:0.92,incresp:2.0,increspsla:4.0,delgeff:0.80},
+  {tmdei:0.78,psysafe:4.0,recogfreq:12,recogtgt:15,confres:0.85,chgadopt:0.80,stratinit:3,stratinittgt:4,
+   innovideas:5,fbloop:0.82,wleq:0.88}
+ ],
+ vendor_manager:[
+  {slasmet:85,slastot:95,actvendspend:520000,contrvendcost:500000,renfav:8,rentot:10,vendinc:4,
+   savdel:42000,savtgt:50000,divspend:0.18,divspendtgt:0.20,critcatcov:7,critcattot:8,vendqual:0.82,
+   venddelot:0.88,contrvalmgd:2500000,vendinnov:2,vendcons:3,vendconstgt:4,paytermopt:5,paytermtgt:7,tcored:0.05},
+  {spundcontr:480000,totspend:520000,rfpcomp:12,rfptot:14,venddd:28,vendact:32,purchpo:195,purchtot:200,
+   invapprdays:4,invapprtgt:5,vendriskass:26,vendrisktot:32,mavspend:0.08,contrexpmgd:0.95,
+   supponbdays:12,supponbtgt:10,sustcomp:0.80,inscert:0.92},
+  {vendsat:4.0,stratrev:0.85,vendescres:6,vendesctot:7,mktintel:3,mktinteltgt:4,stksat:4.1,
+   venddevplan:4,venddevtgt:5,catstrat:0.75,cfsrcproj:3,legalcollab:0.88,earlyeng:0.70}
+ ]
+};
+
+/* what is on the screen now */
+let role='sales';
+let core=JSON.parse(JSON.stringify(CORE_SAMPLE));
+let domain=JSON.parse(JSON.stringify(DOMAIN_SAMPLE[role]));
+let gatesState=SAMPLE_GATES.slice();
+let modsState=SAMPLE_MODS.slice();
+
+/* ============================================================
+   CORE PARAMETER COMPUTATIONS  (X1..X12)  — ports
+============================================================ */
+function computeCore(){
+ const p=core, X=[];
+ // P1
+ {const d=p[0];
+  const Tc=bci(d.tvnum, r5(d.tvnum/(d.tc||1e-9)));
+  const Tv=Math.min(d.tvnum/d.tvbench,1.3)/1.3;
+  const Dd=bci(r5(d.dd*d.tot_del),d.tot_del);
+  const Ad=edp(d.adraw,0.15);
+  const Pr=bci(r5(d.pr*10),10);
+  const Esc=1-bci(r5(d.escraw*d.tvnum),d.tvnum);
+  const Rw=1-bci(r5(d.rwraw*d.tvnum),d.tvnum);
+  const Tcore=hrc([Tc,Dd,Ad,Pr],[0.30,0.25,0.20,0.25]);
+  const Tdrag=hrc([Esc,Rw],[0.5,0.5]);
+  X.push(0.60*Tcore+0.20*Tv+0.20*Tdrag);}
+ // P2
+ {const d=p[1];
+  const Fa=bci(r5(d.fa*d.tot_sub),d.tot_sub);
+  const Dr=edp(d.drraw,0.4);
+  const Qout=hrc([d.qa,Fa,Dr,d.cs,d.dt],[0.25,0.20,0.20,0.15,0.20]);
+  X.push(0.85*Qout+0.15*d.cr);}
+ // P3
+ {const d=p[2];
+  const Cv=Math.exp(-2*Math.abs(d.cvsigma));
+  const Fs=bci(r5(d.fs*d.tot_com),d.tot_com);
+  const Av=bci(r5(d.av*d.tot_cri),d.tot_cri);
+  const Pm=1-Math.min(Math.abs(d.pmactual-d.pmest)/(d.pmest||1e-9),1);
+  X.push(hrc([Cv,d.dp,Fs,Av,Pm],[0.25,0.25,0.25,0.10,0.15]));}
+ // P4
+ {const d=p[3];
+  const Rsp=edp(d.rsphours,0.05);
+  const Bl=1-bci(r5(d.blraw*d.tot_han),d.tot_han);
+  const Cpos=hrc([d.tc4,d.cm,Rsp,d.cf,d.kn,d.fb],[0.25,0.20,0.15,0.10,0.15,0.15]);
+  X.push(Cpos*Bl);}
+ // P5
+ {const d=p[4];
+  const In=ln_norm(d.incount,10),Bc=ln_norm(d.bccount,5);
+  X.push(hrc([In,d.ow,d.ps,d.au,Bc,d.imp],[0.20,0.25,0.20,0.15,0.10,0.10]));}
+ // P6
+ {const d=p[5];
+  const Sk=ln_norm(d.skcount,5),Vr=Math.min(d.vrroles/3,1);
+  X.push(hrc([Sk,d.pd,d.ad6,d.fp,d.lr,Vr],[0.20,0.15,0.25,0.20,0.10,0.10]));}
+ // P7
+ {const d=p[6];
+  const Mt=bci(r5(d.mt*d.tot_meet),d.tot_meet);
+  const Ot=edp(Math.max(0,d.otratio-0.10),2);
+  const Wm=1-d.wmraw;
+  X.push(hrc([d.ut,d.et,d.rt,Mt,Ot,Wm],[0.25,0.25,0.15,0.10,0.15,0.10]));}
+ // P8
+ {const d=p[7];
+  const Ga=bci(r5(d.ga*d.tot_task),d.tot_task);
+  const Gc=bci(r5(d.gc*d.tot_goal),d.tot_goal);
+  X.push(hrc([Ga,Gc,d.st,d.pv,d.vi],[0.25,0.30,0.15,0.15,0.15]));}
+ // P9
+ {const d=p[8];
+  const Mn=ln_norm(d.mncount,4);
+  X.push(hrc([Mn,d.inf,d.de,d.dm,d.te,d.cr9],[0.15,0.20,0.15,0.20,0.20,0.10]));}
+ // P10
+ {const d=p[9];
+  const Ev=ln_norm(d.evcount,6);
+  const Ng=Math.max(0,1-0.2*d.ngcount);
+  const Ccit=hrc([d.va,d.eth,d.po,Ev,d.prc],[0.25,0.25,0.20,0.15,0.15]);
+  X.push(Ng*Ccit);}
+ // P11
+ {const d=p[10];
+  const At=bci(r5(d.at*d.tot_days),d.tot_days);
+  const Pu=bci(r5(d.pu*d.tot_days),d.tot_days);
+  const Ua=1-bci(r5(d.uaraw*d.tot_days),d.tot_days);
+  const Bn=1-d.bn;
+  const Wl=gaussian_penalty(d.wlratio,1.0,0.20);
+  const Lv=gaussian_penalty(d.lvratio,d.lvtarget,0.15);
+  X.push(hrc([At,Pu,Ua,Bn,Wl,Lv],[0.25,0.15,0.20,0.15,0.15,0.10]));}
+ // P12
+ {const d=p[11];
+  const Cfb=ln_norm(d.cfbcount,10);
+  const Ret=bci(r5(d.ret*d.tot_acc),d.tot_acc);
+  const Rev=Math.min(d.revattributed/d.revtarget,1.2)/1.2;
+  const Nc=Math.max(0,1-0.15*d.nccount);
+  const Si=hrc([d.csat,Cfb,Ret,Rev,d.re],[0.25,0.15,0.20,0.20,0.20]);
+  X.push(Nc*Si);}
+ return X;
+}
+
+/* ============================================================
+   ROLE-SPECIFIC COMPUTATIONS  (X13..X15)
+============================================================ */
+function computeDomain(){
+ const D=domain;
+ if(role==='sales'){
+  let d=D[0];
+  const pipeline=Math.min(d.pv/d.pvtarget,1.2)/1.2;
+  const conv=bci(d.lconv,d.lworked);
+  const dealcount=ln_norm(d.dclosed,20);
+  const dealsize=Math.min(d.avgdeal/d.avgdealbench,1.3)/1.3;
+  const cyc=edp(Math.max(0,d.scdays-d.scdaysbench),0.05);
+  const upsell=Math.min(d.uprev/Math.max(d.baserev,1),1);
+  const churn=Math.max(0,1-0.25*d.achurn);
+  const fc=1-Math.min(Math.abs(d.fcsub-d.fcactual)/Math.max(d.fcactual,1),1);
+  const quota=Math.min(d.quotaach/Math.max(d.quota,1),1.3)/1.3;
+  const logos=Math.min(d.newlogos/Math.max(d.newlogotgt,1),1.2)/1.2;
+  const disc=Math.min(d.discbench/Math.max(d.discavg,0.1),1.3)/1.3;
+  const conc=edp(d.revconc,2);
+  const my=bci(d.mydeals,d.totaldeals);
+  const X13=hrc([pipeline,conv,dealcount,dealsize,cyc,upsell,churn,fc,quota,logos,
+    d.wpacc,d.d2p,d.pwin,disc,conc,my],
+    [0.10,0.09,0.06,0.07,0.06,0.06,0.06,0.07,0.10,0.06,0.05,0.04,0.05,0.05,0.04,0.04]);
+  d=D[1];
+  const crm=bci(d.crmcorr,d.crmtotal);
+  const act=Math.min(d.callsmade/Math.max(d.callstgt,1),1.2)/1.2;
+  const disc2=bci(d.discdoc,d.disctotal);
+  const lostErr=Math.max(0,1-0.20*d.dlostrerr);
+  const cintel=ln_norm(d.cintel,8);
+  const X14=hrc([crm,act,d.propqual/5,disc2,lostErr,d.stageupd,d.fucomp,d.handoff,cintel,d.tpadh,d.qtacc],
+    [0.12,0.10,0.10,0.10,0.08,0.08,0.10,0.08,0.06,0.08,0.10]);
+  d=D[2];
+  const exec=Math.min(d.execcon/Math.max(d.execcontgt,1),1);
+  const ref=ln_norm(d.refgen,6);
+  const nps=Math.min(Math.max(d.nps,0)/100,1);
+  const partner=ln_norm(d.partdeals,5);
+  const ev=bci(d.evleadconv,d.evleadtot);
+  const tl=ln_norm(d.tlcontrib,5);
+  const exp=Math.min(d.expplan/Math.max(d.expplantgt,1),1);
+  const X15=hrc([exec,ref,nps,d.custeng,d.stracov,partner,ev,tl,d.chupd,exp],
+    [0.10,0.10,0.12,0.12,0.12,0.08,0.10,0.06,0.10,0.10]);
+  return [X13,X14,X15];
+ }
+ if(role==='projects'){
+  let d=D[0];
+  const scope=bci(d.delscope,d.deltotal);
+  const bud=edp(Math.abs(d.actspend-d.budget)/Math.max(d.budget,1),2);
+  const spi=Math.min(d.spi,1.2)/1.2, cpi=Math.min(d.cpi,1.2)/1.2;
+  const ms=bci(d.mshit,d.mstotal);
+  const riskq=d.riskearly/Math.max(d.risktotal,1);
+  const chg=edp(d.chgreq/Math.max(d.origscope,1),2);
+  const dep=1-Math.min(d.blkdays/Math.max(d.projdays,1),1);
+  const defect=edp(d.defects/Math.max(d.deldel,1),1.5);
+  const rework=Math.max(0,1-0.20*d.rework);
+  const acc=bci(d.accmet,d.acctotal);
+  const vel=gaussian_penalty(d.veltrend,1.0,0.20);
+  const td=Math.max(0,1-0.15*Math.max(0,d.tdadded-d.tdresolved));
+  const X13=hrc([scope,bud,spi,cpi,ms,riskq,d.stksat/5,chg,dep,defect,rework,acc,vel,td,d.intpass,d.deplsucc],
+    [0.08,0.08,0.08,0.07,0.08,0.07,0.07,0.06,0.05,0.06,0.05,0.06,0.05,0.04,0.05,0.05]);
+  d=D[1];
+  const sa=bci(d.srpacc,d.srptotal);
+  const ir=bci(d.issressla,d.issres);
+  const docs=d.docscomp/Math.max(d.docstotal,1);
+  const retros=ln_norm(d.retroheld,6);
+  const ru=gaussian_penalty(d.resutil,d.resutiltgt,0.15);
+  const gov=bci(d.govheld,d.govreq);
+  const escr=edp(Math.max(0,d.escrespdays-d.escsla),0.5);
+  const X14=hrc([sa,ir,docs,retros,ru,gov,d.auditcomp,d.tooladopt,escr],
+    [0.15,0.15,0.10,0.08,0.12,0.10,0.10,0.10,0.10]);
+  d=D[2];
+  const vc=1-bci(d.vendiss,d.vendtotal);
+  const ce=Math.max(0,1-0.25*d.cliesc);
+  const dm=bci(d.ctdepmgd,d.ctdeptot);
+  const kt=ln_norm(d.ktsess,6);
+  const inn=ln_norm(d.innovsug,5);
+  const X15=hrc([d.tmsat/5,d.stkcomm,vc,ce,d.reqclar,dm,kt,d.handoffq,inn],
+    [0.15,0.12,0.10,0.10,0.12,0.12,0.08,0.12,0.09]);
+  return [X13,X14,X15];
+ }
+ if(role==='hr'){
+  let d=D[0];
+  const ttf=edp(Math.max(0,d.ttf-d.ttfbench),0.03);
+  const oa=bci(d.offacc,d.offmade);
+  const attr=edp(d.volleavers/Math.max(d.hcscope,1),5);
+  const imob=ln_norm(d.intxfer,10);
+  const ie=edp(Math.max(0,d.i2o-3.0),0.3);
+  const reg=1-(d.regattrn/Math.max(d.totvollv,1));
+  const et=Math.max(0,1-0.30*d.earlyturn);
+  const X13=hrc([ttf,oa,d.qoh90/5,attr,imob,d.divscore,d.srceff,d.candexp/5,d.hmsat/5,reg,d.wfplacc,d.offcomp,ie,et],
+    [0.09,0.08,0.10,0.10,0.06,0.05,0.06,0.06,0.07,0.08,0.07,0.06,0.05,0.07]);
+  d=D[1];
+  const cr=bci(d.ercasessla,d.ercasestot);
+  const tr=Math.min(d.trndel/Math.max(d.trnplan,1),1);
+  const engd=0.5+0.5*Math.tanh(3*(d.engcurr-d.engprior));
+  const gr=edp(d.formgriev,0.3);
+  const au=Math.max(0,1-0.30*d.auditfind);
+  const X14=hrc([cr,d.polcomp,tr,engd,gr,d.hrbpsat/5,d.payacc,d.benenroll,d.comptrn,au,d.hrisacc,d.onbcomp,d.exitint],
+    [0.10,0.08,0.07,0.09,0.08,0.08,0.08,0.06,0.08,0.07,0.07,0.07,0.07]);
+  d=D[2];
+  const enps=Math.min(Math.max(d.enps,0)/100,1);
+  const dei=Math.min(d.deicomp/Math.max(d.deiplan,1),1);
+  const co=ln_norm(d.mgrcoach,12);
+  const resp=edp(Math.max(0,d.hrresp-d.hrrespsla),0.1);
+  const mob=Math.min(d.intmob/0.20,1);
+  const pip=bci(r5(d.pipsucc*d.piptot),d.piptot);
+  const X15=hrc([enps,d.succcov,dei,co,resp,d.cultpart,d.welluptk,mob,d.talrev,pip,d.recoguse],
+    [0.10,0.10,0.08,0.08,0.08,0.08,0.06,0.08,0.10,0.10,0.14]);
+  return [X13,X14,X15];
+ }
+ if(role==='accounts'){
+  let d=D[0];
+  const rest=Math.max(0,1-0.35*d.restate);
+  const ct=bci(d.closesot,d.closestot);
+  const ra=bci(d.cleanrec,d.totrec);
+  const ve=bci(d.varexpsla,d.vartotal);
+  const af=Math.max(0,1-0.40*d.mataudit);
+  const fc=1-Math.min(Math.abs(d.finfc-d.finact)/Math.max(d.finact,1),1);
+  const comp=bci(d.regcomp,d.regtotal);
+  const X13=hrc([rest,ct,ra,ve,af,fc,comp,d.jeacc,d.icrecacc,d.rptot,d.accracc,d.taxacc,d.bsrev,d.mechk],
+    [0.10,0.08,0.10,0.06,0.10,0.06,0.08,0.08,0.06,0.06,0.06,0.06,0.05,0.05]);
+  d=D[1];
+  const sox=Math.max(0,1-0.30*d.soxexc);
+  const ap=bci(d.apinterm,d.aptotal), ar=bci(d.arinterm,d.artotal);
+  const dup=Math.max(0,1-0.50*d.duppay);
+  const di=bci(d.dichkpass,d.dichktot);
+  const fraud=d.fraudflag/Math.max(d.fraudact,1);
+  const X14=hrc([sox,ap,ar,dup,d.finpoladh,di,d.sodcomp,d.accrev,d.vmauth,d.bnkrec,d.woauth,fraud],
+    [0.12,0.10,0.10,0.10,0.08,0.10,0.08,0.06,0.06,0.06,0.06,0.08]);
+  d=D[2];
+  const qr=edp(Math.max(0,d.qreshrs-d.qressla),0.1);
+  const pi=ln_norm(d.procimp,6), au=ln_norm(d.autoinit,4);
+  const sav=Math.min(d.costsav/Math.max(d.costsavtgt,1),1.2)/1.2;
+  const tr=ln_norm(d.trnsess,5);
+  const X15=hrc([d.bpsat/5,qr,pi,au,sav,tr,d.dashadopt,d.sysup,d.doccurr],
+    [0.15,0.12,0.12,0.10,0.12,0.08,0.10,0.10,0.11]);
+  return [X13,X14,X15];
+ }
+ if(role==='teammanager'){
+  let d=D[0];
+  const td=0.5+0.5*Math.tanh(4*(d.tmavg-d.tmavgprior));
+  const attr=edp(d.voldep/Math.max(d.tmsize,1),6);
+  const promo=ln_norm(d.tmpromo,Math.max(1,r5(d.tmsize*0.3)));
+  const succ=d.keysucc/Math.max(d.keytot,1);
+  const pip=bci(d.pipimp,d.piptot);
+  const o2o=bci(d.o2oheld,d.o2osched);
+  const th=Math.min(d.trnhrs/Math.max(d.trnhrstgt,1),1);
+  const cp=d.carplan/Math.max(d.carplantgt,1);
+  const ramp=edp(Math.max(0,d.rampdays-d.ramptgt),0.05);
+  const sg=d.skgclosed/Math.max(d.skgtot,1);
+  const X13=hrc([d.tmavg,td,attr,promo,succ,pip,o2o,th,d.hpret,d.tmeng/5,cp,ramp,d.revcomp,sg],
+    [0.10,0.10,0.08,0.06,0.06,0.06,0.08,0.06,0.08,0.08,0.06,0.05,0.06,0.07]);
+  d=D[1];
+  const hc=gaussian_penalty(d.prodhc/Math.max(d.allochc,1),1.0,0.10);
+  const bud=edp(Math.abs(d.tmbudact-d.tmbudalloc)/Math.max(d.tmbudalloc,1),3);
+  const cf=bci(d.cfdelot,d.cfdeltot);
+  const dec=edp(Math.max(0,d.decdays-d.decdaysbench),0.15);
+  const mt=edp(d.mtghrs,5);
+  const inc=edp(Math.max(0,d.incresp-d.increspsla),0.3);
+  const X14=hrc([hc,bud,cf,d.upfb/5,dec,mt,d.slamet,d.capacc,d.proccomp,inc,d.delgeff],
+    [0.10,0.08,0.10,0.14,0.06,0.06,0.10,0.08,0.08,0.10,0.10]);
+  d=D[2];
+  const rec=Math.min(d.recogfreq/Math.max(d.recogtgt,1),1);
+  const strat=Math.min(d.stratinit/Math.max(d.stratinittgt,1),1);
+  const inn=ln_norm(d.innovideas,10);
+  const X15=hrc([d.tmdei,d.psysafe/5,rec,d.confres,d.chgadopt,strat,inn,d.fbloop,d.wleq],
+    [0.10,0.14,0.10,0.10,0.10,0.10,0.10,0.14,0.12]);
+  return [X13,X14,X15];
+ }
+ // vendor_manager
+ {
+  let d=D[0];
+  const sla=bci(d.slasmet,d.slastot);
+  const cv=edp(Math.max(0,(d.actvendspend-d.contrvendcost)/Math.max(d.contrvendcost,1)),4);
+  const ren=bci(d.renfav,d.rentot);
+  const inc=Math.max(0,1-0.20*d.vendinc);
+  const sav=Math.min(d.savdel/Math.max(d.savtgt,1),1.3)/1.3;
+  const div=Math.min(d.divspend/Math.max(d.divspendtgt,0.01),1);
+  const backup=d.critcatcov/Math.max(d.critcattot,1);
+  const innov=ln_norm(d.vendinnov,5);
+  const cons=Math.min(d.vendcons/Math.max(d.vendconstgt,1),1);
+  const pay=Math.min(d.paytermopt/Math.max(d.paytermtgt,1),1);
+  const tco=Math.min(d.tcored/0.10,1);
+  const X13=hrc([sla,cv,ren,inc,sav,div,backup,d.vendqual,d.venddelot,innov,cons,pay,tco],
+    [0.12,0.08,0.08,0.08,0.10,0.05,0.07,0.08,0.08,0.06,0.06,0.06,0.08]);
+  d=D[1];
+  const cc=d.spundcontr/Math.max(d.totspend,1);
+  const rfp=bci(d.rfpcomp,d.rfptot);
+  const dd=d.venddd/Math.max(d.vendact,1);
+  const po=bci(d.purchpo,d.purchtot);
+  const inv=edp(Math.max(0,d.invapprdays-d.invapprtgt),0.3);
+  const rr=d.vendriskass/Math.max(d.vendrisktot,1);
+  const mav=edp(d.mavspend,8);
+  const onb=edp(Math.max(0,d.supponbdays-d.supponbtgt),0.1);
+  const X14=hrc([cc,rfp,dd,po,inv,rr,mav,d.contrexpmgd,onb,d.sustcomp,d.inscert],
+    [0.12,0.10,0.08,0.10,0.08,0.08,0.10,0.08,0.06,0.10,0.10]);
+  d=D[2];
+  const esc=bci(d.vendescres,d.vendesctot);
+  const mi=Math.min(d.mktintel/Math.max(d.mktinteltgt,1),1);
+  const dev=Math.min(d.venddevplan/Math.max(d.venddevtgt,1),1);
+  const cfs=ln_norm(d.cfsrcproj,5);
+  const X15=hrc([d.vendsat/5,d.stratrev,esc,mi,d.stksat/5,dev,d.catstrat,cfs,d.legalcollab,d.earlyeng],
+    [0.12,0.10,0.10,0.08,0.12,0.08,0.10,0.08,0.10,0.12]);
+  return [X13,X14,X15];
+ }
+}
+
+/* ============================================================
+   DOMAIN CONFIG + CHOQUET
+============================================================ */
+function getDomainConfig(r){
+ if(r==='sales')return{cw:0.72,dw:{12:0.12,13:0.09,14:0.07},
+   ex:{'12,0':0.018,'13,1':0.012,'14,3':0.010,'12,13':-0.008},ov:{11:0.070}};
+ if(r==='projects')return{cw:0.72,dw:{12:0.12,13:0.09,14:0.07},
+   ex:{'12,13':0.020,'14,12':-0.015,'12,1':0.015,'14,3':0.010},ov:{0:0.135}};
+ if(r==='hr')return{cw:0.72,dw:{12:0.12,13:0.09,14:0.07},
+   ex:{'12,13':0.025,'14,9':0.012,'13,2':0.010},ov:{9:0.060}};
+ if(r==='accounts')return{cw:0.62,dw:{12:0.16,13:0.12,14:0.10},
+   ex:{'12,13':0.020,'14,1':0.012,'12,2':0.010},ov:{1:0.120}};
+ if(r==='teammanager')return{cw:0.68,dw:{12:0.13,13:0.10,14:0.09},
+   ex:{'12,13':0.030,'12,14':0.015,'13,12':-0.020,'14,9':0.012},ov:{8:0.090}};
+ return{cw:0.72,dw:{12:0.12,13:0.09,14:0.07},
+   ex:{'12,14':0.020,'13,12':-0.015,'14,3':0.010,'12,13':0.012},ov:{}};
+}
+function sigmoid_transform(x,x0=0.50,k=8.0){return 1/(1+Math.exp(-k*(x-x0)));}
+function mu(S,a,aij){
+ let v=0; S.forEach(i=>v+=(a[i]||0));
+ for(const key in aij){const [i,j]=key.split(',').map(Number);
+   if(S.has(i)&&S.has(j))v+=aij[key];}
+ return v;
+}
+function choquet(scores,a,aij){
+ const n=scores.length;
+ const sigma=[...Array(n).keys()].sort((i,j)=>scores[i]-scores[j]);
+ let integral=0;
+ for(let rank=0;rank<n;rank++){
+  const coalition=new Set(sigma.slice(rank));
+  const muv=mu(coalition,a,aij);
+  const delta=rank===0?scores[sigma[rank]]:scores[sigma[rank]]-scores[sigma[rank-1]];
+  integral+=delta*muv;
+ }
+ return integral;
+}
+
+/* ============================================================
+   FINAL SCORE
+============================================================ */
+function computeAll(){
+ const Xcore=computeCore();
+ const Xdom=computeDomain();
+ const Xraw=[...Xcore,...Xdom];
+ const cfg=getDomainConfig(role);
+ const sigIdx=new Set([3,4,5,7,8,9]);
+ const Xsig=Xraw.map((x,i)=>sigIdx.has(i)?sigmoid_transform(x):x);
+ const Xfinal=Xsig.map(clamp01);
+
+ let base_a={0:0.120,1:0.105,2:0.090,3:0.085,4:0.080,5:0.070,6:0.065,
+   7:0.080,8:0.055,9:0.045,10:0.050,11:0.050};
+ for(const k in cfg.ov) base_a[k]=cfg.ov[k];
+ const coreSum=Object.values(base_a).reduce((a,b)=>a+b,0);
+ for(const k in base_a) base_a[k]=base_a[k]*(cfg.cw/coreSum);
+ const a={...base_a};
+ for(const k in cfg.dw) a[k]=cfg.dw[k];
+
+ const baseInter={'0,1':0.025,'0,2':0.020,'4,2':0.015,'1,6':0.015,'4,5':0.015,
+   '7,11':0.020,'8,9':0.010,'0,6':-0.010,'3,8':-0.010,'2,10':-0.010,'5,4':-0.005};
+ const aij={};
+ for(const k in baseInter) aij[k]=baseInter[k]*cfg.cw;
+ for(const k in cfg.ex) aij[k]=cfg.ex[k];
+
+ const G=gatesState.reduce((g,h)=>g*(h==='t'?0:1),1);
+ const M=modsState.reduce((m,x)=>m*x,1);
+ const Cmu=choquet(Xfinal,a,aij);
+ const muN=mu(new Set([...Array(15).keys()]),a,aij);
+ const S=100*G*M*(Cmu/muN);
+
+ // contributions (Choquet marginal of each param to integral) — approximate via Shapley-ish weighting:
+ // use Xfinal[i]*a[i] normalized to S for an interpretable "pull" bar
+ const pulls=Xfinal.map((x,i)=>x*(a[i]||0));
+ return {Xraw,Xfinal,S,G,M,pulls,muN,Cmu,a,aij};
+}
+
+/* ============================================================
+   WHAT THE SCREEN SHOWS
+   Every input by its key in data, with a name and a line of help.
+   r = a slider from 0 to 1, n = a number, money = an amount
+   ============================================================ */
+const FACTORS=[
+  {name:"Delivery", ask:"Do they get work done, on time and right?", fields:[
+    ["tc","Tasks finished on time","Share of all tasks.","r"],["tvnum","Tasks finished","","n"],["tvbench","Normal number for the role","What you would expect.","n"],
+    ["dd","Deliverables on time","Share of all deliverables.","r"],["tot_del","Deliverables in total","","n"],["adraw","Average days late","Lower is better.","n"],
+    ["pr","Urgent work on time","Share of high-priority tasks.","r"],["escraw","Work that had to be escalated","Share of tasks. Lower is better.","r"],["rwraw","Work that had to be redone","Share of tasks. Lower is better.","r"]]},
+  {name:"Quality", ask:"How good is the work they produce?", fields:[
+    ["qa","Quality rating","From reviews.","r"],["fa","Accepted the first time","Share of submissions.","r"],["tot_sub","Submissions in total","","n"],
+    ["drraw","Defects per deliverable","On average. Lower is better.","n"],["cs","Follows the standards","","r"],["dt","Thoroughness","","r"],["cr","Creativity","","r"]]},
+  {name:"Reliability", ask:"Can you count on them, month after month?", fields:[
+    ["cvsigma","Swings from month to month","0 is steady, 0.5 is wild. Lower is better.","n"],["dp","Manager's trust","","r"],["fs","Commitments kept","Share of all commitments.","r"],
+    ["tot_com","Commitments in total","","n"],["av","There when it was critical","Share of critical periods.","r"],["tot_cri","Critical periods in total","","n"],
+    ["pmest","Days they estimated","For a typical piece of work.","n"],["pmactual","Days it really took","","n"]]},
+  {name:"Teamwork", ask:"How well do they work with others?", fields:[
+    ["tc4","Adds to the team's goals","","r"],["cm","Clear communication","","r"],["rsphours","Hours to answer","On average. Lower is better.","n"],
+    ["cf","Handles conflict well","","r"],["kn","Shares what they know","","r"],["fb","Takes feedback well","","r"],
+    ["tot_han","Handoffs in total","Work passed to someone else.","n"],["blraw","Handoffs they held up","Share of handoffs. Lower is better.","r"]]},
+  {name:"Initiative", ask:"Do they go beyond what is assigned?", fields:[
+    ["incount","Improvements they started","","n"],["ow","Ownership","","r"],["ps","Problem solving","","r"],
+    ["au","Works on their own","","r"],["bccount","Help given to other teams","","n"],["imp","Impact of their ideas","","r"]]},
+  {name:"Learning", ask:"Are they growing?", fields:[
+    ["skcount","New skills gained","","n"],["pd","Works on their development","","r"],["ad6","Adapts to change","","r"],
+    ["fp","Acts on feedback","","r"],["lr","Speed of learning","","r"],["vrroles","Roles they can do","Counts up to 3.","n"]]},
+  {name:"Efficiency", ask:"Do they use time and resources well?", fields:[
+    ["ut","Share of time used well","","r"],["et","Output for the effort","","r"],["rt","Care with resources","","r"],
+    ["tot_meet","Meetings in total","","n"],["mt","Meetings that were useful","Share of meetings.","r"],["otratio","Overtime","0.10 is 10% extra, which is fine. More costs points.","n"],
+    ["wmraw","Time wasted","Share of time. Lower is better.","r"]]},
+  {name:"Goals", ask:"Does their work move the company forward?", fields:[
+    ["ga","Tasks linked to company goals","Share of all tasks.","r"],["tot_task","Tasks in total","","n"],["tot_goal","Goals in total","","n"],
+    ["gc","Goals met","Share of their goals.","r"],["st","Understands the strategy","","r"],["pv","Puts first things first","","r"],["vi","Visible impact","","r"]]},
+  {name:"Leadership", ask:"Do they make the people around them better?", fields:[
+    ["mncount","People they mentor","","n"],["inf","Influence","","r"],["de","Delegates well","","r"],
+    ["dm","Good decisions","","r"],["te","Lifts the whole team","","r"],["cr9","Calm in a crisis","","r"]]},
+  {name:"Culture", ask:"Do they make this a better place to work?", fields:[
+    ["va","Lives the company's values","","r"],["eth","Honesty and ethics","","r"],["po","Positive presence","","r"],
+    ["evcount","Voluntary activities","","n"],["ngcount","Negative incidents","Each one costs 20%.","n"],["prc","Professional conduct","","r"]]},
+  {name:"Availability", ask:"Are they present, and is the pace healthy?", fields:[
+    ["at","Attendance","Share of working days.","r"],["pu","On time","Share of working days.","r"],["uaraw","Unplanned absence","Share of days. Lower is better.","r"],
+    ["bn","Risk of burnout","Lower is better.","r"],["wlratio","Workload","1 is just right. Both more and less cost points.","n"],["tot_days","Working days in total","","n"],
+    ["lvratio","Leave taken","Share of days.","r"],["lvtarget","Leave they should take","Share of days. Closest is best.","r"]]},
+  {name:"Clients", ask:"What did clients get out of their work?", fields:[
+    ["csat","Client satisfaction","","r"],["cfbcount","Pieces of praise","","n"],["tot_acc","Client accounts in total","","n"],
+    ["ret","Clients who stayed","Share of accounts.","r"],["revattributed","Revenue they brought in","","money"],["revtarget","Revenue target","","money"],
+    ["nccount","Bad client moments","Each one costs 15%.","n"],["re","Builds relationships","","r"]]}
+];
+const RULES=[
+  ["No disciplinary hold","No suspension, and no improvement plan that freezes reviews."],
+  ["No exit notice","They have not resigned or been given notice."],
+  ["Role still exists","The role is not being cut or made redundant."],
+  ["Not on long leave","No medical, parental or sabbatical leave that leaves too little data."],
+  ["Not under investigation","No open fraud or policy case. Scoring would be too early."],
+  ["Data can be trusted","Nothing in the review data is flagged as made up or unreliable."],
+  ["No legal hold","No active court case in which a score could cause harm."]
+];
+
+/* the three factors that each role adds, and how the page speaks of the role */
+const LOW="Lower is better.", TARGET="Target";
+const ROLES={
+ sales:{name:"Sales", ask:"How well is someone doing in sales?", at:"in sales", add:[
+  {name:"Pipeline", ask:"Is there enough in the pipeline, and does it turn into revenue?", fields:[
+    ["pv","Pipeline built","Value of the possible deals.","money"],["pvtarget",TARGET+" for the pipeline","","money"],["lconv","Leads that became real chances","Out of the leads below.","n"],["lworked","Leads worked on","","n"],
+    ["dclosed","Deals won","Counts up to 20.","n"],["avgdeal","Average deal size","","money"],["avgdealbench","Average deal of the team","","money"],["scdays","Days to close a deal","On average. "+LOW,"n"],["scdaysbench",TARGET+" for days to close","","n"],
+    ["uprev","Extra sales to customers","Upsell revenue.","money"],["baserev","Base revenue","","money"],["achurn","Customers lost","Each one costs 25% of this answer.","n"],["fcsub","Revenue they forecast","","money"],["fcactual","Revenue that came in","","money"],
+    ["quota","Sales quota","","money"],["quotaach","Quota reached","","money"],["newlogos","New customers won","","n"],["newlogotgt",TARGET+" for new customers","","n"],["wpacc","Pipeline estimates hold","1 means they match what really closes.","r"],
+    ["d2p","Demos that led to a proposal","Share of demos.","r"],["pwin","Proposals that were won","Share of proposals.","r"],["discavg","Average discount in %",LOW,"n"],["discbench","Highest normal discount in %","","n"],["revconc","Revenue from the largest customer","Share of all revenue. "+LOW,"r"],
+    ["mydeals","Deals for several years","Out of the deals below.","n"],["totaldeals","Deals in total","","n"]]},
+  {name:"Process", ask:"Do they follow the sales process and keep clean records?", fields:[
+    ["crmcorr","Customer record fields filled in right","","n"],["crmtotal","Customer record fields in total","","n"],["callsmade","Calls and meetings","","n"],["callstgt",TARGET+" for calls and meetings","","n"],["propqual","Quality of proposals","Out of 5.","n"],
+    ["discdoc","Deals with proper research notes","Out of the deals below.","n"],["disctotal","Deals that needed them","","n"],["dlostrerr","Deals lost by a mistake","Each one costs 20% of this answer.","n"],["stageupd","Records updated within a day","Share of changes.","r"],
+    ["fucomp","Leads answered in time","Share of leads.","r"],["handoff","Handover after the sale","How smooth it is.","r"],["cintel","Reports on competitors","Counts up to 8.","n"],["tpadh","Sticks to the territory plan","","r"],["qtacc","Quotes without errors","Share of quotes.","r"]]},
+  {name:"Relationships", ask:"Do they know the right people, and sell for the long term?", fields:[
+    ["execcon","Executives they know","","n"],["execcontgt",TARGET+" for executives","","n"],["refgen","Referrals from customers","Counts up to 6.","n"],["nps","Net promoter score","From -100 to 100. Below 0 counts as 0.","n"],["custeng","Customers stay in touch","How engaged their accounts are.","r"],
+    ["stracov","Key accounts with a plan","Share of key accounts.","r"],["partdeals","Deals with a partner","Counts up to 5.","n"],["evleadconv","Event leads that converted","Out of the leads below.","n"],["evleadtot","Leads from events","","n"],["tlcontrib","Articles, talks and case studies","Counts up to 5.","n"],
+    ["chupd","Account health kept up to date","Share of accounts.","r"],["expplan","Plans to grow an account","","n"],["expplantgt",TARGET+" for such plans","","n"]]}]},
+ projects:{name:"Projects", ask:"How well is someone doing in projects?", at:"in projects", add:[
+  {name:"Results", ask:"Do projects land on scope, budget and time?", fields:[
+    ["delscope","Deliverables within scope","Out of the total below.","n"],["deltotal","Deliverables in total","","n"],["actspend","Money spent","Closest to the budget is best.","money"],["budget","Budget","","money"],["spi","Speed against the plan","1 is on schedule, more is ahead.","n"],["cpi","Cost against the plan","1 is on budget, more is cheaper.","n"],
+    ["mshit","Milestones hit on time","","n"],["mstotal","Milestones in total","","n"],["riskearly","Risks seen early","","n"],["risktotal","Risks that came true","","n"],["stksat","Stakeholder satisfaction","Out of 5.","n"],["chgreq","Change requests",LOW,"n"],["origscope","Items in the first scope","","n"],
+    ["blkdays","Days blocked by others",LOW,"n"],["projdays","Days of the project","","n"],["defects","Defects at delivery",LOW,"n"],["deldel","Deliverables handed over","","n"],["rework","Items to redo afterwards","Each one costs 20% of this answer.","n"],
+    ["accmet","Deliverables accepted","","n"],["acctotal","Deliverables to accept","","n"],["veltrend","Speed of the team against its average","1 is steady, and scores best.","n"],["tdadded","Shortcuts added to the code",LOW,"n"],["tdresolved","Shortcuts cleaned up","","n"],["intpass","Integration tests that pass","Share of tests.","r"],["deplsucc","Releases without a rollback","Share of releases.","r"]]},
+  {name:"Governance", ask:"Is the project run in the open, and by the rules?", fields:[
+    ["srpacc","Status reports that were right","","n"],["srptotal","Status reports in total","","n"],["issres","Issues solved","","n"],["issressla","Issues solved in time","Out of the solved ones.","n"],["docscomp","Documents finished","","n"],["docstotal","Documents needed","","n"],["retroheld","Look-back meetings held","Counts up to 6.","n"],
+    ["resutil","Use of the team's time","Closest to the target is best.","r"],["resutiltgt",TARGET+" for the team's time","","r"],["govheld","Steering meetings held","","n"],["govreq","Steering meetings needed","","n"],["auditcomp","Passes audits","","r"],["tooladopt","Team uses the project tools","Share of the team.","r"],
+    ["escrespdays","Days to answer an escalation",LOW,"n"],["escsla","Days allowed for it","","n"]]},
+  {name:"Stakeholders", ask:"Are the people around the project informed and happy?", fields:[
+    ["tmsat","Team satisfaction","Out of 5.","n"],["stkcomm","Updates sent on time","Share of updates.","r"],["vendiss","Problems with vendors",LOW,"n"],["vendtotal","Contacts with vendors","","n"],["cliesc","Complaints from the client","Each one costs 25% of this answer.","n"],["reqclar","Requirements that are clear","Share of requirements.","r"],
+    ["ctdepmgd","Links to other teams that went well","","n"],["ctdeptot","Links to other teams in total","","n"],["ktsess","Knowledge sessions held","Counts up to 6.","n"],["handoffq","Handover to daily operations","How smooth it is.","r"],["innovsug","Improvements put in place","Counts up to 5.","n"]]}]},
+ hr:{name:"HR", ask:"How well is someone doing in HR?", at:"in HR", add:[
+  {name:"Hiring", ask:"Do they hire the right people, and fast enough?", fields:[
+    ["ttf","Days to fill a job","On average. "+LOW,"n"],["ttfbench",TARGET+" for days to fill","","n"],["offacc","Offers accepted","","n"],["offmade","Offers made","","n"],["qoh90","New hires after 90 days","Their rating, out of 5.","n"],["volleavers","People who left by choice",LOW,"n"],["hcscope","People they look after","","n"],
+    ["intxfer","Moves inside the company","Counts up to 10.","n"],["divscore","Diversity","By the company's own measure.","r"],["srceff","Hires they went out and found","Share of hires.","r"],["candexp","How candidates rate it","Out of 5.","n"],["hmsat","How hiring managers rate it","Out of 5.","n"],
+    ["regattrn","Top people who left",LOW,"n"],["totvollv","Everyone who left by choice","","n"],["wfplacc","Headcount plan holds","1 means plan and need matched.","r"],["offcomp","Offers at market level or above","Share of offers.","r"],["i2o","Interviews for each offer","Up to 3 is fine. More costs points.","n"],["earlyturn","Hires who left within 6 months","Each one costs 30% of this answer.","n"],["tothires","Hires in total","","n"]]},
+  {name:"HR operations", ask:"Does daily HR work run smoothly and by the rules?", fields:[
+    ["ercasessla","Employee cases solved in time","","n"],["ercasestot","Employee cases in total","","n"],["polcomp","Policies are followed","Share of the company.","r"],["trndel","Trainings held","","n"],["trnplan","Trainings planned","","n"],["engcurr","Engagement now","Out of 5.","n"],["engprior","Engagement last time","Out of 5.","n"],["formgriev","Formal complaints per 100 people",LOW,"n"],
+    ["hrbpsat","How managers rate HR","Out of 5.","n"],["payacc","Payroll without errors","Share of payroll runs.","r"],["benenroll","People signed up for benefits","Share of those who can.","r"],["comptrn","Required training finished","","r"],["auditfind","Findings in audits","Each one costs 30% of this answer.","n"],["hrisacc","Employee records are right","","r"],["onbcomp","New hires fully onboarded","Share of new hires.","r"],["exitint","Exit interviews held","Share of leavers.","r"]]},
+  {name:"People", ask:"Do they build a place where people want to stay?", fields:[
+    ["enps","Employee net promoter score","From -100 to 100. Below 0 counts as 0.","n"],["enpsbench","Usual score elsewhere","","n"],["succcov","Key roles with a successor","Share of key roles.","r"],["deicomp","Inclusion projects finished","","n"],["deiplan","Inclusion projects planned","","n"],["mgrcoach","Coaching sessions for managers","Counts up to 12.","n"],
+    ["hrresp","Hours to answer employees","On average. "+LOW,"n"],["hrrespsla","Hours allowed for it","","n"],["cultpart","People who answer culture surveys","","r"],["welluptk","People who use wellness offers","","r"],["intmob","Jobs filled from inside","Share of jobs. Counts up to 0.20.","r"],["talrev","Talent reviews done","Share of people.","r"],
+    ["pipsucc","Improvement plans that worked","Share of plans.","r"],["piptot","Improvement plans in total","","n"],["recoguse","Managers who use recognition tools","","r"]]}]},
+ accounts:{name:"Accounts", ask:"How well is someone doing in accounts?", at:"in accounts", add:[
+  {name:"Accuracy", ask:"Are the numbers right, and the books closed on time?", fields:[
+    ["restate","Reports that had to be corrected","Each one costs 35% of this answer.","n"],["closesot","Books closed on time","","n"],["closestot","Closings in total","","n"],["cleanrec","Reconciliations without errors","","n"],["totrec","Reconciliations in total","","n"],["varexpsla","Differences explained in time","","n"],["vartotal","Differences in total","","n"],
+    ["mataudit","Serious findings in audits","Each one costs 40% of this answer.","n"],["finfc","Result they forecast","","money"],["finact","Result that came in","","money"],["regcomp","Official filings done right","","n"],["regtotal","Official filings in total","","n"],["jeacc","Journal entries right the first time","","r"],["icrecacc","Accounts between group companies match","","r"],
+    ["rptot","Reports on time","Share of reports.","r"],["accracc","Estimated costs hold","1 means they matched.","r"],["taxacc","Tax estimates hold","1 means they matched.","r"],["bsrev","Balance sheet reviews done","Share of accounts.","r"],["mechk","Month-end checklist done","Share of the list.","r"]]},
+  {name:"Controls", ask:"Is the money well protected?", fields:[
+    ["soxexc","Breaks in the controls","Each one costs 30% of this answer.","n"],["apinterm","Bills paid within the terms","","n"],["aptotal","Bills in total","","n"],["arinterm","Customer payments in on time","","n"],["artotal","Customer payments in total","","n"],["duppay","Bills paid twice","Each one costs 50% of this answer.","n"],["finpoladh","Follows the finance policy","","r"],
+    ["dichkpass","Data checks passed","","n"],["dichktot","Data checks in total","","n"],["sodcomp","No one approves their own work","Share of cases.","r"],["accrev","System access reviewed","Share of reviews done.","r"],["vmauth","Vendor changes approved","Share of changes.","r"],["bnkrec","Bank reconciliations on time","","r"],["woauth","Write-offs approved","Share of write-offs.","r"],
+    ["fraudflag","Signs of fraud they spotted","","n"],["fraudact","Signs of fraud there were","","n"]]},
+  {name:"Service", ask:"Do they help the business, and keep improving?", fields:[
+    ["bpsat","How the business rates them","Out of 5.","n"],["qreshrs","Hours to answer a question",LOW,"n"],["qressla","Hours allowed for it","","n"],["procimp","Processes improved","Counts up to 6.","n"],["autoinit","Tasks automated","Counts up to 4.","n"],["costsav","Savings found","","money"],["costsavtgt",TARGET+" for savings","","money"],
+    ["trnsess","Finance trainings for others","Counts up to 5.","n"],["dashadopt","People who use the dashboards","","r"],["sysup","Finance system is up","Share of the time.","r"],["doccurr","Written procedures up to date","Share of documents.","r"]]}]},
+ teammanager:{name:"Team manager", ask:"How well is someone doing as a team manager?", at:"as a team manager", add:[
+  {name:"Team growth", ask:"Do they grow their people and lift the team?", fields:[
+    ["tmavg","Average score of the team","","r"],["tmavgprior","Average score last time","","r"],["voldep","People who left by choice",LOW,"n"],["tmsize","Size of the team","","n"],["tmpromo","People promoted","","n"],["keysucc","Key roles with a successor","","n"],["keytot","Key roles in total","","n"],["pipimp","Improvement plans that worked","","n"],["piptot","Improvement plans in total","","n"],
+    ["o2oheld","One-to-one meetings held","","n"],["o2osched","One-to-one meetings planned","","n"],["trnhrs","Training hours for each person","","n"],["trnhrstgt",TARGET+" for training hours","","n"],["hpret","Top people who stayed","Share of top people.","r"],["tmeng","Team engagement","Out of 5.","n"],["carplan","Career plans written","","n"],["carplantgt",TARGET+" for career plans","","n"],
+    ["rampdays","Days until a new hire is up to speed",LOW,"n"],["ramptgt",TARGET+" for those days","","n"],["revcomp","Reviews done on time","Share of reviews.","r"],["skgclosed","Skill gaps closed","","n"],["skgtot","Skill gaps found","","n"]]},
+  {name:"Operations", ask:"Is the team well staffed, on budget and on time?", fields:[
+    ["prodhc","People at work","Closest to the plan is best.","n"],["allochc","People planned","","n"],["tmbudact","Money spent","Closest to the budget is best.","money"],["tmbudalloc","Budget","","money"],["cfdelot","Joint projects on time","","n"],["cfdeltot","Joint projects in total","","n"],["upfb","How the team rates them","Out of 5.","n"],["decdays","Days to decide",LOW,"n"],["decdaysbench",TARGET+" for days to decide","","n"],
+    ["mtghrs","Time spent in meetings","Share of work time. "+LOW,"r"],["slamet","Service targets met","Share of targets.","r"],["capacc","Capacity plans hold","1 means plan and need matched.","r"],["proccomp","Team follows the process","","r"],["incresp","Hours to react to an incident",LOW,"n"],["increspsla","Hours allowed for it","","n"],["delgeff","Tasks they handed over that went well","","r"]]},
+  {name:"Team culture", ask:"Is the team safe, fair and moving forward?", fields:[
+    ["tmdei","Inclusion in the team","","r"],["psysafe","People dare to speak up","Out of 5.","n"],["recogfreq","Thanks and praise given","In three months.","n"],["recogtgt",TARGET+" for praise","","n"],["confres","Conflicts solved in the team","Share of conflicts.","r"],["chgadopt","Team takes up new ways","","r"],["stratinit","Company projects they joined","","n"],["stratinittgt",TARGET+" for such projects","","n"],
+    ["innovideas","Ideas from the team","Counts up to 10.","n"],["fbloop","Acts on the team's feedback","","r"],["wleq","Work is shared fairly","","r"]]}]},
+ vendor_manager:{name:"Vendor manager", ask:"How well is someone doing as a vendor manager?", at:"as a vendor manager", add:[
+  {name:"Vendors", ask:"Do vendors deliver good work at a good price?", fields:[
+    ["slasmet","Service targets the vendors met","","n"],["slastot","Service targets in total","","n"],["actvendspend","Money paid to vendors","","money"],["contrvendcost","Money agreed in contracts","","money"],["renfav","Contracts renewed on good terms","","n"],["rentot","Contracts renewed in total","","n"],["vendinc","Incidents caused by vendors","Each one costs 20% of this answer.","n"],
+    ["savdel","Savings reached","","money"],["savtgt",TARGET+" for savings","","money"],["divspend","Spent with small or diverse vendors","Share of spending.","r"],["divspendtgt",TARGET+" for that share","","r"],["critcatcov","Critical areas with a backup vendor","","n"],["critcattot","Critical areas in total","","n"],["vendqual","Quality of the vendors' work","","r"],["venddelot","Vendor deliveries on time","","r"],
+    ["contrvalmgd","Value of the contracts they manage","","money"],["vendinnov","New ideas built with vendors","Counts up to 5.","n"],["vendcons","Vendors merged into fewer","","n"],["vendconstgt",TARGET+" for that","","n"],["paytermopt","Extra days to pay","","n"],["paytermtgt",TARGET+" for extra days","","n"],["tcored","Total cost cut","Share of the cost. Counts up to 0.10.","r"]]},
+  {name:"Buying", ask:"Is every purchase made by the rules?", fields:[
+    ["spundcontr","Spending under a contract","","money"],["totspend","Spending in total","","money"],["rfpcomp","Tenders run by the rules","","n"],["rfptot","Tenders in total","","n"],["venddd","Vendors that were checked","","n"],["vendact","Vendors in use","","n"],["purchpo","Purchases with an order","","n"],["purchtot","Purchases in total","","n"],
+    ["invapprdays","Days to approve an invoice",LOW,"n"],["invapprtgt",TARGET+" for those days","","n"],["vendriskass","Vendors with a risk check","","n"],["vendrisktot","Vendors that need one","","n"],["mavspend","Spending outside the rules","Share of spending. "+LOW,"r"],["contrexpmgd","Contracts handled before they end","","r"],
+    ["supponbdays","Days to set up a new vendor",LOW,"n"],["supponbtgt",TARGET+" for days to set up","","n"],["sustcomp","Vendors meet the green rules","","r"],["inscert","Insurance papers up to date","","r"]]},
+  {name:"Sourcing", ask:"Do they build strong partners for the long term?", fields:[
+    ["vendsat","How vendors rate them","Out of 5.","n"],["stratrev","Reviews with key vendors held","","r"],["vendescres","Escalations solved","","n"],["vendesctot","Escalations in total","","n"],["mktintel","Reports on the market","","n"],["mktinteltgt",TARGET+" for such reports","","n"],["stksat","How the business rates them","Out of 5.","n"],["venddevplan","Plans to develop a vendor","","n"],["venddevtgt",TARGET+" for such plans","","n"],
+    ["catstrat","Buying areas with a strategy","","r"],["cfsrcproj","Buying projects with other teams","Counts up to 5.","n"],["legalcollab","Works well with legal","","r"],["earlyeng","Asked in early","Share of projects.","r"]]}]}
+};
+const RISKS=[
+  ["Complete data","How much is confirmed, and how much is a guess?",0.5],
+  ["Change of role","1 is the same role all along, 0.85 changed midway, 0.7 is new.",0.7],
+  ["Length of the period","1 is a full period, 0.85 a shorter one, 0.7 less than half.",0.7],
+  ["Hard circumstances","1 is normal, 0.9 some disruption, 0.8 severe.",0.8],
+  ["Same manager","1 is one manager, 0.9 one change, 0.8 several.",0.8]
+];
+const BANDS=["Critical","Below","Meets","Strong","Exceptional"], CUTS=[0,40,60,75,88];
+const bandOf=S=>{ let k=0; CUTS.forEach((c,i)=>{ if(S>=c) k=i; }); return BANDS[k]; };
+const rows=()=>[...FACTORS,...ROLES[role].add], store=i=>i<12?core[i]:domain[i-12];
+/* a slider goes from 0 to 1 on this page */
+FACTORS.forEach(f=>f.fields.forEach(x=>{ if(x[0]==="otratio") x[3]="r"; }));
+
+/* the Choquet integral is a sum over groups of factors: each group's part is shared equally inside it */
+function shares(R){
+  const n=R.Xfinal.length, order=[...Array(n).keys()].sort((p,q)=>R.Xfinal[p]-R.Xfinal[q]), part=new Array(n).fill(0);
+  for(let k=0;k<n;k++){ const group=order.slice(k), step=R.Xfinal[order[k]]-(k?R.Xfinal[order[k-1]]:0), v=step*mu(new Set(group),R.a,R.aij)/group.length; group.forEach(i=>{ part[i]+=v; }); }
+  return part.map(p=>100*R.G*R.M*p/R.muN);
+}
+/* what a role changes, in a sentence */
+function changes(){
+  const cfg=getDomainConfig(role), [a,b,c]=ROLES[role].add.map(f=>f.name), extra=Math.round(100*Object.values(cfg.dw).reduce((x,y)=>x+y,0)), more=Object.keys(cfg.ov).map(k=>FACTORS[k].name);
+  return `<b>${a}</b>, <b>${b}</b> and <b>${c}</b> are only for this role. They carry ${extra}% of the weight${more.length?`, and ${more[0]} counts for more than in other roles`:""}.`;
+}
+function randomize(){
+  const rate=v=>clamp01(v+(Math.random()-0.5)*0.4), num=v=>Math.max(0,Math.round(v*(0.6+Math.random()*0.9)*100)/100);
+  rows().forEach((f,i)=>f.fields.forEach(([key,,,type])=>{ const s=store(i); s[key]=type==="r"?+rate(s[key]).toFixed(2):num(s[key]); }));
+}
+function summary(){
+  const r=computeAll();
+  return ["Employee Score Console — Summary","Role: "+role,"Final Index: "+r.S.toFixed(2)+" / 100","G="+r.G+"  M="+r.M.toFixed(2),"",
+    ...r.Xraw.map((x,i)=>`X${i+1} = ${x.toFixed(3)} (${(x*100).toFixed(1)}%)`)].join("\n");
+}
+const copy=o=>JSON.parse(JSON.stringify(o)), shown={role:"",list:[]};
+
+return {
+  id:"employee-role", repo:"Employee_Score", kind:"Employee score", get ask(){ return ROLES[role].ask; },
+  noun:"person", max:100, places:2, stops:CUTS, bands:BANDS, heads:["Critical","Below expectations","Meets expectations","Strong","Exceptional"], currency:"$",
+  get factors(){ if(shown.role!==role){ const a=computeAll().a; shown.role=role; shown.list=rows().map((f,i)=>({...f, weight:a[i], own:i>11})); } return shown.list; }, rules:RULES,
+  risks:RISKS.map(([name,text,min])=>({name,text,min,max:1,step:0.01})),
+  role:{ list:Object.entries(ROLES).map(([id,r])=>[id,r.name]), get id(){ return role; }, get name(){ return ROLES[role].name; }, get at(){ return ROLES[role].at; }, get text(){ return changes(); },
+    set id(v){ role=v; domain=copy(DOMAIN_SAMPLE[v]); } },
+  get:(i,key)=>store(i)[key], set:(i,key,v)=>{ store(i)[key]=isNaN(v)?0:v; },
+  passed:i=>gatesState[i]==="f", flip:i=>{ gatesState[i]=gatesState[i]==="f"?"t":"f"; },
+  risk:i=>modsState[i], setRisk:(i,v)=>{ modsState[i]=v; },
+  read(){ const R=computeAll(); return {score:R.S, G:R.G, M:R.M, core:R.Cmu/R.muN, x:R.Xraw, counted:R.Xfinal, add:shares(R), band:bandOf(R.S)}; },
+  reset(){ core=copy(CORE_SAMPLE); domain=copy(DOMAIN_SAMPLE[role]); gatesState=SAMPLE_GATES.slice(); modsState=SAMPLE_MODS.slice(); },
+  randomize, summary,
+  steps:{cvsigma:0.01,wlratio:0.05,adraw:0.5,drraw:0.1,rsphours:0.5,pmest:0.5,pmactual:0.5,spi:0.05,cpi:0.05,veltrend:0.05,stksat:0.1,propqual:0.1,tmsat:0.1,qoh90:0.1,candexp:0.1,hmsat:0.1,engcurr:0.1,engprior:0.1,hrbpsat:0.1,bpsat:0.1,tmeng:0.1,upfb:0.1,psysafe:0.1,vendsat:0.1,i2o:0.5,escrespdays:0.5,escsla:0.5,decdays:0.5,decdaysbench:0.5,incresp:0.5,increspsla:0.5,discavg:0.5,discbench:0.5},
+  file:"employee-scenario.json", save:()=>JSON.stringify({role,core,domain,gates:gatesState,modifiers:modsState},null,2),
+  load:text=>{ const s=JSON.parse(text); if(s.role&&!ROLES[s.role]) throw new Error("unknown role"); if(s.role) role=s.role; if(s.core) core=s.core; if(s.domain) domain=s.domain; if(s.gates) gatesState=s.gates; if(s.modifiers) modsState=s.modifiers; },
+  pairs:{plus:["Delivery","Quality"], minus:["Delivery","Efficiency"]},
+  formula:"choquet",
+  built:["Each of the fifteen factors gets its own score from 0 to 1. Six of them, such as Teamwork and Culture, are then stretched, so that average answers fall further apart.","blend"],
+  methods:["bayes","fade","robust","together"],
+};
+},
+
+"project": () => {
 /* ============================================================
    SAMPLE DATA (from the notebook)
    ============================================================ */
@@ -1518,7 +2616,172 @@ return {
 };
 },
 
-growth: () => {
+"project-simple": () => {
+/* ============================================================
+   THE MATH  (the same as in the notebook)
+   ============================================================ */
+const EPS=1e-9;
+const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(x,hi));
+
+/* the sample project */
+const SAMPLE={
+  gcontract:1,glegal:1,gclient:1,gfeasible:1,gready:1,
+  rd:.85,ac:.90,am:.15,fc:.80,sc:2,
+  v:2500000,c:1600000,cm:1.00,pp:.25,bs:400000,tb:1800000,ep:.70,
+  ta:.90,sk:.80,ld:.85,kc:.30,bf:.60,
+  tr:90,te:100,mc:4,mt:12,ri:8,rm:7,rr:2,db:1,de:5,qc:.75,
+  rt:6.0,coc:.80,py:1.00,cs:.85,dma:1.00,ng:1,
+  sv:.75,bp:.80,rp:.75,ut:.60,wh:.65,qs:.70,
+  ltv:7500000,csp:.70,vta:.60,rf:.50
+};
+let d={...SAMPLE};
+
+/* the hard rules, the six factors and the bonuses */
+function evaluateGates(d){return [d.gcontract,d.glegal,d.gclient,d.gfeasible,d.gready].reduce((a,b)=>a*(b?1:0),1);}
+
+function d1(d){
+  const q=.30*clamp(d.rd)+.25*clamp(d.ac)+.25*(1-clamp(d.am))+.20*clamp(d.fc);
+  const decay=1/(1+0.2*Math.max(0,d.sc));
+  return 20*q*decay;
+}
+function d2(d){
+  const v=Math.max(EPS,d.v),c=Math.max(0,d.c),tb=Math.max(EPS,d.tb),bs=Math.max(0,d.bs);
+  const margin=Math.max(0,(v-c)/(v+EPS));
+  const cpi=(clamp(d.pp)*tb)/(bs+EPS);
+  const s=.35*Math.min(margin/0.4,1)+.25*(Math.min(cpi,1.3)/1.3)+.20*clamp(d.cm)+.20*clamp(d.ep);
+  return 25*s;
+}
+function d3(d){
+  const res=0.5*(1-clamp(d.kc))+0.5*clamp(d.bf);
+  const s=.35*Math.min(Math.max(0,d.ta),1)+.30*clamp(d.sk)+.15*clamp(d.ld)+.20*res;
+  return 20*s;
+}
+function d4(d){
+  const te=Math.max(EPS,d.te);
+  const pressure=Math.min(Math.max(0,d.tr)/(te+EPS),1);
+  let spi=Math.max(0,d.mc)/(Math.max(0,d.mt)+EPS); spi=clamp(spi,0,1.5); spi=Math.min(spi,1);
+  const prep=Math.max(0,(Math.max(0,d.rm)+1)/(Math.max(0,d.ri)+1));
+  const matRatio=Math.max(0,d.rr)/(Math.max(0,d.ri)+1);
+  const matPen=1/(1+Math.exp(5*(matRatio-0.3)));
+  const depHealth=clamp(1-(Math.max(0,d.db)/(Math.max(0,d.de)+1)));
+  const s=.20*pressure+.15*spi+.20*prep+.15*matPen+.15*depHealth+.15*clamp(d.qc);
+  return 20*s;
+}
+function d5(d){
+  const resp=Math.exp(-0.04*Math.max(0,d.rt));
+  const damper=Math.max(0,1-0.15*Math.max(0,d.ng));
+  const s=.30*resp+.20*clamp(d.coc)+.20*clamp(d.py)+.20*clamp(d.cs)+.10*clamp(d.dma);
+  return 20*damper*s;
+}
+function d6(d){
+  const s=.25*clamp(d.sv)+.20*clamp(d.bp)+.20*clamp(d.rp)+.15*clamp(d.ut)+.10*clamp(d.wh)+.10*clamp(d.qs);
+  return 25*s;
+}
+function bonuses(d){
+  const v=Math.max(EPS,d.v),ltv=Math.max(0,d.ltv);
+  return {
+    rev:8*Math.log(1+v/100000),
+    ltv:6*Math.log(1+ltv/(v+EPS)),
+    strat:5*((clamp(d.csp)+clamp(d.vta)+clamp(d.rf))/3)
+  };
+}
+
+function compute(){
+  const G=evaluateGates(d);
+  const D=[d1(d),d2(d),d3(d),d4(d),d5(d),d6(d)];
+  const b=bonuses(d);
+  const core=D.reduce((a,x)=>a+x,0);
+  const bonusTotal=b.rev+b.ltv+b.strat;
+  const score=G*(core+bonusTotal);
+  return {G,D,b,core,bonusTotal,score};
+}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN');}
+
+/* ============================================================
+   WHAT THE SCREEN SHOWS
+   Every input by its key in d, with a name and a line of help.
+   r = a slider from 0 to 1, n = a number, money = an amount
+   ============================================================ */
+const LOW="Lower is better.";
+const FACTORS=[
+ {name:"Scope", ask:"Is the work clear enough to do it well?", full:20, fields:[
+   ["rd","Requirements written down","","r"],["ac","Clear test for \"done\"","","r"],
+   ["am","Open questions","How unclear the work still is. "+LOW,"r"],["fc","Resists growing mid-project","How well changes are kept under control.","r"],
+   ["sc","Scope changes since the start",LOW,"n"]]},
+ {name:"Finances", ask:"Does the money work?", full:25, fields:[
+   ["v","Project value","What the client pays.","money"],["c","Cost to deliver",LOW,"money"],
+   ["cm","Payments match the terms","","r"],["pp","Work finished","Share of the project that is done.","r"],
+   ["bs","Spent so far","","money"],["tb","Approved budget","","money"],["ep","Room to grow later","Chance that the work expands.","r"]]},
+ {name:"Team", ask:"Can the team we have deliver it?", full:20, fields:[
+   ["ta","Team is free","1 is enough time for the work. More adds nothing.",{type:"slide",min:0,max:2,step:0.01}],["sk","Skills fit the work","","r"],
+   ["ld","Project lead is ready","","r"],["kc","Depends on a few people",LOW,"r"],["bf","Backup people","","r"]]},
+ {name:"Execution", ask:"Can we deliver without slipping?", full:20, fields:[
+   ["tr","Days the client gives us","","n"],["te","Days we really need","Our honest estimate.","n"],
+   ["mc","Milestones hit on time","","n"],["mt","Milestones in total","","n"],
+   ["ri","Risks identified","","n"],["rm","Risks with a plan","","n"],["rr","Risks that happened",LOW,"n"],
+   ["db","Things others are holding up",LOW,"n"],["de","Things we depend on others for","In total.","n"],["qc","Confidence in the quality","","r"]]},
+ {name:"Client", ask:"Is this client reliable and easy to work with?", full:20, fields:[
+   ["rt","Hours to answer","On average. "+LOW,"n"],["coc","Clear communication","","r"],["py","Pays reliably","","r"],
+   ["cs","Client satisfaction","","r"],["dma","Access to the decision-maker","","r"],["ng","Bad signals","Each one costs 15% of this factor.","n"]]},
+ {name:"Strategy", ask:"Does it help the company grow?", full:25, fields:[
+   ["sv","Fits our goals","","r"],["bp","Good for our name","","r"],["rp","Chance of repeat business","","r"],
+   ["ut","Room to sell more","","r"],["wh","Chance to win or keep it","","r"],["qs","Quality of the source","Where the project came from.","r"]]},
+ {name:"Bonus", ask:"What does it bring beyond the project?", full:70, free:true, fields:[
+   ["ltv","Client's value over time","","money"],["csp","Makes a good case study","","r"],
+   ["vta","In an industry we target","","r"],["rf","Would refer others","","r"]]}
+];
+const RULES=[
+  ["Contract","A signed contract, or a believable way to one."],
+  ["Legal","Cleared on law, ethics and sanctions."],
+  ["Client","We know who they are and how they will pay."],
+  ["Feasible","We can build it with what we know today."],
+  ["Ready","Someone owns it, and we can start."]
+];
+const GATES=["gcontract","glegal","gclient","gfeasible","gready"], NAMES=["POOR","FAIR","GOOD","STRONG"];
+const label=r=>r.G===0?"GATE FAILED":r.score<40?NAMES[0]:r.score<80?NAMES[1]:r.score<120?NAMES[2]:NAMES[3];
+
+function randomize(){
+  FACTORS.forEach(f=>f.fields.forEach(([k,,,type])=>{
+    if(type==="r"||typeof type==="object") d[k]=Math.round(Math.random()*100)/100;
+    else d[k]=Math.max(k==="tr"||k==="te"||k==="mt"?1:0,Math.round(SAMPLE[k]*(0.4+Math.random()*1.4)));
+  }));
+  GATES.forEach(g=>{ d[g]=Math.random()>0.12?1:0; });
+}
+function summary(){
+  const r=compute();
+  return `PROJECT SCORE: ${fmt(r.score)} (${label(r)})
+D1 Scope ${fmt(r.D[0])} | D2 Commercial ${fmt(r.D[1])} | D3 Delivery ${fmt(r.D[2])}
+D4 Risk ${fmt(r.D[3])} | D5 Client ${fmt(r.D[4])} | D6 Strategic ${fmt(r.D[5])}
+Bonuses: rev ${fmt(r.b.rev)}, ltv ${fmt(r.b.ltv)}, strat ${fmt(r.b.strat)} | Gate G=${r.G}`;
+}
+
+return {
+  id:"project-simple", repo:"Project_Score", kind:"Project score", ask:"Should we take this project on?",
+  noun:"project", max:200, open:true, places:2, stops:[0,40,80,120], bands:["Poor","Fair","Good","Strong"],
+  of:"points, no ceiling",
+  factors:FACTORS.map(f=>({...f, weight:f.full})), rules:RULES, risks:[],
+  steps:{v:50000,c:50000,bs:50000,tb:50000,ltv:100000,rt:0.5},
+  get:(i,key)=>d[key], set:(i,key,v)=>{ d[key]=v||0; },
+  passed:i=>!!d[GATES[i]], flip:i=>{ d[GATES[i]]=d[GATES[i]]?0:1; },
+  read(){
+    const r=compute(), own=[...r.D,r.bonusTotal];
+    return {score:r.score, G:r.G, M:1, core:r.core, bonus:r.bonusTotal, x:own.map((v,i)=>v/FACTORS[i].full), D:r.D, b:r.b, add:own.map(v=>r.G*v), band:label(r),
+      own:own.map((v,i)=>i<6?`${v.toFixed(1)} of ${FACTORS[i].full}`:v.toFixed(1)), tag:own.map(v=>v.toFixed(1)), ends:own.map(v=>v.toFixed(2)),
+      cells:own.map((v,i)=>[v.toFixed(2),i<6?String(FACTORS[i].full):"no limit"]),
+      working:own.map((v,i)=>i<6?null:[["Size of the project, from Finances","B rev",r.b.rev.toFixed(2)],["Client's value over time","B ltv",r.b.ltv.toFixed(2)],["Case study, industry and referrals","B strat",r.b.strat.toFixed(2)]])};
+  },
+  head:["Own score","Out of"],
+  reset(){ d={...SAMPLE}; }, randomize, summary,
+  file:"project-scenario.json", save:()=>JSON.stringify(d,null,2),
+  load:text=>{ d={...SAMPLE,...JSON.parse(text)}; },
+  cards:{logs:["A bigger project helps, but less and less","Size goes through a logarithm. A project worth ten times as much adds about 18 points, whatever the size it starts from."], fade:["Slow answers cost points","The longer the client takes to answer, the less it adds. It falls quickly at first, then slowly.","at once","days later"]},
+  formula:"parts",
+  built:["Six factors each earn up to 20 or 25 points, 130 in all. A bonus for size and long-term value comes on top, and it has no limit.","parts"],
+  methods:["logs","fade","logistic","change"],
+};
+},
+
+"growth": () => {
 /* =========================================================
    1. MODEL DEFINITION — mirrors the notebook point tables
    ========================================================= */
@@ -1855,10 +3118,10 @@ const Scene=(()=>{
 const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lite=matchMedia("(max-width: 1020px), (hover: none) and (pointer: coarse)").matches;
-const RIDGE=0.655, WIDE=0.235, HIGH=0.52, DEEP=0.13, GAP=0.46, START=Math.PI+GAP, SWEEP=TAU-2*GAP, MOST=14;
+const RIDGE=0.655, WIDE=0.235, HIGH=0.52, DEEP=0.13, GAP=0.46, START=Math.PI+GAP, SWEEP=TAU-2*GAP, MOST=16;
 
 /* ─── WHAT IS SHOWN, AND WHAT IT IS MOVING TOWARD ──────────── */
-let at=[], half=[], stops=[], names=0;
+let at=[], half=[], toAt=[], toHalf=[], stops=[], names=0;
 const now={h:[],glow:[],score:0,raw:0,dead:0,lift:0}, want={h:[],glow:[],score:0,raw:0,dead:0,lift:1};
 const wave={at:0,since:-99}, sweep={since:-99};
 let clock=0, picked=-1, over=-1, host=null, crown=null, canvas=null, view=null, tags=[], onPick=()=>{}, grains=null, dirty=true;
@@ -2066,7 +3329,7 @@ function metal(){
         gl.useProgram(land.p); gl.uniform1f(u("uTime"),clock%3600); gl.uniform2f(u("uZ"),spots[0],spots[1]); gl.uniform2fv(u("uPlace[0]"),spots); gl.uniform4f(u("uC"),cam.x-pointer.x*14,cam.H*0.3,cam.W,cam.H); gl.uniform1f(u("uF"),cam.H*0.95); gl.uniform1f(u("uDpr"),dpr); gl.uniform1f(u("uAlpha"),0.6*now.lift); gl.uniform4f(u("uText"),...words); gl.uniform4f(u("uDisc"),cam.x,cam.y,cam.R,cam.R*0.78);
         gl.bindBuffer(gl.ARRAY_BUFFER,ground); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,landIndex); gl.drawElements(gl.TRIANGLES,landSize,gl.UNSIGNED_INT,0); gl.clear(gl.DEPTH_BUFFER_BIT);
       }
-      common(disc); const u=disc.u, age=clock-sweep.since; gl.uniform1f(u("uScore"),now.score); gl.uniform1f(u("uRaw"),now.raw); gl.uniform1f(u("uRing"),age<1.2?mix(-0.2,1.3,age/1.2):9); gl.uniform2f(u("uWave"),wave.at,Math.min(clock-wave.since,9)); gl.uniform1fv(u("uStops[0]"),new Float32Array(stops));
+      common(disc); const u=disc.u, age=clock-sweep.since; gl.uniform1f(u("uScore"),now.score); gl.uniform1f(u("uRaw"),now.raw); gl.uniform1f(u("uRing"),age<1.2?mix(-0.2,1.3,age/1.2):9); gl.uniform2f(u("uWave"),wave.at,Math.min(clock-wave.since,9)); gl.uniform1fv(u("uStops[0]"),new Float32Array([0,1,2,3,4].map(i=>stops[i]??9)));
       gl.uniform2f(u("uLook"),cam.yaw*0.6+pointer.x*0.35+0.1*Math.sin(clock*0.5),0.05*Math.sin(clock*0.37)+pointer.y*0.08);
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh); gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index); gl.drawElements(gl.TRIANGLES,tri.length,gl.UNSIGNED_INT,0);
       if(!count) return;
@@ -2148,7 +3411,7 @@ function measure(){
 function step(dt){
   const k=still?1:1-Math.pow(0.0025,dt), near=(a,b)=>Math.abs(b-a)<0.0004?b:a+(b-a)*k; let moving=false;
   const go=(o,key,to)=>{ const v=near(o[key],to); if(v!==o[key]){ o[key]=v; moving=true; } };
-  for(let i=0;i<names;i++){ go(now.h,i,want.h[i]); go(now.glow,i,Math.max(want.glow[i],i===over?0.45:0)); }
+  for(let i=0;i<names;i++){ go(at,i,toAt[i]); go(half,i,toHalf[i]); go(now.h,i,want.h[i]); go(now.glow,i,Math.max(want.glow[i],i===over?0.45:0)); }
   go(now,"score",want.score); go(now,"raw",want.raw); go(now,"dead",want.dead);
   if(now.lift<1){ now.lift=still?1:Math.min(1,now.lift+dt/1.3); moving=true; }
   return moving;
@@ -2188,11 +3451,16 @@ function start(options){
   measure(); document.fonts?.ready.then(measure); requestAnimationFrame(tick);
 }
 /* the hills of a model: how wide each one is follows from what it counts for */
+function places(weights){
+  const all=weights.reduce((a,b)=>a+b,0), part=weights.map(w=>0.42/names+0.58*w/all); let a=-part[0]*TAU/2;
+  toAt=[]; toHalf=[]; part.forEach(p=>{ toAt.push(a+p*TAU/2); toHalf.push(p*TAU/2*1.12); a+=p*TAU; });
+}
 function shape(weights,marks,labels){
-  names=weights.length; stops=marks; tags=labels; const all=weights.reduce((a,b)=>a+b,0), part=weights.map(w=>0.42/names+0.58*w/all); let a=-part[0]*TAU/2;
-  at=[]; half=[]; part.forEach(p=>{ at.push(a+p*TAU/2); half.push(p*TAU/2*1.12); a+=p*TAU; });
+  names=weights.length; stops=marks; tags=labels; places(weights); at=[...toAt]; half=[...toHalf];
   now.h=weights.map(()=>0); now.glow=weights.map(()=>0); want.h=weights.map(()=>0); want.glow=weights.map(()=>0); now.lift=0; dirty=true;
 }
+/* other weights: every hill moves to its new place, and the new ones grow from the ground */
+function reshape(weights,fresh){ places(weights); fresh.forEach(i=>{ now.h[i]=0; }); measure(); }
 function show(v){
   want.h=v.h.map(x=>Number.isFinite(x)?clamp(x,0.02,1.08):0.02); want.score=clamp(v.score||0,0,1); want.raw=clamp(v.raw||0,0,1); want.dead=v.dead?1:0; dirty=true;
   /* grains: a few for everyone, the rest by the points each factor adds */
@@ -2200,19 +3468,27 @@ function show(v){
   grains=new Float32Array(data); view.dust(grains); if(still) requestAnimationFrame(()=>{ dirty=true; });
 }
 const hash=n=>{ const s=Math.sin(n*12.9898+4.1)*43758.5453; return s-Math.floor(s); };
-return { still, lite, start, shape, show,
+return { still, lite, start, shape, reshape, show,
   pick(i){ picked=i; want.glow=want.glow.map((_,k)=>k===i?1:0); dirty=true; },
   pulse(i){ wave.at=at[i]; wave.since=clock; dirty=true; }, sweep(){ sweep.since=clock; dirty=true; }, get kind(){ return view?.kind; } };
 })();
 
 /* ============================================================
    THE SCREEN
-   The same for all four tools. MODEL says what to show and does the math.
+   The same for all seven tools. MODEL says what to show and does the math.
    ============================================================ */
 const App={
   site:"https://mantavyamaan.github.io/", code:"https://github.com/mantavyamaan/",
   tools:[["lead","Lead","Lead_Score/lead-score-console.html","Is this deal worth chasing?"],["employee","Employee","Employee_Score/employee-score-console.html","How well is someone really performing?"],
          ["project","Project","Project_Score/project-score-console.html","Should we take this project on?"],["growth","Growth","Growth_Model/growth-model-console.html","Is someone growing, month after month?"]],
+  /* three of the tools come in two versions */
+  versions:{
+    lead:[["lead","Full","Lead_Score/lead-score-console.html",{factors:10,answers:82,rules:7,risks:5,score:"0 to 100"},"Ten factors, looked at in detail. It knows which of them strengthen or repeat each other."],
+          ["lead-simple","Simplified","Lead_Score/simplified-lead-score-console.html",{factors:5,answers:42,rules:3,risks:1,score:"No ceiling"},"The five that matter most for closing a deal, weighed and added. A better deal always scores higher."]],
+    employee:[["employee","Any role","Employee_Score/employee-score-console.html",{factors:12,answers:86,rules:7,risks:5,score:"0 to 100"},"Twelve parts of the job that matter whatever someone does."],
+              ["employee-role","By role","Employee_Score/role-specific-employee-score-console.html",{factors:15,answers:"132 to 139",rules:7,risks:5,score:"0 to 100"},"The same twelve, and three more for the role itself: sales, projects, HR, accounts, team manager or vendor manager."]],
+    project:[["project","Full","Project_Score/project-score-console.html",{factors:14,answers:167,rules:11,risks:7,score:"0 to 100"},"Fourteen factors, each with its own weight, and seven risk factors that can shrink the result."],
+             ["project-simple","Simplified","Project_Score/simplified-project-score-console.html",{factors:6,more:", and a bonus",answers:43,rules:5,risks:0,score:"No ceiling"},"Six factors worth 130 points in all, and a bonus for size and long-term value on top."]]},
   link:([,,path])=>App.site+path,
   save(name,text){ const a=document.createElement("a"), url=URL.createObjectURL(new Blob([text],{type:"application/json"})); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); return true; }
 };
@@ -2222,7 +3498,7 @@ const $=(q,el=document)=>el.querySelector(q), all=(q,el=document)=>[...el.queryS
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ok=Number.isFinite;
 const num=(v,d=MODEL.places)=>ok(v)?v.toFixed(d):"–", signed=(v,d=MODEL.places)=>ok(v)?(v<0?"−":"+")+Math.abs(v).toFixed(d):"–";
-const rupees=v=>ok(v)?"₹"+Math.round(v).toLocaleString("en-IN"):"";
+const cash=v=>!ok(v)?"":MODEL.currency==="$"?"$"+Math.round(v).toLocaleString("en-US"):"₹"+Math.round(v).toLocaleString("en-IN");
 const icon={
   tick:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>', cross:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11"/></svg>',
   open:'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>', back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>',
@@ -2233,22 +3509,24 @@ const icon={
 const count=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen"], many=n=>count[n]??n;
 const grade=x=>!ok(x)?"":x<0.4?"low":x<0.6?"fair":x<0.8?"good":"excellent";
 const metal=(tag,text,more="")=>`<${tag} class="metal" data-t="${esc(text)}" ${more}>${esc(text)}</${tag}>`;
-const factors=()=>MODEL.factors, hills=()=>factors().filter(f=>!f.extra), max=MODEL.max;
+const factors=()=>MODEL.factors, hills=()=>factors().filter(f=>!f.extra), max=MODEL.max, family=MODEL.id.split("-")[0], versions=App.versions[family];
+const cap=t=>t[0].toUpperCase()+t.slice(1), theRisks=MODEL.risks.length===1?"the risk factor":"the risk factors";
 
 /* ─── ONE INPUT ────────────────────────────────────────────── */
 /* the kinds of input, whatever the model calls them */
 function kind(f){
   if(!Array.isArray(f)) return {key:f.key,label:f.label,hint:"",type:"count",step:1,pts:f.pts,neg:f.neg,cap:f.cap};
   const [key,label,hint,type]=f, base={key,label,hint};
+  if(typeof type==="object") return {...base,...type};
   if(type==="range01"||type==="r") return {...base,type:"slide",min:0,max:1};
   if(type==="range11") return {...base,type:"slide",min:-1,max:1};
   if(type==="toggle") return {...base,type:"switch"};
-  if(type==="money") return {...base,type:"money",step:1000};
+  if(type==="money") return {...base,type:"money",step:MODEL.steps?.[key]??1000};
   return {...base,type:"count",step:MODEL.steps?.[key]??(type==="f"?0.5:type==="n"&&MODEL.id==="project"?10:1),whole:type==="i"};
 }
 function field(i,f){
   const k=kind(f), id=`i${i}-${k.key}`, at=`data-i="${i}" data-key="${k.key}"`, hint=k.hint?`<small>${esc(k.hint)}</small>`:"";
-  if(k.type==="slide") return `<div class="field slide"><label for="${id}">${esc(k.label)}</label><output for="${id}"></output><input type="range" id="${id}" ${at} min="${k.min}" max="${k.max}" step="0.01">${hint}</div>`;
+  if(k.type==="slide") return `<div class="field slide"><label for="${id}">${esc(k.label)}</label><output for="${id}"></output><input type="range" id="${id}" ${at} min="${k.min}" max="${k.max}" step="${k.step??0.01}">${hint}</div>`;
   if(k.type==="switch") return `<div class="field"><span class="name" id="${id}-n">${esc(k.label)}</span><button type="button" class="switch" role="switch" id="${id}" aria-labelledby="${id}-n" ${at}><i></i><span></span></button>${hint}</div>`;
   const worth=k.pts?`<output class="worth">${k.neg?"−":"+"}${k.pts} each</output>`:k.type==="money"?`<output class="worth" for="${id}" data-money></output>`:"";
   const cap=k.cap?`<small class="cap">Counts up to ${k.cap}. <b>The rest adds nothing.</b></small>`:"";
@@ -2256,8 +3534,9 @@ function field(i,f){
 }
 
 /* ─── THE PAGE ─────────────────────────────────────────────── */
-const rows=()=>factors().map((f,i)=>`
-  <article class="row foil" id="f${i}">
+const rows=()=>{ const all=factors().map(row); return MODEL.role?`<div class="part"><h2>Only ${MODEL.role.at}</h2><button type="button" data-all>Open all</button></div>${all.slice(12).join("")}<div class="part"><h2>In every role</h2></div>${all.slice(0,12).join("")}`:all.join(""); };
+const row=(f,i)=>`
+  <article class="row foil${f.own?" own":""}" id="f${i}">
     <h3><button type="button" class="head" aria-expanded="false" aria-controls="f${i}-in">
       <span class="who"><b>${esc(f.name)}</b><small>${esc(f.ask)}</small></span>
       <span class="adds"><b data-add></b><small data-own></small></span>${icon.open}
@@ -2265,21 +3544,21 @@ const rows=()=>factors().map((f,i)=>`
     </button></h3>
     <div class="fold" id="f${i}-in"><div>
       ${groups(f,i)}
-      ${MODEL.formula==="points"||!MODEL.read().working?"":`<details class="working"><summary>Show the working</summary><dl></dl></details>`}
+      ${MODEL.formula==="points"||!MODEL.read().working?.[i]?"":`<details class="working"><summary>Show the working</summary><dl></dl></details>`}
     </div></div>
-  </article>`).join("");
+  </article>`;
 function groups(f,i){
   const plus=f.fields.filter(x=>!x.neg), minus=f.fields.filter(x=>x.neg);
   return (MODEL.points&&minus.length?`<p class="group">Adds points</p>`:"")+`<div class="fields">${plus.map(x=>field(i,x)).join("")}</div>`+(minus.length?`<p class="group">Takes points off</p><div class="fields">${minus.map(x=>field(i,x)).join("")}</div>`:"");
 }
-const tabs=[["factors",MODEL.points?"Points":"Factors",factors().length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks","Risk factors",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
+const tabs=[["factors",MODEL.points?"Points":"Factors",factors().length]].concat(MODEL.rules.length?[["rules","Hard rules",MODEL.rules.length]]:[],MODEL.risks.length?[["risks",MODEL.risks.length>1?"Risk factors":"Risk factor",MODEL.risks.length]]:[],MODEL.months?[["months","Months",""]]:[]);
 const acts=[["random","Randomize","Fill in random answers"],["reset","Reset","Back to the sample"],["copy","Copy","Copy a summary"]].concat(MODEL.save?[["save","Export","Save your answers as a file"],["load","Import","Open a file you saved"]]:[]);
 const app=document.createElement("div"); app.id="app";
 app.innerHTML=`
 <a class="skip" href="#inputs">Skip to the inputs</a>
 <nav class="nav" aria-label="Main"><div class="wrap">
   <a class="brand" href="${App.site}#scoring" aria-label="Back to Mantavya Maan's portfolio">${icon.back}<span aria-hidden="true">MM</span><b>Portfolio</b></a>
-  <div class="tools">${App.tools.map(t=>`<a href="${App.link(t)}"${t[0]===MODEL.id?' aria-current="page"':""}>${t[1]}</a>`).join("")}</div>
+  <div class="tools">${App.tools.map(t=>`<a href="${App.link(t)}"${t[0]===family?' aria-current="page"':""}>${t[1]}</a>`).join("")}</div>
   <a class="repo" href="${App.code}${MODEL.repo}" target="_blank" rel="noopener">View the code</a>
 </div></nav>
 <div class="mini" id="mini" aria-hidden="true"><b></b><span></span><i><u></u></i></div>
@@ -2288,17 +3567,18 @@ app.innerHTML=`
     <div class="scene" id="scene"></div>
     <div class="wrap cols">
       <section class="stage" aria-label="Result">
-        <header><p class="kind">${esc(MODEL.kind)}</p>${metal("h1",MODEL.ask)}<p class="verdict" id="verdict"></p></header>
+        <header><div class="top"><p class="kind">${esc(MODEL.kind)}</p>${versions?`<nav class="seg versions" aria-label="Version" style="--n:2">${versions.map(v=>`<a href="${App.link(v)}"${v[0]===MODEL.id?' aria-current="page"':""} title="${esc(v[4])}">${v[1]} <i>${v[3].factors} factors</i></a>`).join("")}</nav>`:""}</div>${metal("h1",MODEL.ask,'id="ask"')}<p class="verdict" id="verdict"></p></header>
         <div class="crown" id="crown">
-          <div class="tags" aria-hidden="true">${hills().map((f,i)=>`<button type="button" tabindex="-1" data-pick="${i}"><b>${esc(f.name)}</b><i></i></button>`).join("")}</div>
-          <div class="score"><span class="delta" id="delta"></span><b class="metal" id="score" data-t="0">0</b><span class="of">${MODEL.points?"points this month":"out of "+max}</span></div>
+          <div class="tags" aria-hidden="true">${hills().map((f,i)=>`<button type="button" tabindex="-1" data-pick="${i}"${f.own?' class="own"':""}><b>${esc(f.name)}</b><i></i></button>`).join("")}</div>
+          <div class="score"><span class="delta" id="delta"></span><b class="metal" id="score" data-t="0">0</b><span class="of">${MODEL.of??(MODEL.points?"points this month":"out of "+max)}</span></div>
         </div>
-        <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":"Each hill is a factor: taller is a better answer, wider counts for more. The light around them is the score."}</p>
+        <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":`Each hill is a factor: taller is ${MODEL.open?"closer to its full mark":"a better answer"}, wider counts for more. ${MODEL.role?"Those with a diamond belong to the role.":"The light around them is the score."}`}</p>
         <div class="meter" id="meter" role="img"><div class="lane">${MODEL.stops.slice(1).map(s=>`<s style="left:${s/max*100}%"></s>`).join("")}<i class="lost"></i><i class="fill"></i><i class="pin"></i></div>
           <div class="names">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
         <div class="notes" id="notes"></div>
       </section>
       <section class="panel" id="inputs" aria-label="Inputs">
+        ${MODEL.role?`<div class="roles foil"><h2 id="role-name">Role</h2><div role="radiogroup" aria-labelledby="role-name">${MODEL.role.list.map(([id,n])=>`<button type="button" role="radio" data-role="${id}">${n}</button>`).join("")}</div><p id="role-text"></p></div>`:""}
         <div class="bar foil">
           <div class="seg" role="tablist" aria-label="What to change" style="--n:${tabs.length}">${tabs.map(([id,name,n],i)=>`<button type="button" role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="${!i}"${i?' tabindex="-1"':""}>${name}${n?` <i>${n}</i>`:""}</button>`).join("")}</div>
           <div class="acts">${acts.map(([id,name,title])=>`<button type="button" data-act="${id}" title="${title}">${icon[id]}<span>${name}</span></button>`).join("")}</div>
@@ -2307,7 +3587,7 @@ app.innerHTML=`
         ${MODEL.who?`<div class="person foil"><div><label for="who">Employee</label><input type="text" id="who" autocomplete="off"></div><div><label for="role">Role</label><span class="pick"><select id="role">${MODEL.who.roles.map(([id,n])=>`<option value="${id}">${n}</option>`).join("")}</select>${icon.open}</span></div><div><label for="before">Points so far</label><input type="number" id="before" step="any" inputmode="numeric"></div></div>`:""}
         <div role="tabpanel" id="p-factors" aria-labelledby="t-factors" class="rows">${rows()}</div>
         ${MODEL.rules.length?`<div role="tabpanel" id="p-rules" aria-labelledby="t-rules" hidden><p class="lead">These are yes-or-no rules. If one fails, the score is zero, whatever the rest says.</p><div class="rules">${MODEL.rules.map(([n,t],i)=>`<button type="button" class="rule" role="switch" data-rule="${i}"><span class="lamp"></span><b>${esc(n)}</b><em></em><small>${esc(t)}</small></button>`).join("")}</div></div>`:""}
-        ${MODEL.risks.length?`<div role="tabpanel" id="p-risks" aria-labelledby="t-risks" hidden><p class="lead">Each of these can only shrink the score. 1.00 takes nothing off.</p><div class="risks foil">${MODEL.risks.map((r,i)=>`<div class="risk"><b id="r${i}-n">${esc(r.name)}</b><em></em><small>${esc(r.text)}</small>${r.options?`<div class="seg" role="radiogroup" aria-labelledby="r${i}-n" style="--n:${r.options.length}">${r.options.map(o=>`<button type="button" role="radio" data-risk="${i}" data-v="${o}">${o.toFixed(2)}</button>`).join("")}</div>`:`<input type="range" aria-labelledby="r${i}-n" data-risk="${i}" min="${r.min}" max="${r.max}" step="${r.step}">`}</div>`).join("")}</div></div>`:""}
+        ${MODEL.risks.length?`<div role="tabpanel" id="p-risks" aria-labelledby="t-risks" hidden><p class="lead">${MODEL.risks.length>1?"Each of these":"This"} can only shrink the score. 1.00 takes nothing off.</p><div class="risks foil">${MODEL.risks.map((r,i)=>`<div class="risk"><b id="r${i}-n">${esc(r.name)}</b><em></em><small>${esc(r.text)}${r.note?' <span data-note></span>':""}</small>${r.options?`<div class="seg" role="radiogroup" aria-labelledby="r${i}-n" style="--n:${r.options.length}">${r.options.map(o=>`<button type="button" role="radio" data-risk="${i}" data-v="${o}">${o.toFixed(2)}</button>`).join("")}</div>`:`<input type="range" aria-labelledby="r${i}-n" data-risk="${i}" min="${r.min}" max="${r.max}" step="${r.step}">`}</div>`).join("")}</div></div>`:""}
         ${MODEL.months?`<div role="tabpanel" id="p-months" aria-labelledby="t-months" hidden><div class="months foil"><h3>${metal("span","Close this month")}</h3><p>The points of this month join the total, and a new month starts from zero.</p><button type="button" class="btn solid" data-act="close">Close the month</button></div><div class="past foil" id="past"></div></div>`:""}
       </section>
     </div>
@@ -2326,16 +3606,26 @@ function below(){
   const n=hills().length, math={
     choquet:'<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>',
     sum:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></math>`,
+    logs:`<math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>${n}</mn></munderover><msub><mi>w</mi><mi>i</mi></msub><mspace width="0.17em"></mspace><mi>ln</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="false">)</mo></math>`,
+    parts:'<math display="block"><mi>S</mi><mo>=</mo><mi>G</mi><mo>·</mo><mo>(</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>6</mn></munderover><msub><mi>D</mi><mi>i</mi></msub><mo>+</mo><msub><mi>B</mi><mtext>rev</mtext></msub><mo>+</mo><msub><mi>B</mi><mtext>ltv</mtext></msub><mo>+</mo><msub><mi>B</mi><mtext>strat</mtext></msub><mo>)</mo></math>',
     points:'<math display="block"><msub><mi>E</mi><mi>t</mi></msub><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><mi>R</mi><mo>−</mo><mi>D</mi></math>'}[MODEL.formula];
   const says={
     choquet:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> multiplies the risk factors. <b>C</b> is the Choquet integral, an average that also counts how factors strengthen or repeat each other. It is divided by the best value it could have.",
     sum:"<b>G</b> multiplies the yes-or-no rules, so one failure means zero. <b>M</b> multiplies the risk factors. The sum weighs each factor <b>X</b> by its importance <b>w</b>.",
+    logs:"<b>G</b> is 1 while every hard rule passes, and 0 if one fails. <b>M</b> is the deal friction, from 0.5 to 1. The sum takes the logarithm of each factor's raw score <b>R</b>, and weighs it by its importance <b>w</b>.",
+    parts:"<b>G</b> multiplies the five yes-or-no rules, so one failure means zero. <b>D</b> is what each of the six factors earned. The bonus <b>B</b> adds three things: the size of the project, the client's value over time, and how much it helps the company's name.",
     points:"Each month <b>t</b> starts from the last total, adds the points <b>P</b> from eight areas and any recognition <b>R</b>, and takes off deductions <b>D</b>."}[MODEL.formula];
-  const cards={
+  const own=MODEL.cards??{}, cards={
+    logs:[own.logs?.[0]??"Better always helps, but less and less",own.logs?.[1]??"Every raw score goes through a logarithm. Going from weak to good lifts the score a lot, going from very good to perfect only a little.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 106C44 66 92 44 150 32S236 20 268 16"/><path class="dash" d="M20 106L128 12"/><g class="dots"><circle cx="268" cy="16" r="4"/></g><text x="226" y="46">no ceiling</text>'],
+    lift:["Some answers lift the rest","An agreed next step adds half to the raw score of momentum, and so does a deadline. The right kind of customer does the same for fit.",
+      '<path class="faint" d="M20 108H270"/><g class="bars"><rect x="48" y="66" width="40" height="42" rx="4"/><rect x="120" y="66" width="40" height="42" rx="4"/><rect x="192" y="66" width="40" height="42" rx="4"/></g><g class="soft"><rect x="120" y="45" width="40" height="19" rx="4"/><rect x="192" y="45" width="40" height="19" rx="4"/><rect x="192" y="24" width="40" height="19" rx="4"/></g><text x="68" y="124">neither</text><text x="140" y="124">one</text><text x="212" y="124">both</text>'],
+    change:["Every change to the scope costs","The scope score is divided by 1 plus 0.2 for each change since the start. After five changes, half of it is left.",
+      '<path class="faint" d="M20 108H270"/><g class="bars"><rect x="30" y="20" width="26" height="88" rx="3"/><rect x="70" y="34.700" width="26" height="73.300" rx="3"/><rect x="110" y="45.100" width="26" height="62.900" rx="3"/><rect x="150" y="53" width="26" height="55" rx="3"/><rect x="190" y="59.100" width="26" height="48.900" rx="3"/><rect x="230" y="64" width="26" height="44" rx="3"/></g><path class="dash" d="M20 64H270"/><text x="43" y="124">none</text><text x="243" y="124">five</text>'],
     bayes:["A long record counts for more","Nine good results out of ten say less than ninety out of a hundred. So a share is scored by its careful lower end, the 5% point of its Bayesian range.",
       '<path class="faint" d="M10 108H270"/><path class="soft" d="M20 107C70 104 90 44 150 44S226 104 262 107"/><path class="hard" d="M128 107C166 106 172 16 192 16S216 106 246 107"/><path class="dash" d="M62 108V74M160 108V60"/><text x="62" y="124">few results</text><text x="170" y="124">many</text>'],
-    fade:["Old news fades","The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
-      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">today</text><text x="236" y="124">long ago</text>'],
+    fade:[own.fade?.[0]??"Old news fades",own.fade?.[1]??"The longer ago something was, or the more it is late, the less it adds. It falls quickly at first, then slowly.",
+      '<path class="faint" d="M20 108H270M20 108V12"/><path class="hard" d="M20 18C60 70 110 96 268 103"/><g class="dots"><circle cx="20" cy="18" r="5"/><circle cx="62" cy="62" r="4"/><circle cx="118" cy="87" r="3"/><circle cx="196" cy="99" r="2.300"/></g><text x="38" y="124">'+(own.fade?.[2]??"today")+'</text><text x="236" y="124">'+(own.fade?.[3]??"long ago")+'</text>'],
     robust:["One odd answer can't take over","Inside a factor, an answer far away from the others is given less weight, so a single outlier can't drag the result with it.",
       '<path class="faint" d="M14 84H266"/><g class="dots"><circle cx="168" cy="84" r="6"/><circle cx="186" cy="84" r="6"/><circle cx="204" cy="84" r="6"/><circle cx="220" cy="84" r="6"/></g><circle class="ring" cx="44" cy="84" r="6"/><path class="dash" d="M54 84H150"/><path class="hard" d="M190 70V34"/><text x="190" y="24">result</text><text x="44" y="112">outlier</text>'],
     together:["Some factors work as a team",MODEL.pairs?`${MODEL.pairs.plus[0]} and ${MODEL.pairs.plus[1]} are worth more together than apart. ${MODEL.pairs.minus[0]} and ${MODEL.pairs.minus[1]} partly say the same thing, so together they count a little less.`:"",
@@ -2354,18 +3644,23 @@ function below(){
   };
   const list=MODEL.methods?MODEL.methods.map(m=>cards[m]):MODEL.guards.map((_,i)=>cards.guard(i));
   return `<div class="below"><div class="ground" aria-hidden="true"></div><section id="how"><div class="wrap">
-    <div class="calm">${metal("h2","How the score is built")}<p class="sub">${MODEL.built[0]} ${MODEL.points?"":`The result is multiplied by the hard rules and the risk factors.`} These are the numbers on your screen right now.</p></div>
+    <div class="calm">${metal("h2","How the score is built")}<p class="sub">${MODEL.built[0]} ${MODEL.points?"":`The result is multiplied by the hard rules${MODEL.risks.length?" and "+theRisks:""}.`} These are the numbers on your screen right now.</p></div>
     <div class="sum" id="sum"></div>
     <div class="proof foil"><div>${math}</div><p>${says}</p></div>
     <div class="ledger foil"><h3>${metal("span",MODEL.points?"Every area, in numbers":"Every factor, in numbers")}</h3><div class="scroll"><table><thead></thead><tbody id="ledger"></tbody></table></div></div>
   </div></section>
   <section id="ideas"><div class="wrap"><div class="calm">${metal("h2",MODEL.methods?"The ideas behind it":"What keeps it fair")}</div>
     <div class="ideas">${list.map(([t,d,svg])=>`<article class="foil"><svg viewBox="0 0 280 130" aria-hidden="true">${svg}</svg><h3>${metal("span",t)}</h3><p>${esc(d)}</p></article>`).join("")}</div>
-  </div></section></div>`;
+  </div></section>${versions?`
+  <section id="versions"><div class="wrap"><div class="calm">${metal("h2",family==="employee"?"Two ways to score":"Two versions")}<p class="sub">${family==="employee"?"Both score the same person. One fits every job, the other knows what matters in theirs.":"Both answer the same question. One goes deep, the other is quicker to fill in."}</p></div>
+    <div class="pair">${versions.map(v=>`<article class="foil${v[0]===MODEL.id?" here":""}"><h3>${metal("span",v[1])}</h3><p>${esc(v[4])}</p>
+      <dl><div><dt>Factors</dt><dd>${v[3].factors}${v[3].more??""}</dd></div><div><dt>Answers to give</dt><dd>${v[3].answers}</dd></div><div><dt>Hard rules</dt><dd>${v[3].rules}</dd></div><div><dt>Risk factors</dt><dd>${v[3].risks||"None"}</dd></div><div><dt>Score</dt><dd>${v[3].score}</dd></div></dl>
+      ${v[0]===MODEL.id?`<p class="now">You are here</p>`:`<a class="btn solid" href="${App.link(v)}">Open ${v[1].toLowerCase()==="by role"?"it by role":v[1]==="Any role"?"it for any role":"the "+v[1].toLowerCase()+" version"}</a>`}</article>`).join("")}</div>
+  </div></section>`:""}</div>`;
 }
 
 /* ─── STATE TO SCREEN ──────────────────────────────────────── */
-const el={score:$("#score"),delta:$("#delta"),verdict:$("#verdict"),notes:$("#notes"),meter:$("#meter"),mini:$("#mini"),say:$("#say"),toast:$("#toast"),sum:$("#sum"),ledger:$("#ledger")};
+const el={ask:$("#ask"),score:$("#score"),delta:$("#delta"),verdict:$("#verdict"),notes:$("#notes"),meter:$("#meter"),mini:$("#mini"),say:$("#say"),toast:$("#toast"),sum:$("#sum"),ledger:$("#ledger")};
 let now=null, shown=0, rolling=0, before=null, calm=0, talk=0;
 
 /* every input shows what the model holds */
@@ -2378,41 +3673,46 @@ function fill(){
     capped(x,v);
   });
   all("[data-risk]").forEach(x=>{ const v=MODEL.risk(+x.dataset.risk); if(x.type==="range"){ x.value=v; slid(x,v); } else x.setAttribute("aria-checked",+x.dataset.v===v); });
+  if(MODEL.role) all("[data-role]").forEach(x=>x.setAttribute("aria-checked",x.dataset.role===MODEL.role.id));
   if(MODEL.who){ $("#who").value=MODEL.who.name; $("#role").value=MODEL.who.role; $("#before").value=MODEL.who.before; }
 }
-function slid(x,v){ x.style.setProperty("--p",clamp((v-x.min)/(x.max-x.min))); const o=x.parentElement.querySelector("output"); if(o) o.textContent=ok(+v)?(+v).toFixed(2):"–"; x.setAttribute("aria-valuetext",(+v).toFixed(2)); }
-function money(x,v){ const o=x.closest(".field").querySelector("[data-money]"); if(o) o.textContent=rupees(+v); }
+function slid(x,v){ x.style.setProperty("--p",clamp((v-x.min)/(x.max-x.min))); const o=x.parentElement.querySelector("output"); const t=(+v).toFixed(x.step==="0.1"?1:2); if(o) o.textContent=ok(+v)?t:"–"; x.setAttribute("aria-valuetext",t); }
+function money(x,v){ const o=x.closest(".field").querySelector("[data-money]"); if(o) o.textContent=cash(+v); }
 function capped(x,v){ const f=x.closest(".field"); if(!f||!f.querySelector(".cap")) return; const k=factors()[+x.dataset.i].fields.find(q=>q.key===x.dataset.key); f.classList.toggle("over",v>k.cap); }
 
 function words(r){
-  const names=hills().map(f=>f.name), good=r.add.slice(0,names.length), top=good.indexOf(Math.max(...good)), low=(MODEL.points?good:r.x).indexOf(Math.min(...(MODEL.points?good:r.x)));
+  const names=hills().map(f=>f.name), good=r.add.slice(0,names.length), top=good.indexOf(Math.max(...good)), marks=MODEL.points?good:r.x.filter((_,i)=>!factors()[i].free), low=marks.indexOf(Math.min(...marks));
   if(!ok(r.score)) return ["No score","These answers can't be scored together. Try another number in the field you just changed."];
   const failed=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).map(x=>x[0]);
   if(failed.length) return ["Stopped",`${failed.length===1?`One hard rule fails (${failed[0]})`:`${failed.length} hard rules fail (${failed.slice(0,2).join(", ")}${failed.length>2?" and more":""})`}, so the score is zero whatever the rest says.`];
-  const name=MODEL.bands[r.index]??"Zero";
+  const name=(MODEL.heads??MODEL.bands)[r.index]??"Zero";
   if(MODEL.points) return [`${name==="Low"?"A low month":name==="Solid"?"A solid month":name==="Strong"?"A strong month":name==="Exceptional"?"An exceptional month":"An outstanding month"}`,good[top]>0?`${names[top]} adds the most, ${signed(good[top])}. ${names[low]} adds the least, ${signed(good[low])}.`:"No points yet. Open an area and add what was done."];
-  return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${num(r.x[low])}.`];
+  const weak=r.own?.[low]??num(r.x[low]);
+  if(MODEL.advice) return [name,`${MODEL.advice[r.index]} ${names[top]} adds the most, ${num(good[top])} points. ${names[low]} is the weakest, at ${weak}.`];
+  return [name,`${names[top]} lifts the score the most, by ${num(good[top])} points. ${names[low]} is the weakest factor, at ${weak}.`];
 }
 function notes(r){
   if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
-  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button><button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${off?`Risk factors take ${off}% off`:r.M<1?"Risk factors take less than 1% off":"Risk factors take nothing off"}</button>`;
+  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button>${MODEL.risks.length?`<button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${MODEL.risks.length>1?"Risk factors take":MODEL.risks[0].name+" takes"} ${off?off+"% off":r.M<1?"less than 1% off":"nothing off"}</button>`:""}`;
 }
 /* the sum on your screen, in tiles */
 function sum(r){
   const tile=(v,t,c="")=>`<div class="tile foil ${c}">${metal("b",v)}<span>${t}</span></div>`, sign=s=>`<i>${s}</i>`;
   if(MODEL.points){ const areas=r.score-r.bonus+r.off; return tile(num(r.before),"points so far")+sign(areas<0?"−":"+")+tile(num(Math.abs(areas)),"from the eight areas")+sign("+")+tile(num(r.bonus),"recognition")+sign("−")+tile(num(r.off),"taken off")+sign("=")+tile(num(r.total),esc(r.standing.toLowerCase()),"end"); }
-  const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length;
-  return tile("100","the highest score")+sign("×")+tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes")+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),`${many(MODEL.risks.length)} risk factors, multiplied`)+sign("×")+tile(num(r.core,4),MODEL.formula==="sum"?`${many(hills().length)} factors, weighed and added`:`${many(hills().length)} factors, blended`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+  const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, rule=tile(String(r.G),bad?`${many(bad)} hard ${bad===1?"rule fails":"rules fail"}`:"every hard rule passes");
+  if(MODEL.formula==="parts") return sign("(")+tile(num(r.core),"six factors, added up")+sign("+")+tile(num(r.bonus),"the bonus")+sign(")")+sign("×")+rule+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
+  return tile("100",MODEL.open?"turns it into points":"the highest score")+sign("×")+rule+sign("×")+tile(num(r.M,r.M*100%1>0.001&&r.M*100%1<0.999?3:2),MODEL.risks.length>1?`${many(MODEL.risks.length)} risk factors, multiplied`:esc(MODEL.risks[0].name.toLowerCase()))+sign("×")+tile(num(r.core,4),MODEL.formula==="choquet"?`${many(hills().length)} factors, blended`:`${many(hills().length)} factors, weighed and added`)+sign("=")+tile(num(r.score),MODEL.bands[r.index]?.toLowerCase()??"no score","end");
 }
 function ledger(r){
-  const head=MODEL.points?["Area","Points","Share of a full month"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
+  const head=MODEL.points?["Area","Points","Share of a full month"]:MODEL.head?["Factor",...MODEL.head,"Adds"]:["Factor","Own score",...(r.counted?["As it counts"]:[]),"Weight","Adds"];
   $("thead",el.ledger.parentElement).innerHTML="<tr>"+head.map(h=>`<th scope="col">${h}</th>`).join("")+"</tr>";
   const body=MODEL.points?hills().map((f,i)=>[f.name,signed(r.add[i]),Math.round(clamp(r.x[i])*100)+"%"]).concat(r.bonus?[["Recognition",signed(r.bonus),""]]:[],r.off?[["Points taken off",signed(-r.off),""]]:[])
+    :r.cells?hills().map((f,i)=>[f.name,...r.cells[i],signed(r.add[i])])
     :hills().map((f,i)=>[f.name,num(r.x[i],3),...(r.counted?[num(r.counted[i],3)]:[]),f.weight.toFixed(MODEL.formula==="sum"?2:3),signed(r.add[i])]);
   const most=Math.max(1e-9,...r.add.map(Math.abs)), rod=i=>i<hills().length?`<i class="rod"><i style="width:${(clamp(Math.abs(r.add[i]||0)/most)*100).toFixed(1)}%"></i></i>`:"";
-  const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score","",...(r.counted?[""]:[]),"",num(r.score)]];
-  el.ledger.innerHTML=body.map((c,k)=>`<tr${r.add[k]<0?' class="minus"':""}>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><div><span>${esc(x)}</span>${rod(k)}</div></th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
+  const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score",...head.slice(1,-1).map(()=>""),num(r.score)]];
+  el.ledger.innerHTML=body.map((c,k)=>`<tr class="${r.add[k]<0?"minus":""}${factors()[k]?.own?" own":""}">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><div><span>${esc(x)}</span>${rod(k)}</div></th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
 }
 function put(v){ const t=num(v); el.score.textContent=t; el.score.dataset.t=t; el.score.style.setProperty("--len",Math.max(t.replace(".","").length+(t.includes(".")?0.4:0),2.4)); }
 function roll(to){
@@ -2429,17 +3729,18 @@ function paint(touched=-1,quiet=false){
   const [head,rest]=words(r); el.verdict.innerHTML=`<b>${esc(head)}.</b> ${esc(rest)}`; el.notes.innerHTML=notes(r);
   document.documentElement.classList.toggle("dead",dead);
   el.meter.style.setProperty("--s",part); el.meter.style.setProperty("--raw",Math.max(part,raw)); el.meter.classList.toggle("off",r.score>max);
-  el.meter.setAttribute("aria-label",`${num(r.score)} ${MODEL.points?"points":"out of "+max}, ${head}`); all(".names span",el.meter).forEach((x,i)=>x.classList.toggle("on",i===r.index));
+  el.meter.setAttribute("aria-label",`${num(r.score)} ${MODEL.points||MODEL.open?"points":"out of "+max}, ${head}`); all(".names span",el.meter).forEach((x,i)=>x.classList.toggle("on",i===r.index));
   $("b",el.mini).textContent=num(r.score); $("span",el.mini).textContent=head; el.mini.style.setProperty("--s",part);
   factors().forEach((f,i)=>{
     const row=$("#f"+i); if(!row) return; const a=r.add[i];
-    $("[data-add]",row).textContent=signed(a); $("[data-own]",row).textContent=f.extra?"points":MODEL.points?"points":`${num(r.x[i])}, ${grade(r.x[i])}`;
+    $("[data-add]",row).textContent=signed(a); $("[data-own]",row).textContent=f.extra?"points":MODEL.points?"points":f.free?"no limit":`${r.own?.[i]??num(r.x[i])}, ${grade(r.x[i])}`;
     $(".rod i",row).style.width=clamp(Math.abs(a||0)/most)*100+"%"; row.classList.toggle("minus",a<0); row.style.setProperty("--g",MODEL.points?0.8:clamp(0.35+0.65*(r.x[i]||0)));
-    const dl=$(".working dl",row); if(dl&&r.working) dl.innerHTML=r.working[i].map(([n,c,v])=>`<div><dt>${esc(n)} <code>${esc(c)}</code></dt><dd>${esc(v)}</dd></div>`).join("")+`<div class="end"><dt>Score of this factor</dt><dd>${num(r.x[i],4)}</dd></div>`+(r.counted&&Math.abs(r.counted[i]-r.x[i])>1e-9?`<div><dt>Stretched, as it counts</dt><dd>${num(r.counted[i],4)}</dd></div>`:"");
+    const dl=$(".working dl",row); if(dl&&r.working?.[i]) dl.innerHTML=r.working[i].map(([n,c,v])=>`<div><dt>${esc(n)} <code>${esc(c)}</code></dt><dd>${esc(v)}</dd></div>`).join("")+`<div class="end"><dt>Score of this factor</dt><dd>${r.ends?.[i]??num(r.x[i],4)}</dd></div>`+(r.counted&&Math.abs(r.counted[i]-r.x[i])>1e-9?`<div><dt>Stretched, as it counts</dt><dd>${num(r.counted[i],4)}</dd></div>`:"");
   });
-  all(".tags button").forEach((x,i)=>{ $("i",x).textContent=MODEL.points?signed(r.add[i]):num(r.x[i]); });
+  all(".tags button").forEach((x,i)=>{ $("i",x).textContent=MODEL.points?signed(r.add[i]):r.tag?.[i]??r.own?.[i]??num(r.x[i]); });
+  if(MODEL.idle) all("[data-key]").forEach(x=>x.closest(".field").classList.toggle("idle",MODEL.idle(+x.dataset.i,x.dataset.key)));
   all("[data-rule]").forEach((x,i)=>{ const p=MODEL.passed(i); x.setAttribute("aria-checked",p); $("em",x).textContent=p?"Passed":"Failed"; $(".lamp",x).innerHTML=p?icon.tick:icon.cross; });
-  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=($("[type=range]",x)?num(MODEL.risk(i),2)+", ":"")+(off?`takes ${off}% off`:"takes nothing off"); x.classList.toggle("cuts",off>0); });
+  all(".risk").forEach((x,i)=>{ const off=Math.round((1-MODEL.risk(i))*100); $("em",x).textContent=($("[type=range]",x)?num(MODEL.risk(i),2)+", ":"")+(off?`takes ${off}% off`:"takes nothing off"); x.classList.toggle("cuts",off>0); const note=$("[data-note]",x); if(note) note.textContent=MODEL.risks[i].note(MODEL.risk(i)); });
   el.sum.innerHTML=sum(r); ledger(r); if(MODEL.months) months();
   Scene.show({h:r.x,add:r.add,score:part,raw:Math.max(part,raw),dead:r.G===0});
   if(touched>=0&&touched<hills().length) Scene.pulse(touched);
@@ -2467,14 +3768,23 @@ const doing={
   close(){ MODEL.closeMonth(); rebuilt(); toast(`Month closed. The total is now ${MODEL.who.before}`); }
 };
 /* everything may have changed: a role can bring other inputs */
-let role=MODEL.who?.role;
+let role=MODEL.who?.role, part=MODEL.role?.id;
+const refill=()=>{ const open=all(".row.open").map(x=>+x.id.slice(1)); $("#p-factors").innerHTML=rows(); open.forEach(i=>{ $("#f"+i).classList.add("open"); $("#f"+i+" .head").setAttribute("aria-expanded",true); }); };
+/* another role: three other factors, other weights, another question */
+function recast(){
+  refill(); el.ask.textContent=el.ask.dataset.t=MODEL.ask; $("#role-text").innerHTML=MODEL.role.text; all(".tags button b").forEach((b,i)=>{ b.textContent=hills()[i].name; });
+  Scene.reshape(hills().map(f=>f.weight),hills().map((f,i)=>f.own?i:-1).filter(i=>i>=0));
+}
 function rebuilt(){
-  if(MODEL.who&&MODEL.who.role!==role){ role=MODEL.who.role; const open=all(".row.open").map(x=>+x.id.slice(1)); $("#p-factors").innerHTML=rows(); open.forEach(i=>{ $("#f"+i).classList.add("open"); $("#f"+i+" .head").setAttribute("aria-expanded",true); }); }
+  if(MODEL.role&&MODEL.role.id!==part){ part=MODEL.role.id; recast(); }
+  if(MODEL.who&&MODEL.who.role!==role){ role=MODEL.who.role; refill(); }
   before=null; fill(); paint(); Scene.sweep();
 }
 app.addEventListener("click",e=>{
   const x=e.target.closest("button"); if(!x) return; const d=x.dataset;
   if(x.classList.contains("head")) unfold(+x.closest(".row").id.slice(1));
+  else if(d.role){ MODEL.role.id=d.role; rebuilt(); toast(`Now scored ${MODEL.role.at}`); }
+  else if("all" in d){ const open=x.textContent==="Open all"; all(".row").forEach(q=>{ q.classList.toggle("open",open); $(".head",q).setAttribute("aria-expanded",open); }); x.textContent=open?"Close all":"Open all"; }
   else if(d.act) doing[d.act](); else if(d.pick) pick(+d.pick); else if(d.go){ show(d.go); if(innerWidth<=1020) bring($("#inputs")); }
   else if(d.rule){ MODEL.flip(+d.rule); paint(); if(!now.G) return; Scene.sweep(); }
   else if(d.risk){ MODEL.setRisk(+d.risk,+d.v); fill(); paint(); }
@@ -2495,7 +3805,7 @@ app.addEventListener("change",e=>{
   }
 });
 /* a field left empty shows again what the model holds */
-app.addEventListener("focusout",e=>{ const x=e.target; if(x.type==="number"&&x.dataset.key&&(x.value===""||x.closest(".row")&&MODEL.points)) x.value=MODEL.get(+x.dataset.i,x.dataset.key); });
+app.addEventListener("focusout",e=>{ const x=e.target; if(x.type==="number"&&x.dataset.key&&(x.value===""||MODEL.points||MODEL.idle)) x.value=MODEL.get(+x.dataset.i,x.dataset.key); });
 /* plus and minus: one step for a tap, more while you hold */
 let held=0; const let_go=()=>{ clearTimeout(held); held=0; };
 app.addEventListener("pointerdown",e=>{
@@ -2521,13 +3831,14 @@ const sight={score:true,panel:false}, bar=()=>el.mini.classList.toggle("on",!sig
 new IntersectionObserver(e=>{ sight.score=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px 0px"}).observe(el.score);
 new IntersectionObserver(e=>{ sight.panel=e[0].isIntersecting; bar(); },{rootMargin:"-70px 0px -30% 0px"}).observe($("#inputs"));
 /* slabs lower down swing up as they come into view */
-if(!Scene.still){ const io=new IntersectionObserver(list=>list.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -6% 0px"}); all("#how .foil:not(.tile), #ideas .foil, #how .sum").forEach((x,i)=>{ x.classList.add("wait"); x.style.setProperty("--d",(x.closest(".ideas")?i%4*70:0)+"ms"); io.observe(x); }); }
+if(!Scene.still){ const io=new IntersectionObserver(list=>list.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{rootMargin:"0px 0px -6% 0px"}); all("#how .foil:not(.tile), #ideas .foil, #versions .foil, #how .sum").forEach((x,i)=>{ x.classList.add("wait"); x.style.setProperty("--d",(x.closest(".ideas")?i%4*70:0)+"ms"); io.observe(x); }); }
 
+if(MODEL.role) $("#role-text").innerHTML=MODEL.role.text;
 fill();
 Scene.shape(hills().map(f=>f.weight??1),MODEL.stops.map(s=>s/max),all(".tags button"));
 Scene.start({host:$("#scene"),crown:$("#crown"),onPick:pick});
 paint(-1,true);
-if(innerWidth>1020) unfold(0,true); choose(-1);
+if(innerWidth>1020) unfold(MODEL.role?12:0,true); choose(-1);
 }
 
 App.link=([id])=>"#"+id;
