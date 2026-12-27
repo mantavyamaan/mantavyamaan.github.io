@@ -143,50 +143,58 @@ void main() {
    height, dark and polished, with its level curves drawn on it. One of its
    zeros, a well in the surface, follows the cursor. */
 const LAND = `
-uniform float uTime, uRise; uniform vec2 uZ; uniform vec3 uDrop; uniform vec4 uTurn;
+uniform float uTime, uRise; uniform vec2 uZ, uPlace[8]; uniform vec3 uDrop; uniform vec4 uTurn;
 vec2 orbit(vec2 w) { w -= uTurn.zw; return vec2(uTurn.x * w.x - uTurn.y * w.y, uTurn.y * w.x + uTurn.x * w.y) + uTurn.zw; }
-const vec2 HOME[6] = vec2[6](vec2(0.), vec2(1.3, 1.15), vec2(2.7, .2), vec2(-1.05, 1.25), vec2(.3, 3.2), vec2(-3.1, 1.9));
-/* log f, and its derivative */
+/* f has zeros (even places) and poles (odd ones). This gives log f and its
+   derivative. All the zeros and poles are multiplied together first, so that it
+   takes one logarithm and one angle, however many there are. */
 void field(vec2 w, out float mod_, out float arg, out vec2 g) {
-  mod_ = 0.; arg = 0.; g = vec2(0.);
-  for (int i = 0; i < 6; i++) {
-    float f = float(i), sgn = i % 2 == 0 ? 1. : -1., t = uTime * (i % 3 == 0 ? .05 : -.036);
-    vec2 z = i == 0 ? uZ : HOME[i] + .16 * vec2(cos(f * 2. + t * 5.), sin(f * 2. + t * 5.));
-    vec2 d = w - z; float r = dot(d, d) + .009;
-    mod_ += sgn * .5 * log(r); arg += sgn * atan(d.y, d.x); g += sgn * vec2(d.x, -d.y) / r;
+  float up = 1., down = 1.; vec2 c = vec2(1., 0.); g = vec2(0.);
+  for (int i = 0; i < 8; i += 2) {
+    vec2 a = w - uPlace[i], b = w - uPlace[i + 1]; float ra = dot(a, a) + .009, rb = dot(b, b) + .009;
+    up *= ra; down *= rb; g += vec2(a.x, -a.y) / ra - vec2(b.x, -b.y) / rb;
+    vec2 q = vec2(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y); c = vec2(c.x * q.x - c.y * q.y, c.x * q.y + c.y * q.x);
   }
+  mod_ = .5 * log(up / down); arg = atan(c.y, c.x);
 }
 float lift(float m) { return 1.5 * m / (1. + .42 * abs(m)); }
-float ripple(vec2 w) {
-  float d = length(w - uZ), e = length(w - uDrop.xy), age = uDrop.z;
-  return .035 * sin(d * 15. - uTime * 3.4) * exp(-d * 1.7) + .16 * sin(e * 11. - age * 9.) * exp(-abs(e - age * .85) * 3.2 - age * 1.1);
+/* two sets of ripples, one round the cursor and one from a click: height, then slope */
+vec3 ripple(vec2 w) {
+  vec2 a = w - uZ, b = w - uDrop.xy; float d = length(a) + 1e-5, e = length(b) + 1e-5, age = uDrop.z;
+  float p = d * 15. - uTime * 3.4, k = .035 * exp(-d * 1.7), s = sin(p);
+  vec3 r = vec3(k * s, a / d * k * (15. * cos(p) - 1.7 * s));
+  if (age < 8.) { float o = e - age * .85, q = e * 11. - age * 9., j = .16 * exp(-abs(o) * 3.2 - age * 1.1), z = sin(q); r += vec3(j * z, b / e * j * (11. * cos(q) - 3.2 * sign(o) * z)); }
+  return r;
 }
 `;
 const LAND_VS = COMMON + LAND + `
-in vec2 uv; uniform vec2 uRes, uC; uniform float uF; uniform vec3 uCam; out vec3 vP; out float vD;
+in vec2 uv; uniform vec2 uRes, uC, uBank; uniform float uF; uniform vec3 uCam; out vec3 vP; out float vD;
 void main() {
   float d = .7 + 15. * uv.y * uv.y * (.35 + .65 * uv.y), z = uCam.y - d, x = (uv.x * 2. - 1.) * (1.2 + 1.45 * d), m, a; vec2 g;
   vec2 w = orbit(vec2(x, -z) * .5); field(w, m, a, g);
-  float h = (lift(m) + ripple(w)) * smoothstep(15., 10., d) * uRise;
+  float h = (lift(m) + ripple(w).x) * smoothstep(15., 10., d) * uRise;
   vec3 p = vec3(x, h - uCam.x, z - uCam.y); float c = cos(uCam.z), s = sin(uCam.z);
-  p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c);
+  p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); p.xy = vec2(p.x * uBank.x - p.y * uBank.y, p.x * uBank.y + p.y * uBank.x);
   vP = vec3(x, h, z); vD = -p.z;
   gl_Position = vec4((uC.x * 2. / uRes.x - 1.) * vD + 2. * uF * p.x / uRes.x, (1. - uC.y * 2. / uRes.y) * vD + 2. * uF * p.y / uRes.y, 1.05 * vD - .8, vD);
 }`;
 const LAND_FS = COMMON + LAND + `
 float rule(float x, float w) { return (1. - smoothstep(.5, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.42, .1, w); }
-in vec3 vP; in float vD; uniform float uAlpha, uDpr, uH, uBase; uniform vec4 uEdge; uniform vec3 uCam; uniform vec4 uText; uniform vec2 uRush; out vec4 o;
+in vec3 vP; in float vD; uniform float uAlpha, uDpr, uH, uBase; uniform vec4 uEdge; uniform vec3 uCam; uniform vec4 uText; uniform vec2 uRush, uSeam; out vec4 o;
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y) / uDpr, w = orbit(vec2(vP.x, -vP.z) * .5), g; float m, a;
+  vec2 dx = dFdx(w), dy = dFdy(w), e = max(abs(px - uText.xy) - uText.zw, 0.);
+  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + uEdge.y, px.y) * smoothstep(uEdge.z, uEdge.z - uEdge.w, px.y);
+  vec3 floor_ = vec3(.0118, .0118, .0196) * uBase;
+  if (fade * uAlpha < .001) { o = vec4(floor_, 1.); return; }
   field(w, m, a, g);
-  vec2 dx = dFdx(w), dy = dFdy(w);
   /* f is conformal, so g gives the exact spacing of both sets of curves */
   vec2 lx = vec2(g.x * dx.x - g.y * dx.y, g.x * dx.y + g.y * dx.x), ly = vec2(g.x * dy.x - g.y * dy.y, g.x * dy.y + g.y * dy.x);
   float k = 32. / 6.2832, dm = length(vec2(lx.x, ly.x)) * k, da = length(vec2(lx.y, ly.y)) * k, A = a * k, M = m * k;
   /* bold lines, and a finer set between them where there is room */
   float la = rule(A, da) + .38 * rule(A * 3., da * 3.), lm = rule(M, dm) + .38 * rule(M * 3., dm * 3.);
-  float q = 1. + .42 * abs(m), slope = 1.5 / (q * q), rp = (ripple(w + vec2(.01, 0.)) - ripple(w)) / .01, rq = (ripple(w + vec2(0., .01)) - ripple(w)) / .01;
-  vec2 up = vec2(slope * g.x + rp, slope * -g.y + rq); up = vec2(uTurn.x * up.x + uTurn.y * up.y, uTurn.x * up.y - uTurn.y * up.x) * uRise;
+  float q = 1. + .42 * abs(m), slope = 1.5 / (q * q);
+  vec2 up = slope * vec2(g.x, -g.y) + ripple(w).yz; up = vec2(uTurn.x * up.x + uTurn.y * up.y, uTurn.x * up.y - uTurn.y * up.x) * uRise;
   vec3 n = normalize(vec3(-up.x * .5, 1., up.y * .5));
   vec3 v = normalize(vec3(0., uCam.x, uCam.y) - vP), r = reflect(-v, n);
   float fres = .08 + .92 * pow(1. - max(dot(n, v), 0.), 4.);
@@ -194,10 +202,35 @@ void main() {
   float metal = tilt * (.42 * max(dot(n, normalize(vec3(-.75, .3, .5))), 0.) + .3 * pow(max(dot(r, normalize(vec3(.6, .5, -.4))), 0.), 8.)) + .1 * fres * tilt;
   float pulse = pow(.5 + .5 * sin(m * 4.5 - uRush.x), 6.) * (1. + .9 * uRush.y);
   float light = metal + la * (.34 + .8 * pulse) + lm * (.24 + .55 * pulse);
-  vec2 e = max(abs(px - uText.xy) - uText.zw, 0.);
-  float fade = smoothstep(13.5, 4.5, vD) * smoothstep(.75, 1.7, vD) * mix(.1, 1., smoothstep(0., 260., length(e))) * smoothstep(uEdge.x, uEdge.x + uEdge.y, px.y) * smoothstep(uEdge.z, uEdge.z - uEdge.w, px.y);
-  o = vec4(INK * light * fade * uAlpha + vec3(.0118, .0118, .0196) * uBase, 1.);
+  /* where one section hands over to the next, a band of light crosses the land with the edge between them */
+  float band = (px.y - uSeam.x) / 95.; light *= 1. + uSeam.y * exp(-band * band);
+  o = vec4(INK * light * fade * uAlpha + floor_, 1.);
 }`;
+
+/* Grains of light that hang in the air over the land. You fly past them as the
+   page scrolls: slowly they drift by like dust, and in a fast scroll each one
+   draws out into a thin silver line, as it would in a long exposure. */
+const AIR_VS = COMMON + `
+in vec4 a; uniform float uFly, uLong, uF, uAlpha; uniform vec2 uRes, uC, uBank; uniform vec3 uCam; out vec2 vQ; out float vL;
+const float DEEP = 15.;
+vec3 see(vec3 p) { p.y -= uCam.x; float c = cos(uCam.z), s = sin(uCam.z); p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); p.xy = vec2(p.x * uBank.x - p.y * uBank.y, p.x * uBank.y + p.y * uBank.x); return p; }
+void main() {
+  int k = gl_VertexID % 6; vec2 q = vec2(k == 1 || k == 2 || k == 4 ? 1. : 0., k == 2 || k == 4 || k == 5 ? 1. : -1.);
+  float z = fract(a.z - uFly / DEEP) * DEEP + .4, span = uLong * (.55 + .9 * a.w); vec3 p = vec3((a.x * 2. - 1.) * 9., .1 + 3.3 * a.y * a.y, -z);
+  vec3 A = see(p), B = see(p - vec3(0., 0., abs(span) + .001)); A.z = min(A.z, -.25); B.z = min(B.z, -.3);
+  vec2 na = uC + vec2(A.x, -A.y) * uF / -A.z, nb = uC + vec2(B.x, -B.y) * uF / -B.z, d = nb - na; float l = length(d);
+  vec2 dir = l > .4 ? d / l : vec2(0., 1.), side = vec2(-dir.y, dir.x);
+  float wide = clamp(3.4 / z, .55, 1.5);
+  vec2 at = mix(na - dir * wide, nb + dir * wide, q.x) + side * q.y * wide;
+  vQ = vec2(span < 0. ? 1. - q.x : q.x, q.y); 
+  float tone = smoothstep(DEEP, DEEP * .55, z) * smoothstep(.5, 1.6, z) * (.25 + .75 * a.w * a.w) / (1. + l * .011);
+  vL = tone * uAlpha * (l > wide * 3. ? 1. : .9);
+  gl_Position = vec4(at / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+  if (vL < .004) gl_Position = vec4(2., 2., 0., 1.);
+}`;
+const AIR_FS = COMMON + `
+in vec2 vQ; in float vL; out vec4 o;
+void main() { float x = 1. - vQ.y * vQ.y, y = vQ.x; o = vec4(INK * vL * x * smoothstep(0., .12, y) * (1. - .85 * y) * 1.25, 0.); }`;
 
 /* the same forms again, solid: polished metal with their grid engraved */
 const METAL_VS = COMMON + `
@@ -226,7 +259,7 @@ void main() {
 
 /* ─── SETUP ────────────────────────────────────────────────── */
 const root = document.documentElement, canvas = document.getElementById("field");
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = Flow.still;
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
 if (!gl) { root.classList.add("no-gl"); dispatchEvent(new Event("scene")); return; }
 
@@ -234,8 +267,8 @@ if (!gl) { root.classList.add("no-gl"); dispatchEvent(new Event("scene")); retur
    nothing in the scene has to follow the page: each form holds one place on the
    screen while the text slides over it. It also draws at a steady 30 frames a
    second, and rests while the router's terrain fills the screen. */
-const lite = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
-const COUNT = lite ? 15000 : 80000, GRID = lite ? 120 : 180;
+const lite = Flow.lite;
+const COUNT = lite ? 15000 : 80000, GRID = lite ? 120 : 180, AIR = lite ? 260 : 950;
 const full = new URLSearchParams(location.search).has("full");
 const LEVELS = [[1.5, 30, 1], [1.25, 30, 0.6], [1.25, 20, 0.35]];   /* phones: resolution, frames a second, share of the points */
 let level = 0, detail = 1, cap = lite ? LEVELS[0][0] : 2, W = 0, H = 0, dpr = 1;
@@ -355,23 +388,42 @@ const place = s => {
   const r = s.slot.getBoundingClientRect(); let top = r.top;
   /* on a phone: where the slot stands when its section reaches the top of the screen */
   if (lite) top = s.form === "face" ? r.top - s.el.getBoundingClientRect().top : (s.form === "belief" ? 0.56 : 0.47) * H - r.height / 2;
-  const k = (s.form === "face" ? r.width : Math.min(r.width, r.height * 1.25)) / 2 * FIT[s.form];
-  return { x: r.left + r.width / 2 + k * (SHIFT[s.form] || 0), y: top + r.height / 2, k, top, height: r.height };
+  let k = (s.form === "face" ? r.width : Math.min(r.width, r.height * 1.25)) / 2 * FIT[s.form];
+  const y = top + r.height / 2;
+  /* they arrive from far away over the land, stand still in the middle of the screen, and grow a little as you pass */
+  if (!lite && !still && s.form !== "face") { const c = y / H; k *= (1 - 0.52 * ease(clamp((c - 0.62) / 0.62))) * (1 + 0.3 * ease(clamp((0.3 - c) / 0.6))); }
+  return { x: r.left + r.width / 2 + k * (SHIFT[s.form] || 0), y, k, top, height: r.height };
 };
 
 /* ─── HOW FAST THE PAGE MOVES ──────────────────────────────────
-   rush is 0 while you read and 1 in a fast scroll. It rises at once and falls
-   slowly. The shapes swing with it and settle, the dust trails behind, and the
-   lights in the landscape race, so a fast scroll has a look of its own. */
-let pageY = scrollY, speed = 0, rush = 0, swing = 0, swung = 0, pull = 0, flow = 0;
+   Flow (flow.js) says how fast. The shapes swing with it and settle, the dust
+   trails behind, and the lights in the landscape race, so a fast scroll has a
+   look of its own. */
+let rush = 0, swing = 0, pull = 0, flow = 0, pageY = scrollY, seams = [];
 function pace(dt) {
-  const y = scrollY, v = clamp((y - pageY) / Math.max(dt, 0.004), -9000, 9000); pageY = y;
-  speed += (v - speed) * Math.min(1, dt * 20);
-  const want = ease(clamp((Math.abs(speed) - 700) / 1300)); rush = want > rush ? want : rush + (want - rush) * (1 - Math.exp(-dt / 0.35));
-  for (let i = 0; i < 2; i++) { swung += (speed * 0.0062 - 58 * swing - 9 * swung) * dt / 2; swing += swung * dt / 2; }
-  pull += (clamp(speed * 0.035, -190, 190) - pull) * (1 - Math.exp(-dt / 0.14));
+  pageY = Flow.y; rush = Flow.rush; swing = Flow.lean * 0.62;
+  pull += (clamp(Flow.speed * 0.035, -190, 190) - pull) * (1 - Math.exp(-dt / 0.14));
   flow += dt * (1.2 + 6 * rush);
 }
+/* ─── WHERE THE PEAKS AND WELLS STAND ──────────────────────────
+   One well stays with the cursor. At the two ends of the page the others stand
+   still, round the portrait. In between you fly over them as the page scrolls:
+   they come up in pairs, a peak and a well, out of the far distance, open as
+   they come nearer, and close again behind you. A closed pair cancels out
+   exactly, so nothing ever pops into view. */
+const HOME = [[1.3, 1.15], [2.7, 0.2], [-1.05, 1.25], [0.3, 3.2], [-3.1, 1.9]], spots = new Float32Array(16);
+const PAIRS = [[2.05, 0.4, -0.75, 0.35, 0.8, -0.4], [-0.55, 3.2, -0.75, -0.45, 0.85, 0.75], [-2.4, 6.2, -0.7, 0.4, 0.75, -0.7]], REPEAT = 8.8, BEHIND = -2.7;
+function stand(at, travel, time) {
+  const put = (i, x, y) => { spots[i * 2] = x; spots[i * 2 + 1] = y; }, wander = i => { const a = i * 2 + time * (i % 3 ? -0.036 : 0.05) * 5; return [0.16 * Math.cos(a), 0.16 * Math.sin(a)]; };
+  put(0, at[0], at[1]);
+  if (travel === null) { HOME.forEach(([x, y], k) => { const w = wander(k + 1); put(k + 1, x + w[0], y + w[1]); }); put(6, 3.4, 4.4); put(7, 3.4, 4.4); return; }
+  PAIRS.forEach(([x, y, px, py, zx, zy], k) => {
+    const c = ((y - travel - BEHIND) % REPEAT + REPEAT) % REPEAT + BEHIND, open = ease(clamp((6.1 - c) / 1.6)) * ease(clamp((c - BEHIND) / 0.8)), w = wander(k * 2 + 1), v = wander(k * 2 + 2);
+    put(k * 2 + 1, x + (px + w[0]) * open, c + (py + w[1]) * open); put(k * 2 + 2, x + (zx + v[0]) * open, c + (zy + v[1]) * open);
+  });
+  put(7, 3.3, 5.6);
+}
+
 /* How much of a form is metal, 0 to 1. It sets while it comes onto the screen
    and turns back into dust only as it leaves. In a fast scroll it stays metal
    for as long as any of it shows, so there is always something whole to see. */
@@ -424,7 +476,7 @@ let clock = 0, off = false, ending = new AbortController();
 async function start() {
   const life = { signal: ending.signal };
   const [photo, map] = await Promise.all([bitmap("me.webp"), bitmap("me-depth.webp")]);
-  const point = program(POINT_VS, POINT_FS), face = program(FACE_VS, FACE_FS), land = program(LAND_VS, LAND_FS), metal = program(METAL_VS, METAL_FS);
+  const point = program(POINT_VS, POINT_FS), face = program(FACE_VS, FACE_FS), land = program(LAND_VS, LAND_FS), metal = program(METAL_VS, METAL_FS), air = program(AIR_VS, AIR_FS);
   texture(photo, 0); texture(map, 1); heights(map);
 
   const seeds = new Float32Array(COUNT * 4).map(Math.random);
@@ -439,6 +491,10 @@ async function start() {
   const gridBuf = buffer(grid), triBuf = buffer(tri, gl.ELEMENT_ARRAY_BUFFER);
   const attr = (i, buf, size) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0); };
 
+  /* six corners for every grain of light in the air */
+  const grains = new Float32Array(AIR * 24); for (let i = 0; i < AIR; i++) { const g = [Math.random(), Math.random(), Math.random(), Math.random()]; for (let k = 0; k < 6; k++) grains.set(g, (i * 6 + k) * 4); }
+  const airBuf = buffer(grains);
+
   const only = i => { for (let k = 0; k < 4; k++) if (k !== i) gl.disableVertexAttribArray(k); };
 
   function size() {
@@ -446,6 +502,12 @@ async function start() {
     const h = canvas.clientHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(h * dpr);
     size.h = h; dirty = true;
   }
+  /* the first time a shape is drawn the graphics card has to get ready for it, so that is done ahead, with nothing showing */
+  let warm = null;
+  const ready_ = m => {
+    const u = metal.u; gl.useProgram(metal.p); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); only(-1); attr(0, m.pos, 3); attr(1, m.nor, 3); attr(3, m.uv, 2);
+    gl.uniform1f(u.uSolid, -1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.tri); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+  };
   let dirty = true, born = 0, last = 0, slow = 0, frames = 0, moved = 0, circle = null, melt = 0;
   /* a phone's address bar opens and closes as you scroll; only a new width is a new size */
   addEventListener("resize", () => { if (!lite || canvas.clientWidth !== W) size(); }, life);
@@ -472,7 +534,10 @@ async function start() {
        and in between the camera circles it as you scroll */
     const ends = stages.filter(s => s.form === "face").map(s => ({ s, b: s.el.getBoundingClientRect() }));
     const first = ends[0].b.bottom, final = ends[ends.length - 1].b.top; let base = 1;
-    const ground = (c, F, cy, cam, orbit, alpha, edge, text) => {
+    const ground = (c, F, cy, cam, orbit, alpha, edge, text, travel = null, bank = 0, seam = [0, 0]) => {
+      /* only the band of the screen where this piece of land shows */
+      const from = Math.max(0, edge[0]), till = Math.min(Hc, edge[2]); if (till - from < 1) return;
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor((Hc - till) * dpr), canvas.width, Math.ceil((till - from) * dpr) + 1);
       /* where the cursor's ray meets the ground */
       const C = Math.cos(cam[2]), S = Math.sin(cam[2]), rx = (ptr.x - c) / F, ry = -(ptr.y - cy) / F, up = ry * C - S, fwd = ry * S + C;
       const far = up < -0.2 ? Math.min(cam[0] / -up, 6) : 6;
@@ -480,26 +545,41 @@ async function start() {
       const flat = [zx + (rx * far * 0.5 - zx) * ptr.on, zy + ((fwd * far - cam[1]) * 0.5 - zy) * ptr.on];
       const co = Math.cos(orbit), si = Math.sin(orbit), dx = flat[0], dy = flat[1] - 1, at = [co * dx - si * dy, si * dx + co * dy + 1];
       if (drop.now) { drop.w = at; drop.t = time; drop.now = false; }
-      const w = drop.w || [0, 0];
+      const w = drop.w || [0, 0]; stand(at, travel, time);
       gl.enable(gl.DEPTH_TEST); gl.useProgram(land.p); const u = land.u;
       if (base) gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); }
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uAlpha, alpha * (show < 1 ? part(0, 0.5) : 1)); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, canvas.height); gl.uniform1f(u.uF, F); gl.uniform1f(u.uBase, base);
-      gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, c - px * 14, cy); gl.uniform2f(u.uZ, at[0], at[1]); gl.uniform4f(u.uEdge, ...edge); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
+      gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, c - px * 14, cy); gl.uniform2f(u.uZ, at[0], at[1]); gl.uniform2fv(u["uPlace[0]"] || u.uPlace, spots); gl.uniform4f(u.uEdge, ...edge); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]); gl.uniform2f(u.uBank, Math.cos(bank), Math.sin(bank)); gl.uniform2f(u.uSeam, seam[0], seam[1]);
       gl.uniform4f(u.uTurn, co, si, 0, 1); gl.uniform3f(u.uDrop, w[0], w[1], drop.w ? Math.min(time - drop.t, 9) : 9); gl.uniform4f(u.uText, ...text); gl.uniform2f(u.uRush, flow, rush); gl.uniform1f(u.uRise, rise);
       only(3); attr(3, gridBuf, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
-      gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); base = 0;
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); base = 0;
     };
+    /* the flight. The page is the throttle: scroll, and you move forward over the land. The path weaves a
+       little, dips toward the ground where one section hands over to the next, and banks as you speed up */
+    let down = -ends[0].b.top / H;
+    down = circle = circle === null || still ? down : circle + (down - circle) * (1 - Math.exp(-dt / (lite ? 0.26 : 0.12)));   /* it glides after the page */
+    const travel = down * 0.85; let dip = 0, seam = 0, line = -999;
+    for (const y of seams) { const at = (y - down * H) / H, near = Math.exp(-(((at - 0.5) / 0.34) ** 2)); dip = Math.max(dip, near); const now_ = y - pageY; if (now_ > -120 && now_ < H + 120) { seam = near; line = now_; } }
+    const bank = (Flow.lean * 0.035 + 0.05 * Math.cos(travel * 0.62) * Flow.move) * (lite ? 0.6 : 1), wide = 1 - 0.2 * rush;
+    const cam = [1.55 + 0.26 * Math.sin(travel * 0.8) - 0.46 * dip - py * 0.1, 4.3, 0.24 - 0.05 * dip + py * 0.015], F = H * 0.95 * wide, sky = H * 0.34;
     if (first < H + 60 && final > -240) {
-      let down = -ends[0].b.top / H;
-      down = circle = circle === null || still ? down : circle + (down - circle) * (1 - Math.exp(-dt / (lite ? 0.26 : 0.09)));   /* it glides after the page */
-      ground(W / 2, H * 0.95, H * 0.34, [1.55 + 0.3 * Math.sin(down * 0.7) - py * 0.1, 4.3, 0.24 + py * 0.015], down * 0.3 + time * 0.012,
-        W < 800 ? 0.5 : 0.58, [first - 260, 300, final + 300, 360], [-9999, 0, 1, 1]);
+      ground(W / 2, F, sky, cam, 0.24 * Math.sin(travel * 0.62) + 0.05 * Math.sin(time * 0.1), (W < 800 ? 0.5 : 0.58) * (1 + 0.25 * rush),
+        [first - 260, 300, final + 300, 360], [-9999, 0, 1, 1], travel, bank, [line, lite ? 0 : (0.7 + 0.9 * Flow.move) * seam]);
     }
     for (const { s, b } of ends) {
       if (b.bottom < 0 || b.top > H) continue;
       const c = place(s), t = s.text.getBoundingClientRect();
       ground(c.x, Math.min(b.height, H) * 0.95, c.top + c.height * 0.33, [1.3 - py * 0.12, 4.3, 0.2 + py * 0.015], 0,
         s.photo ? 1 : 0.8, [b.top - 80, 120, b.bottom, 320], [t.left + t.width / 2, t.top + t.height / 2, t.width * 0.42, t.height * 0.4]);
+    }
+
+    /* the grains of light you fly past. Their lines are as long as the distance flown in a twentieth of a second */
+    const glow = (0.3 + 0.7 * ease(clamp(Flow.move * 1.2))) * (still ? 0.6 : 1) * (show < 1 ? part(0.6, 1) : 1) * (ends[0].b.top > -4 ? 0.55 : 1);
+    if (glow > 0.02) {
+      gl.useProgram(air.p); const u = air.u; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); only(0); attr(0, airBuf, 4);
+      gl.uniform1f(u.uFly, travel * 2 + time * 0.05); gl.uniform1f(u.uLong, clamp(Flow.speed / H * 0.85 * 2 * 0.055, -1.5, 1.5)); gl.uniform1f(u.uF, F); gl.uniform1f(u.uAlpha, glow);
+      gl.uniform2f(u.uRes, W, Hc); gl.uniform2f(u.uC, W / 2 - px * 14, sky); gl.uniform2f(u.uBank, Math.cos(bank), Math.sin(bank)); gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, AIR * 6);
     }
 
     /* the photo; it breaks up from the shoulders to the hair as you scroll */
@@ -550,8 +630,7 @@ async function start() {
   }
 
   function loop(now) {
-    if (off) return;
-    requestAnimationFrame(loop);
+    if (life.signal.aborted) return;
     if (!born) {
       born = last = now; root.classList.add("gl"); root.classList.remove("no-gl");
       if (root.classList.contains("opening") && !still) show = 0;
@@ -562,9 +641,9 @@ async function start() {
     const dt = Math.min(now - last, 100); last = now; dirty = false; clock += dt / 1000;
     const k = 1 - Math.pow(0.002, dt / 1000);
     ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; ptr.on += ((ptr.seen ? 1 : 0) - ptr.on) * k;
-    if (arrived.length) { const m = arrived.shift(); ready++; if (!forms[m.name]) forms[m.name] = buffer(m.points); if (!solids[m.name]) solids[m.name] = load(m.solid); }
+    if (arrived.length) { const m = arrived.shift(); ready++; if (!forms[m.name]) forms[m.name] = buffer(m.points); if (!solids[m.name]) solids[m.name] = load(m.solid); warm = m.name; }
     if (show < 1) show = Math.min(1, show + Math.min(dt, 40) / 1000 / (root.classList.contains("opening") ? root.classList.contains("again") ? 0.95 : 1.9 : 0.35));
-    pace(dt / 1000); draw(now, dt / 1000);
+    pace(dt / 1000); draw(now, dt / 1000); if (warm) { ready_(solids[warm]); warm = null; }
     /* on slower machines, draw fewer points at a lower resolution, but never switch in the middle of a scroll */
     if (full || still || lite) return;
     slow += dt; frames++;
@@ -583,7 +662,10 @@ async function start() {
     const ms = slow / frames; slow = frames = 0;
     if (ms > 24 && level < LEVELS.length - 1) { [cap, , detail] = LEVELS[++level]; size(); }
   }
-  requestAnimationFrame(loop);
+  /* where each section begins, down the page */
+  const mark_ = () => { seams = [...document.querySelectorAll("main > section")].map(e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }); };
+  mark_(); new ResizeObserver(mark_).observe(document.querySelector("main"));
+  Flow.each(loop, true);
 
   /* The other forms are worked out beside the page, and handed to the graphics
      card one a frame. Where a page may not have a helper, they are built here,

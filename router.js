@@ -12,7 +12,7 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = Flow.still;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
 
 /* ─── THE MATH ─────────────────────────────────────────────── */
@@ -374,7 +374,6 @@ addEventListener("scroll", () => { const t = performance.now(), y = scrollY, gap
 const flung = () => speed > 1600 && performance.now() - moved < 120;
 function tick(t) {
   if (!visible) { last = 0; return; }
-  requestAnimationFrame(tick);
   if (document.hidden || (lite && settled && !from && clock - began > RAIN + FALL + LENGTH + 0.6 && last && t - last < 28)) return;
   if (close && !started && !flung()) { started = true; run(true); }
   const dt = last ? Math.min((t - last) / 1000, 0.1) : 0.016; last = t; clock += dt;
@@ -396,7 +395,7 @@ function tick(t) {
 }
 function wake(on) {
   if (on === visible) return; visible = on;
-  if (on) { if (flung()) now.lift = 1; requestAnimationFrame(tick); }
+  if (on && flung()) now.lift = 1;
 }
 function fit() { frame(); view.size(cap); shape(); if (still) { now.lift = 1; now.n = want.n; now.alive = [...want.alive]; now.glow = [...want.glow]; shape(); cam.yaw = 0.12; cam.pitch = cam.base; } view.draw(clock - began); label(); }
 
@@ -420,6 +419,7 @@ addEventListener("pointermove", e => { if (!from) return; const x = e.clientX - 
 ["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { from = null; held = 0; }, { passive: true }));
 
 if (!still) {
+  Flow.each(tick);
   new IntersectionObserver(es => wake(es[es.length - 1].isIntersecting), { rootMargin: "30% 0px" }).observe(canvas);
   /* the first run starts when the terrain is properly in view */
   const first = new IntersectionObserver(es => { close = es[es.length - 1].isIntersecting; }, { threshold: 0.45 });

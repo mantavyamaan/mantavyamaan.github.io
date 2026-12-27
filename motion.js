@@ -1,13 +1,11 @@
-/* What moves with the page: headings cut from metal, slabs that swing up as you
-   reach them, light that travels along the edges, and four small 3D figures in
-   Skills. No libraries. */
+/* What moves with the page: headings cut from metal, slabs that rise off the land
+   as you reach them and pass over you as you leave, light that travels along the
+   headings, and four small 3D figures in Skills. No libraries. */
 (() => {
 "use strict";
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const { still, lite } = Flow;   /* lite: touch screens, the same moves with less depth and nothing tied to the scroll */
 const all = (q, el = document) => [...el.querySelectorAll(q)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-/* touch screens: the same moves with less depth, and nothing tied to the scroll */
-const lite = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
 let width = innerWidth;   /* a phone's address bar changes the height all the time; only a new width is a new layout */
 const resized = f => addEventListener("resize", () => { if (!lite || innerWidth !== width) f(); });
 
@@ -47,16 +45,16 @@ all(".how svg").forEach(svg => all("rect.d-box, rect.d-hot, g.d-box rect", svg).
 }));
 
 /* ─── ENTRANCES ────────────────────────────────────────────────
-   Every heading and slab waits just below the screen and makes its entrance by
-   the clock, never by the scroll, so it always finishes, wherever you stop.
-   Scroll slowly and it swings all the way up in front of you. Scroll fast and it
-   starts early, before it reaches the screen, with a shorter swing, so what
-   flies past is whole and readable, and settles as you land.
-   Scroll back up, and what lies far below gets ready to do it again. */
+   Every heading waits just below the screen and makes its entrance by the clock,
+   so it always finishes, wherever you stop. Scroll slowly and its letters swing up
+   one after another in front of you. Scroll fast and it starts early, before it
+   reaches the screen, so what flies past is whole and readable.
+   Scroll back up, and what lies far below gets ready to do it again.
+   On touch screens the slabs do the same; on a computer they ride the scroll. */
 const FAST = 1600;   /* px a second; one turn of a mouse wheel stays below it */
 const waits = still ? [] : [
   ...headings.map(el => ({ el, kind: "metal" })),
-  ...all(".arena, .wall, .card, .steps li, .skills > div, .study dl div" + (lite ? ", .job" : "")).map(el => ({ el, kind: "slab" })),
+  ...(lite ? all(".arena, .wall, .card, .steps li, .skills > div, .study dl div, .job") : []).map(el => ({ el, kind: "slab" })),
   ...all(".lit:not(.lead)").map(el => ({ el, kind: "lit" }))
 ];
 const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick", "now") : p.el.dataset.in = "wait"; };
@@ -68,7 +66,7 @@ const enter = (p, how) => {
 };
 addEventListener("animationend", e => { const d = e.target.dataset; if (d && (d.in === "slow" || d.in === "fast") && /^(rise|lit)$/.test(e.animationName)) delete d.in; });
 const place = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };   /* where it lies, whatever it is doing */
-const measure = () => { waits.forEach(p => { p.top = place(p.el); p.tall = p.el.offsetHeight; }); };
+const measure = () => { for (const p of [...waits, ...slabs, ...glow, ...figures]) { p.top = place(p.el); p.tall = p.el.offsetHeight; p.wide = p.el.offsetWidth; } };
 
 /* ─── THE OPENING ──────────────────────────────────────────────
    The scene starts it (field.js), or a clock does if the scene is late. The name
@@ -100,20 +98,64 @@ function direct() {
   }
 }
 
+/* ─── SLABS THAT RIDE THE SCROLL (computers) ───────────────────
+   Every slab follows the same path as the land you fly over: it comes up lying
+   back, a little below and behind its place, stands up straight in the middle of
+   the screen, and tips over you as it leaves. How far it leans depends on how much
+   the page is moving, so when you stop, everything is flat and easy to read.
+   The pose comes from the position alone: it is the same at any speed, and the same
+   on the way back up. The job boxes stay out of it, because their stack is straight. */
+const slabs = lite || still ? [] : all(".arena, .wall, .model, .card, .steps li, .skills > div, .study dl div").map(el => ({ el, tips: el.classList.contains("tilt"), x: 0, y: 0, z: 0, X: 0, Y: 0, Z: 0 }));
+const intro = lite || still ? null : document.querySelector(".hero .intro"); let sunk = false;
+function ride(dt) {
+  const y = Flow.y, H = innerHeight, how = Flow.move * (1 - 0.6 * Flow.rush), lean = Flow.lean * 5 * (1 - 0.6 * Flow.rush), k = 1 - Math.exp(-dt / 0.13);
+  for (const p of slabs) {
+    const from = p.top - y, till = from + p.tall, near = p.tall > 0 && till > -0.7 * H && from < 1.7 * H;
+    /* a slab gets a layer of its own before it is needed, so that moving it costs nothing */
+    if (near !== p.near) { p.near = near; p.el.style.willChange = near ? "transform" : ""; }
+    if (p.tips) { p.x += (p.X - p.x) * k; p.y += (p.Y - p.y) * k; p.z += (p.Z - p.z) * k; if (!p.Z && p.z < 0.01) p.x = p.y = p.z = 0; }
+    if (!near || (how < 0.004 && Math.abs(lean) < 0.01 && !p.z)) { if (p.moved) { p.moved = false; p.el.style.transform = ""; } continue; }
+    /* n: 1 as it comes in at the bottom, 0 in the middle, -1 as it goes out at the top */
+    const n = clamp(((from + till) / 2 - H * 0.5) / (H * 0.5 + p.tall / 2), -1, 1), m = n * Math.abs(n) * how, size = Math.min(1, 760 / p.tall);
+    const turn = (m * (n > 0 ? 30 : 17) + lean) * size + p.x, deep = (n > 0 ? -170 : -60) * m + p.z, drop = n > 0 ? 46 * m : 0;
+    p.moved = true; p.el.style.transform = `perspective(1400px) translate3d(0, ${drop.toFixed(2)}px, ${deep.toFixed(2)}px) rotateX(${turn.toFixed(3)}deg)${p.y ? ` rotateY(${p.y.toFixed(3)}deg)` : ""}`;
+  }
+  /* the first words sink back as you set off */
+  if (intro) {
+    const t = clamp(y / H); if (t > 0 && t < 1) { sunk = true; intro.style.transform = `perspective(1400px) translate3d(0, ${(y * 0.1).toFixed(2)}px, ${(-150 * t).toFixed(2)}px) rotateX(${(-7 * t).toFixed(3)}deg)`; intro.style.opacity = (1 - 0.75 * t * t).toFixed(3); }
+    else if (sunk) { sunk = false; intro.style.transform = intro.style.opacity = ""; }
+  }
+}
+/* a project card also leans toward the mouse */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) for (const p of slabs) if (p.tips) {
+  p.el.addEventListener("pointermove", e => { const r = p.el.getBoundingClientRect(); p.X = -((e.clientY - r.top) / r.height - 0.5) * 9; p.Y = ((e.clientX - r.left) / r.width - 0.5) * 11; p.Z = 14; }, { passive: true });
+  p.el.addEventListener("pointerleave", () => { p.X = p.Y = p.Z = 0; });
+}
+
 /* ─── LIGHT THAT FOLLOWS THE SCROLL ────────────────────────── */
 /* one streak runs along each heading. It glides after the page, so it is still
-   moving when you land */
-const glow = headings.map(el => ({ el, at: null }));
-function streaks() {
-  const H = innerHeight; let busy = false;
+   moving when you land. It is only set while it is on the letters */
+const glow = headings.map(el => ({ el, at: null, was: "" }));
+function streaks(dt) {
+  const H = innerHeight, k = 1 - Math.exp(-dt / 0.11);
   for (const g of glow) {
-    const r = g.el.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) { g.at = null; continue; }
-    const to = (1 - (r.top + r.height / 2) / H) * 1.5 * Math.max(r.width, 300) - 120, was = g.at;
-    g.at = was === null || still ? to - (still ? 0 : 160) : was + (to - was) * 0.14; if (Math.abs(to - g.at) > 1) busy = true;
-    g.el.style.setProperty("--sheen", g.at.toFixed(0) + "px");
+    const top = g.top - Flow.y; if (!g.wide || top + g.tall < -50 || top > H + 50) { g.at = null; continue; }
+    const to = clamp((1 - (top + g.tall / 2) / H) * 1.5 * Math.max(g.wide, 300) - 120, -250, g.wide + 40);
+    g.at = g.at === null || still ? to : g.at + (to - g.at) * k; const now = g.at.toFixed(0) + "px"; if (now !== g.was) { g.was = now; g.el.style.setProperty("--sheen", now); }
   }
-  return busy;
 }
+/* ─── LIGHT ON THE GLASS (mouse only) ──────────────────────── */
+/* the edges of the glass near the mouse light up */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const foils = all(".foil"); let x = 0, y = 0, fresh = false;
+  addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; fresh = true; }, { passive: true });
+  Flow.each(() => {
+    if (!fresh) return; fresh = false;
+    const seen = foils.map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => r.bottom > -300 && r.top < innerHeight + 300);
+    for (const [el, r] of seen) { el.style.setProperty("--mx", (x - r.left).toFixed(0) + "px"); el.style.setProperty("--my", (y - r.top).toFixed(0) + "px"); }
+  });
+}
+
 /* ─── THE STACK OF JOBS ────────────────────────────────────────
    The boxes slide over one another and stay straight. Each stops below the strip
    that holds the company, the role and the dates of the one before. They stack
@@ -139,20 +181,17 @@ function pin() {
   pile.style.marginBottom = ok ? Math.max(0, parseFloat(getComputedStyle(side).top) + side.offsetHeight - end) + "px" : "";
 }
 
-let asked = false, moved = false;
-const ask = () => { if (!asked) { asked = true; requestAnimationFrame(follow); } };
-function follow() {
-  asked = false; if (moved) { moved = false; direct(); }
-  if (!lite && streaks()) ask();
-}
-const relay = () => { pin(); measure(); moved = true; ask(); };
+/* touch screens act on each scroll; computers on every step of the clock, after the scene has read where things are */
+let asked = false;
+const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; direct(); }); } };
+let seenAt = -1; const relay = () => { pin(); measure(); if (lite) ask(); else seenAt = -1; };
+function follow(now, dt) { if (seenAt !== Flow.y) { seenAt = Flow.y; direct(); } streaks(dt); ride(dt); }
 cutting.then(() => {
   pin(); measure(); const y = scrollY + innerHeight;
   waits.forEach(p => { if (p.top >= y) wait(p); else if (p.kind === "metal") { if (p === hero && !named) p.waiting = true; else requestAnimationFrame(() => enter(p, "slow")); } });
   if (still) headings.forEach(h => h.classList.add("in"));
-  moved = true; ask();
-  addEventListener("scroll", () => { moved = true; ask(); }, { passive: true });
-  resized(relay); new ResizeObserver(relay).observe(document.querySelector("main"));
+  if (lite || still) { ask(); addEventListener("scroll", ask, { passive: true }); if (still) streaks(0); } else Flow.each(follow);
+  const grown = new ResizeObserver(relay); resized(relay); [document.querySelector("main"), ...all(".model")].forEach(e => grown.observe(e));
   /* whatever happens, nothing on the screen is left waiting */
   const net = new IntersectionObserver(es => es.forEach(e => { const p = waits.find(p => p.el === e.target); if (e.isIntersecting && p.waiting && (p !== hero || named)) enter(p, "slow"); }), { rootMargin: "0px 0px -36px 0px" });
   waits.forEach(p => net.observe(p.el));
@@ -180,7 +219,8 @@ all(".how svg").forEach(s => flows.observe(s));
 
 /* ─── FOUR SMALL FIGURES ───────────────────────────────────── */
 const seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647;
-const ink = (l, a = 1) => { const v = Math.round(clamp(l) * 255); return `rgba(${Math.round(v * 0.95)},${Math.round(v * 0.965)},${v},${clamp(a)})`; };
+const inks = new Map();   /* a few hundred greys, each written out once */
+const ink = (l, a = 1) => { const v = Math.round(clamp(l) * 255), o = Math.round(clamp(a) * 200), key = v * 256 + o; let c = inks.get(key); if (!c) inks.set(key, c = `rgba(${Math.round(v * 0.95)},${Math.round(v * 0.965)},${v},${o / 200})`); return c; };
 const FIGURES = {
   /* a layered network with signals running through it */
   net(rand) {
@@ -242,16 +282,19 @@ const FIGURES = {
 function ball(g, x, y, r, l) { r = Math.max(r, 0.5); const s = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r); s.addColorStop(0, ink(1)); s.addColorStop(0.35, ink(l * 0.75)); s.addColorStop(0.8, ink(l * 0.16)); s.addColorStop(1, ink(l * 0.4)); g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 
 const VIEW = { net: [0.5, 0.18, 1.18], bell: [0.6, 0.5, 1.05], bars: [0.62, 0.5, 1.1], code: [0, 0.1, 1.05] };
+const figures = []; let beat = 0;
 all("canvas[data-figure]").forEach((c, n) => {
-  const kind = c.dataset.figure, g = c.getContext("2d"), figure = FIGURES[kind](seeded(41 + n * 7)), [yaw0, pitch, zoom] = VIEW[kind]; let W = 0, H = 0, on = false, t0 = n * 3;
+  const kind = c.dataset.figure, g = c.getContext("2d"), figure = FIGURES[kind](seeded(41 + n * 7)), [yaw0, pitch, zoom] = VIEW[kind]; const me = { el: c, on: false, last: 0 }; let W = 0, H = 0, t0 = n * 3;
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); if (c.clientWidth === W && c.clientHeight === H) return; W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); paint(t0); };
   const paint = t => {
-    const r = c.getBoundingClientRect(), roll = (r.top + H / 2) / innerHeight - 0.5, yaw = (kind === "code" ? 0.55 * Math.sin(t * 0.6) : yaw0 + 0.22 * Math.sin(t * 0.35)) + roll * 0.9, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W / 3.1, H / 1.75) * zoom;
+    const roll = ((me.top === undefined ? place(c) : me.top) - Flow.y + H / 2) / innerHeight - 0.5, yaw = (kind === "code" ? 0.55 * Math.sin(t * 0.6) : yaw0 + 0.22 * Math.sin(t * 0.35)) + roll * 0.9, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W / 3.1, H / 1.75) * zoom;
     const P = (x, y, z) => { const x1 = x * cy + z * sy, z1 = z * cy - x * sy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = 4.4 / (4.4 - z2); return [W / 2 + x1 * k * S, H / 2 - y2 * k * S, z2, k * S / 90]; };
     g.clearRect(0, 0, W, H); figure(g, P, t, yaw);
   };
-  let last = 0; const loop = now => { if (!on) { last = 0; return; } requestAnimationFrame(loop); if (lite && last && now - last < 28) return; t0 += last ? Math.min(now - last, 100) / 1000 : 0; last = now; paint(t0); };
+  me.step = now => { t0 += me.last ? Math.min(now - me.last, 100) / 1000 : 0; me.last = now; paint(t0); }; figures.push(me);
   new ResizeObserver(size).observe(c); size();
-  if (!still) new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(loop); } else if (!v) on = false; }).observe(c);
+  if (!still) new IntersectionObserver(es => { me.on = es[es.length - 1].isIntersecting; if (!me.on) me.last = 0; }).observe(c);
 });
+/* while the page moves, the four take turns, two in each frame */
+Flow.each(now => { beat++; figures.forEach((f, i) => { if (f.on && !(lite ? now - f.last < 28 : Flow.move > 0.04 && (i + beat) % 2)) f.step(now); }); });
 })();

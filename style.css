@@ -83,17 +83,20 @@ main { overflow-x: clip; }
    light that runs along the whole line as the page scrolls */
 [data-metal].ready { background: none; perspective: 900px; }
 .w { display: inline-block; white-space: nowrap; }
-.l { display: inline-block; position: relative; transform-origin: 50% 90%; transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 26ms), opacity 0.5s calc(var(--i) * 26ms); }
+.l { display: inline-block; position: relative; transform-origin: 50% 90%; }
 .l::before, .l::after { content: attr(data-c); position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em; }
 .l::before { color: #202127; text-shadow: 0 0.01em 0 #565965, 0 0.022em 0 #43454f, 0 0.034em 0 #33353d, 0 0.046em 0 #26272e, 0 0.058em 0 #1b1c21, 0 0.07em 0 #121317, 0 0.16em 0.2em rgba(0, 0, 0, 0.85); }
 .l::after {
   background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.95) 49%, #fff 51%, transparent 62%) calc(var(--sheen, 0px) - var(--x, 0px)) 0 / 240px 100% no-repeat, var(--chrome);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.quick .l { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 7ms), opacity 0.12s; }
-.now :is(.l, .w) { transition: none !important; }
-.ready:not(.in) .l { transform: rotateX(-88deg) translateY(0.4em) scale(0.9); opacity: 0; transition: none; }
-.cutting .l { transform: none !important; transition: none; }
+/* a waiting heading is simply not drawn, so it costs nothing until its moment */
+.ready:not(.in) .l { opacity: 0; }
+.in .l { animation: swing 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 26ms) backwards, show 0.4s ease-out calc(var(--i) * 26ms) backwards; }
+.in.quick .l { animation-duration: 0.5s, 0.12s; animation-delay: calc(var(--i) * 7ms); }
+.now :is(.l, .w), .cutting :is(.l, .w) { animation: none !important; }
+@keyframes swing { from { transform: rotateX(-88deg) translateY(0.4em) scale(0.9); } }
+@keyframes show { from { opacity: 0; } }
 
 /* ─── NAV ──────────────────────────────────────────────────── */
 .nav { position: fixed; inset: 0 0 auto; z-index: 20; background: rgba(3, 3, 5, 0.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
@@ -264,10 +267,10 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .legend { margin-top: 38px; color: var(--muted); max-width: 62em; }
 .legend b { color: #fff; font-weight: 600; }
 .steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
-.steps li { counter-increment: s; padding: 24px 26px 28px; transition: transform 0.6s var(--glide); }
+.steps li { counter-increment: s; padding: 24px 26px 28px; transition: translate 0.6s var(--glide); }
 .steps li > b { display: flex; align-items: center; gap: 13px; font: 650 1.4rem var(--display); font-stretch: 118%; letter-spacing: -0.03em; }
 .steps li > b::before { content: counter(s); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; font-size: 1.02rem; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px var(--line-strong), 0 3px 0 #16171c; transition: color 0.3s, box-shadow 0.4s; }
-.steps li.on { transform: translateY(-8px); }
+.steps li.on { translate: 0 -8px; }
 .steps li.on > b::before, .steps li.done > b::before { background: linear-gradient(180deg, #fff, #cfd2dc); color: #000; box-shadow: 0 3px 0 #6b6e79; }
 .steps li.on > b::before { box-shadow: 0 0 34px 2px rgba(255, 255, 255, 0.75), 0 3px 0 #6b6e79; }
 .steps p { color: var(--muted); margin-top: 12px; font-size: 1.03rem; line-height: 1.55; }
@@ -279,7 +282,9 @@ h3 { font-size: 1.5rem; font-weight: 650; letter-spacing: -0.03em; }
 .gate.foot { align-items: start; margin-top: 32px; }
 .gate.foot .fine, .gate.foot .stack { margin-top: 0; }
 
-.tilt { transform-style: preserve-3d; transition: transform 0.5s var(--glide); }
+/* the screens stand a little in front of their slab, which shows as soon as the slab leans */
+.tilt { transform-style: preserve-3d; }
+.tilt .art { transform: translateZ(38px); }
 /* four consoles on a curved wall: the chosen one faces you, the rest stand at an angle */
 .suite { margin-top: clamp(100px, 11vw, 170px); }
 .suite header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 60px; align-items: end; }
@@ -413,13 +418,22 @@ footer nav a:hover { color: var(--white); }
 footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid var(--line); }
 
 /* ─── ENTRANCES ────────────────────────────────────────────────
-   motion.js says when. Everything runs by the clock, so nothing is ever left
-   half way, and every pose on the way can be read. */
+   motion.js says when. On a computer the slabs ride the scroll instead. */
 @supports (animation-timeline: scroll()) {
   .nav::after { animation: fill linear both; animation-timeline: scroll(); }
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
-/* slabs swing up into place, and the screens stand up out of them */
+@supports (animation-timeline: view()) {
+  /* where one section hands over to the next, the line between them opens from the middle as it comes up */
+  section + section::before { animation: part linear both; animation-timeline: view(); }
+  @keyframes part { from { transform: scaleX(0.04); } 48%, to { transform: scaleX(1); } }
+  @media (hover: hover) and (pointer: fine) and (min-width: 801px) {
+    /* a reflection crosses each project screen as it passes, the way a window catches the light */
+    .card .art::after, .pane .screen::after { content: ''; position: absolute; inset: -4% -70%; pointer-events: none; background: linear-gradient(112deg, transparent 43%, rgba(255, 255, 255, 0.17) 48.5%, rgba(255, 255, 255, 0.06) 52%, transparent 58%); animation: shine linear both; animation-timeline: view(); }
+    @keyframes shine { from { transform: translateX(-38%); } to { transform: translateX(38%); } }
+  }
+}
+/* touch screens: slabs swing up into place */
 :where(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { --low: 90px; --deep: -160px; --lean: 38deg; --rise: 0.95s; }
 .arena { --lean: 26deg; }
 [data-in] { transition: none !important; }
@@ -427,9 +441,6 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
 [data-in="wait"]:is(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { transform: perspective(1500px) translate3d(0, var(--low), var(--deep)) rotateX(var(--lean)); }
 :is([data-in="slow"], [data-in="fast"]):is(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { animation: rise var(--rise) var(--glide) backwards; }
 @keyframes rise { from { transform: perspective(1500px) translate3d(0, var(--low), var(--deep)) rotateX(var(--lean)); } to { transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg); } }
-.card[data-in="slow"] .art { animation: stand 0.83s var(--glide) 0.12s backwards; }
-.card[data-in="fast"] .art { animation: stand 0.62s var(--glide) backwards; --up: 20deg; --small: 0.95; }
-@keyframes stand { from { transform: perspective(1000px) rotateX(var(--up, 52deg)) scale(var(--small, 0.86)); } to { transform: perspective(1000px) rotateX(0deg) scale(1); } }
 /* running text fills with light as it comes into view */
 .lit { color: var(--ink, #cdcfda); }
 .lead.lit { --ink: #f2f3f7; }
@@ -543,18 +554,19 @@ footer .wrap > p { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid
   #ring { filter: none; }
 
   /* headings swing up word by word instead of letter by letter */
-  .l, .ready:not(.in) .l { transform: none; opacity: 1; transition: none; }
-  .w { transform-origin: 50% 90%; transition: transform 0.8s var(--glide), opacity 0.4s; }
-  .quick .w { transition: transform 0.45s var(--glide), opacity 0.12s; }
-  .ready:not(.in) .w { transform: rotateX(-70deg) translateY(0.3em); opacity: 0; transition: none; }
-  .cutting .w { transform: none !important; transition: none; }
+  .ready .l { opacity: 1; animation: none; }
+  .w { transform-origin: 50% 90%; }
+  .ready:not(.in) .w { opacity: 0; }
+  .in .w { animation: swing-word 0.8s var(--glide) backwards, show 0.3s ease-out backwards; }
+  .in.quick .w { animation-duration: 0.45s, 0.12s; }
+  @keyframes swing-word { from { transform: rotateX(-70deg) translateY(0.3em); } }
 
   /* the slabs swing up from a smaller angle */
   :where(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job), .arena { --low: 34px; --deep: 0px; --lean: 12deg; --rise: 0.75s; }
   [data-in="fast"]:where(.arena, .wall, .card, .steps li, .skills > div, .study dl div, .job) { --low: 26px; --deep: 0px; --lean: 8deg; --rise: 0.5s; }
-  .card[data-in] .art { animation: none; }
-  .steps li.on { transform: none; }
+  .steps li.on { translate: none; }
   .tilt { transform-style: flat; }
+  .tilt .art { transform: none; }
 
   /* sizes for a finger */
   .seen input { height: 52px; touch-action: pan-y; }

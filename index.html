@@ -519,29 +519,6 @@ $("year").textContent = new Date().getFullYear();
   document.querySelectorAll("section[id], .hero").forEach(s => spy.observe(s));
 }
 
-/* ─── LIGHT AND TILT (mouse only) ──────────────────────────── */
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const foils = [...document.querySelectorAll(".foil")];
-  let x = 0, y = 0, queued = false;
-  const light = () => {
-    queued = false;
-    for (const el of foils) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -300 || r.top > innerHeight + 300) continue;
-      el.style.setProperty("--mx", x - r.left + "px");
-      el.style.setProperty("--my", y - r.top + "px");
-    }
-  };
-  addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; if (!queued) { queued = true; requestAnimationFrame(light); } }, { passive: true });
-  if (!still) document.querySelectorAll(".tilt").forEach(el => {
-    el.addEventListener("pointermove", e => {
-      const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-      el.style.transform = `perspective(1100px) rotateX(${-py * 9}deg) rotateY(${px * 11}deg) translateZ(14px)`;
-    });
-    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
-  });
-}
-
 /* ─── THE WALL OF CONSOLES ─────────────────────────────────── */
 {
   const wall = $("wall"), panes = [...wall.children], narrow = matchMedia("(max-width: 800px)");
@@ -590,6 +567,7 @@ $("copy").addEventListener("click", async () => {
   catch { getSelection().selectAllChildren($("email")); say("Selected, press Ctrl+C"); }
 });
 </script>
+<script src="flow.js"></script>
 <script src="router.js"></script>
 <script src="motion.js"></script>
 <script src="forms.js"></script>
