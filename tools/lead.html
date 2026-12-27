@@ -88,7 +88,7 @@ span.metal, b.metal { display: inline-block; }
 :is(.no-gl, .lite) .scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(3, 3, 5, 0.42), rgba(3, 3, 5, 0.72)); }
 .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg)); }
 .cols { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 44px; align-items: start; }
-.stage { position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: clamp(14px, 3svh, 30px) 0 clamp(14px, 3svh, 28px); }
+.stage { position: sticky; top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; padding: clamp(14px, 3svh, 30px) 0 clamp(14px, 3svh, 28px); }
 .kind { color: var(--muted); font-weight: 500; font-size: 0.97rem; margin-bottom: 8px; }
 h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; letter-spacing: -0.045em; }
 .verdict { color: var(--muted); font-size: clamp(1rem, 2.1svh, 1.12rem); max-width: 40em; margin-top: 12px; min-height: 3.1em; text-wrap: pretty; }
@@ -111,6 +111,7 @@ h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; lette
 .dead .tags button { opacity: 0.55; }
 
 /* the scale: how far the score got, and what risk took away */
+.legend { font-size: 0.89rem; line-height: 1.4; color: var(--quiet); text-align: center; text-wrap: balance; }
 .meter { margin-top: 10px; }
 .lane { position: relative; height: 12px; border-radius: 8px; background: #000; box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px var(--line-strong), 0 1px 0 rgba(255, 255, 255, 0.2); overflow: hidden; }
 .lane > * { position: absolute; top: 0; bottom: 0; }
@@ -127,7 +128,7 @@ h1 { font-size: clamp(1.9rem, min(3.2vw, 5.6svh), 3rem); font-weight: 660; lette
 .notes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; min-height: 42px; }
 .notes > button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 1px 13px; border-radius: 12px; font-size: 0.95rem; font-weight: 500; border: 1px solid var(--line-strong); background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02)), rgba(6, 6, 9, 0.86); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #1c1d23; transition: border-color 0.2s, transform 0.25s var(--glide); }
 .notes > button:hover { border-color: #fff; transform: translateY(-1px); }
-.notes > button:last-child { padding-left: 16px; }
+.swatch { width: 18px; height: 14px; border-radius: 4px; background: var(--hatch); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); flex: none; }
 .notes .bad { background: #fff; color: #000; font-weight: 650; }
 .chain { display: flex; align-items: center; gap: 12px; }
 .chain span { display: grid; color: var(--quiet); font-size: 0.86rem; line-height: 1.3; }
@@ -326,7 +327,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #050508; }
   .nav .wrap { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
   .repo, .nav .brand b { display: none; }
-  .tools { justify-self: end; width: min(100%, 380px); } .tools a { padding: 0 4px; font-size: 0.93rem; min-height: 40px; }
+  .tools { justify-self: end; width: min(100%, 420px); grid-template-columns: repeat(4, auto); gap: 2px; } .tools a { padding: 0 6px; font-size: 0.93rem; min-height: 40px; }
   .cols { display: block; }
   .stage { position: relative; top: 0; height: auto; display: block; padding: calc(var(--nav) + 24px) 0 0; }
   .scene { position: absolute; top: 0; left: 0; right: 0; height: var(--deep, 640px); margin: 0; }
@@ -334,7 +335,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   h1 { font-size: clamp(1.95rem, 8.4vw, 2.9rem); }
   .crown { height: min(400px, 86vw); margin: 6px -10px 0; }
   .tags button:not(.on) { visibility: hidden; } .tags button { font-size: 0.93rem; }
-  .names span:not(.on) b { display: none; }
+  .names b { display: none; }
   .panel { padding: 34px 0 60px; }
   .bar { position: relative; top: 0; }
   .row { scroll-margin-top: calc(var(--nav) + 76px); }
@@ -358,12 +359,13 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .fields { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .rules { grid-template-columns: minmax(0, 1fr); }
   .rule { grid-template-columns: 30px minmax(0, 1fr) auto; } .rule .lamp { grid-row: 1; margin: 0; } .rule b { align-self: center; } .rule em { align-self: center; }
+  .tools a { font-size: 0.88rem; } .legend { margin: 6px 0 14px; }
   .acts { justify-content: space-around; } .acts button { flex-direction: column; gap: 3px; padding: 7px 4px 5px; font-size: 0.8rem; min-width: 60px; } .acts svg { width: 22px; height: 22px; }
   .bar { padding-inline: 12px; margin-inline: -8px; } .row, .risks, .person, .months, .past { margin-inline: -8px; }
   .bar .seg button { font-size: 0.92rem; } .bar .seg i { display: none; }
   .person { grid-template-columns: 1fr 1fr; } .person > div:first-child { grid-column: 1 / -1; }
   .person input, .person select, .step input { font-size: 1rem; }
-  .notes > button { flex: 1 1 100%; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
+  .notes > button { flex: 1 1 0; min-height: 54px; padding: 4px 13px 5px !important; font-size: 0.9rem; line-height: 1.25; text-align: left; } .notes > p { margin: 0; width: 100%; text-align: center; } .chain { width: 100%; justify-content: space-between; }
   .ledger { padding: 24px 18px 14px; margin-inline: -8px; } th, td { padding: 10px 6px; font-size: 0.9rem; } thead th { font-size: 0.82rem; line-height: 1.25; vertical-align: bottom; }
   .ideas, footer nav { grid-template-columns: minmax(0, 1fr); } .ideas h3 { min-height: 0; }
   .proof, .tile, .ideas article { margin-inline: -8px; }
@@ -1251,6 +1253,7 @@ app.innerHTML=`
           <div class="tags" aria-hidden="true">${hills().map((f,i)=>`<button type="button" tabindex="-1" data-pick="${i}"><b>${esc(f.name)}</b><i></i></button>`).join("")}</div>
           <div class="score"><span class="delta" id="delta"></span><b class="metal" id="score" data-t="0">0</b><span class="of">${MODEL.points?"points this month":"out of "+max}</span></div>
         </div>
+        <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":"Each hill is a factor: taller is a better answer, wider counts for more. The light around them is the score."}</p>
         <div class="meter" id="meter" role="img"><div class="lane">${MODEL.stops.slice(1).map(s=>`<s style="left:${s/max*100}%"></s>`).join("")}<i class="lost"></i><i class="fill"></i><i class="pin"></i></div>
           <div class="names">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
         <div class="notes" id="notes"></div>
@@ -1353,7 +1356,7 @@ function words(r){
 function notes(r){
   if(MODEL.points) return `<div class="chain"><span><b>${num(r.before)}</b>so far</span><i>${r.score<0?"−":"+"}</i><span><b>${num(Math.abs(r.score))}</b>this month</span><i>=</i><span><b>${num(r.total)}</b>in total</span></div><p>${esc(r.standing)}</p>`;
   const bad=MODEL.rules.filter((_,i)=>!MODEL.passed(i)).length, n=MODEL.rules.length, off=Math.round((1-r.M)*100);
-  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button><button type="button" data-go="risks">${off?`Risk factors take ${off}% off`:r.M<1?"Risk factors take less than 1% off":"Risk factors take nothing off"}</button>`;
+  return `<button type="button" data-go="rules" class="${bad?"bad":""}">${bad?icon.cross:icon.tick}${bad?`${bad} of ${n} hard rules ${bad===1?"fails":"fail"}`:`All ${many(n)} hard rules pass`}</button><button type="button" data-go="risks">${off?'<i class="swatch"></i>':""}${off?`Risk factors take ${off}% off`:r.M<1?"Risk factors take less than 1% off":"Risk factors take nothing off"}</button>`;
 }
 /* the sum on your screen, in tiles */
 function sum(r){
