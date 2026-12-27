@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset="utf-8"><title>glide</title>
+<style>body{margin:0;background:#000;color:#ddd;font:14px/1.45 monospace;overflow:hidden}iframe{border:0;position:fixed;left:0;top:0}pre{position:fixed;inset:0;margin:0;padding:14px;background:#000;white-space:pre-wrap;z-index:2;overflow:auto}pre:empty{display:none}</style>
+<iframe id="f" width="1440" height="900"></iframe><pre id="o"></pre>
+<script>
+/* wheel steps, a trackpad, keys and menu links: is the glide even, does it land, does it stay in charge? */
+const q = new URLSearchParams(location.search), f = document.getElementById("f"), o = document.getElementById("o"), base = location.pathname.split("/").slice(0, 3).join("/"), sleep = ms => new Promise(r => setTimeout(r, ms)), out = [];
+const say = s => { out.push(s); };
+setTimeout(async () => {
+  f.src = base + "/" + q.get("a") + "/index.html"; await new Promise(r => f.onload = r); await sleep(4500);
+  const w = f.contentWindow, d = w.document; w.onerror = m => say("ERROR " + m);
+  const wheel = (y, on = d.querySelector("main")) => on.dispatchEvent(new w.WheelEvent("wheel", { deltaY: y, bubbles: true, cancelable: true }));
+  const trace = async (ms, act) => { const p = []; let go = true, t0 = performance.now(); act && act(); const k = t => { p.push([t, w.scrollY]); if (go) w.requestAnimationFrame(k); }; w.requestAnimationFrame(k); await sleep(ms); go = false; return p; };
+  const read = (name, p, goal) => { let back = 0, big = 0, jerk = 0, last = 0; for (let i = 1; i < p.length; i++) { const s = p[i][1] - p[i - 1][1], dt = p[i][0] - p[i - 1][0] || 16; const v = s / dt; if (s * Math.sign(goal || 1) < -0.6) back++; big = Math.max(big, Math.abs(v)); jerk = Math.max(jerk, Math.abs(v - last)); last = v; }
+    const end = p[p.length - 1][1], done = p.findIndex(x => Math.abs(x[1] - end) < 1); say(name.padEnd(34) + "from " + p[0][1].toFixed(0) + " to " + end.toFixed(1) + (goal === undefined ? "" : "  meant " + (p[0][1] + goal).toFixed(0)) + "  settled after " + (p[done][0] - p[0][0]).toFixed(0) + " ms  steps back " + back + "  top speed " + (big * 1000).toFixed(0) + " px/s  biggest change of speed between frames " + (jerk * 1000).toFixed(0)); };
+  read("one wheel step", await trace(900, () => wheel(100)), 100);
+  read("eight quick wheel steps", await trace(1600, async () => { for (let i = 0; i < 8; i++) { wheel(100); await sleep(45); } }), 800);
+  read("trackpad, 60 small moves", await trace(1700, async () => { for (let i = 0; i < 60; i++) { wheel(14.5 * Math.sin((i + 1) / 61 * Math.PI)); await sleep(15); } }));
+  read("wheel back up, three steps", await trace(1100, async () => { for (let i = 0; i < 3; i++) { wheel(-100); await sleep(60); } }), -300);
+  const key = k => d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  read("Page Down", await trace(1200, () => key("PageDown")), 774); read("Space", await trace(1200, () => key(" ")), 774);
+  for (const id of ["projects", "experience", "skills", "about", "contact"]) { const p = await trace(2300, () => d.querySelector('.links a[href="#' + id + '"]').click()); await sleep(100); const t = d.getElementById(id).getBoundingClientRect().top; read("menu: " + id, p, p[p.length - 1][1] - p[0][1]); say("   section top is at " + t.toFixed(1) + " px, focus on " + (d.activeElement.id || d.activeElement.tagName) + ", address " + w.location.hash); }
+  read("Home", await trace(2300, () => key("Home")), -1);
+  /* taken over by something else, half way */
+  const p = await trace(1200, async () => { wheel(400); await sleep(90); w.scrollTo({ top: 5000, behavior: "instant" }); }); read("scroll bar takes over at 5000", p);
+  /* a slider and a tab keep their own keys */
+  const s = d.getElementById("seen"), y = w.scrollY; s.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })); await sleep(400); say("arrow key on the slider moves the page by " + (w.scrollY - y).toFixed(1));
+  await sleep(700); const bent = [...d.querySelectorAll(".arena, .wall, .model, .card, .steps li, .skills > div, .study dl div, .intro")].filter(e => e.style.transform); say("panels still leaning after a stop: " + bent.length);
+  say("sideways overflow " + (d.documentElement.scrollWidth - w.innerWidth)); o.textContent = out.join("\n"); document.title = "ready";
+}, 7000);
+</script>
