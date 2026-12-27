@@ -58,7 +58,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=0123456789%3D%2B%E2%88%92%C2%B7%28%29%E2%88%91%20%F0%9D%91%86%F0%9D%90%BA%F0%9D%91%80%F0%9D%90%B6%F0%9D%91%81%F0%9D%91%88%F0%9D%90%B8%F0%9D%91%83%F0%9D%91%85%F0%9D%90%B7%F0%9D%91%8B%F0%9D%91%A5%F0%9D%91%A4%F0%9D%91%9E%F0%9D%91%A0%F0%9D%91%9F%F0%9D%91%93%E2%84%8E%F0%9D%91%90%F0%9D%91%A2%F0%9D%91%A1%F0%9D%91%96%F0%9D%9C%87SGMCNUEPRDXxwqsrfhcuti%CE%BC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=0123456789%3D%2B%E2%88%92%C2%B7%28%29%E2%88%91%20%F0%9D%91%86%F0%9D%90%BA%F0%9D%91%80%F0%9D%90%B6%F0%9D%91%81%F0%9D%91%88%F0%9D%90%B8%F0%9D%91%83%F0%9D%91%85%F0%9D%90%B7%F0%9D%91%8B%F0%9D%91%A5%F0%9D%91%A4%F0%9D%91%9E%F0%9D%91%A0%F0%9D%91%9F%F0%9D%91%93%F0%9D%91%8A%E2%84%8E%F0%9D%91%90%F0%9D%91%A2%F0%9D%91%A1%F0%9D%91%96%F0%9D%9C%87SGMCNUEPRDXxwqsrfhcutiW%CE%BC&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
 </head>
@@ -209,8 +209,8 @@
           <span class="plate"><b>Lead</b><span>65.91<i>Qualified</i></span></span>
         </button>
         <button class="pane" type="button" role="tab" id="tab-employee" aria-controls="model-employee" aria-selected="false" tabindex="-1">
-          <span class="screen"><img src="assets/projects/employee-score.webp" width="1400" height="842" loading="lazy" alt="Employee score console: 73.11 inside a ring of twelve metal hills, one for each factor, with the inputs beside it"></span>
-          <span class="plate"><b>Employee</b><span>73.11<i>Solid</i></span></span>
+          <span class="screen"><img src="assets/projects/employee-score.webp" width="1400" height="842" loading="lazy" alt="Employee score console: 72.41 inside a ring of twelve metal hills, one for each factor, with the inputs beside it"></span>
+          <span class="plate"><b>Employee</b><span>72.41<i>Solid</i></span></span>
         </button>
         <button class="pane" type="button" role="tab" id="tab-project" aria-controls="model-project" aria-selected="false" tabindex="-1">
           <span class="screen"><img src="assets/projects/project-score.webp" width="1400" height="842" loading="lazy" alt="Project score console: 76.68 inside a ring of fourteen metal hills, one for each factor, with the inputs beside it"></span>
@@ -239,8 +239,8 @@
           <div class="go"><a href="https://mantavyamaan.github.io/Employee_Score/employee-score-console.html" target="_blank" rel="noopener">Open the employee model</a><a class="code" href="https://github.com/mantavyamaan/Employee_Score" target="_blank" rel="noopener" aria-label="Employee model code">View the code</a></div>
         </div>
         <div class="formula">
-          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>
-          <p><b>G</b> drops to zero if a hard rule fails, and <b>M</b> shrinks the score for risk. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
+          <math display="block"><mi>S</mi><mo>=</mo><mn>100</mn><mo>·</mo><mi>G</mi><mo>·</mo><mi>M</mi><mo>·</mo><mi>W</mi><mo>·</mo><mfrac><mrow><msub><mi>C</mi><mi>μ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></mfrac></math>
+          <p><b>G</b> drops to zero if a hard rule fails, <b>M</b> shrinks the score for risk, and <b>W</b> shrinks it when a factor is weak. <b>C</b> is the Choquet integral: an average that also counts how factors strengthen or repeat each other.</p>
         </div>
       </div>
       <div class="model foil" role="tabpanel" id="model-project" aria-labelledby="tab-project" hidden>
