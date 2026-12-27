@@ -1041,7 +1041,7 @@ let deep=640, wide_=0;
 function measure(){
   /* on a phone the scene ends just under the crown, however long the text above it is */
   if(wide_!==innerWidth){ wide_=innerWidth; deep=640; } const end=crown.getBoundingClientRect().bottom-host.getBoundingClientRect().top+34;
-  if(innerWidth<=1020&&end>deep) deep=Math.ceil(end/20)*20; host.style.setProperty("--deep",deep+"px");
+  if(innerWidth<=1020&&end>deep) deep=Math.ceil(end/20)*20; const to=deep+"px"; if(host.style.getPropertyValue("--deep")!==to) requestAnimationFrame(()=>host.style.setProperty("--deep",to));
   frame(); const C=canvas.getBoundingClientRect(), T=document.querySelector(".stage header"); if(T){ const r=T.getBoundingClientRect(); words=[r.left-C.left+r.width/2,r.top-C.top+r.height/2,r.width*0.46,r.height*0.42]; }
   view.size(cap); dirty=true; if(last&&seen){ view.draw(); label(); }
 }
