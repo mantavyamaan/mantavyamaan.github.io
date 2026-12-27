@@ -29,6 +29,11 @@ setTimeout(async () => {
     })();
   });
   await Promise.all(jobs);
+  if (q.has("matte")) {   /* the page alone, on black and then on white, so that it can be laid over the 3D scene */
+    const fr = [...document.querySelectorAll("iframe")], css = c => fr.forEach(f => { const d = f.contentDocument; let e = d.getElementById("matte"); if (!e) { e = d.createElement("style"); e.id = "matte"; d.head.append(e); } e.textContent = `#field{display:none!important}html,body{background:${c}!important}body::before{display:none!important}::-webkit-scrollbar{display:none}`; });
+    document.querySelectorAll("div").forEach(d => d.style.outline = "none"); css("#000"); addEventListener("keydown", e => { if (e.key === "w") css("#fff"); if (e.key === "b") css("#000"); if (e.key === "i") { const w = fr[0].contentWindow, d = w.document, p = document.createElement("pre"); p.style.cssText = "position:fixed;right:0;bottom:0;margin:0;background:#fff;color:#000;font:15px monospace;padding:8px;z-index:9";
+      const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top + w.scrollY, r.width, r.height].map(Math.round); }; p.textContent = w.innerWidth + " y " + Math.round(w.scrollY) + "\n" + [...d.querySelectorAll("[data-form]")].map(e => e.dataset.form + " " + R(e) + " slot " + R(e.querySelector(".slot"))).join("\n") + "\nseams " + [...d.querySelectorAll("main > section")].map(e => R(e)[1]); document.body.append(p); } });
+  }
   if (q.has("skills")) {
     const doc = document.querySelector("iframe").contentDocument, box = [...doc.querySelectorAll(".skills > div")], pic = () => box.map(b => b.querySelector("canvas").toDataURL().length + ":" + b.querySelector("canvas").toDataURL().slice(-400));
     const P = document.querySelector("iframe").contentWindow.PointerEvent, out = [];
