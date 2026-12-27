@@ -348,7 +348,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
 }
 @media (min-width: 1021px) { #ledger th div { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
-@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .names { font-size: 0.8rem; } .ideas { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .names { font-size: 0.8rem; } .tight span:not(.on) b, .tight .on i { display: none; } .ideas { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1020px) {
   :root { --nav: 62px; }
   .wrap { width: min(720px, 100% - 40px); }
@@ -400,7 +400,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   .versions a { min-height: 36px; padding: 7px 11px; font-size: 0.89rem; } .top { gap: 10px; } .picks button { font-size: 0.9rem; min-height: 46px; } .part button { min-height: 40px; }
   .proof, .tile, .ideas article, .pair article { margin-inline: -8px; }
 }
-@media (max-width: 1020px) { summary { min-height: 44px; } .seg button { min-height: 42px; } }
+@media (max-width: 1020px) { summary { min-height: 44px; } .seg button { min-height: 42px; } .part button { min-height: 44px; } }
 @media (max-width: 500px) { .versions i { display: none; } }
 @media (max-width: 359px) { .picks button { font-size: 0.82rem; padding: 0 2px; } .brand svg { display: none; } .nav .wrap { gap: 8px; } .wrap { width: calc(100% - 28px); } .tools a { font-size: 0.75rem; padding: 0 2px; } .risk b { white-space: normal; overflow-wrap: anywhere; } .crown { margin-inline: -6px; } .acts button { min-width: 0; padding-inline: 2px; font-size: 0.75rem; } }
 @media (hover: none), (pointer: coarse) { body { cursor: auto; } .row:hover, .rule:hover, .btn:hover { transform: none; } }
@@ -1306,7 +1306,7 @@ app.innerHTML=`
         </div>
         <p class="legend">${MODEL.points?"Each hill is one area, taller with more points. The light around them is the month's total.":`Each hill is a factor: taller is ${MODEL.open?"closer to its full mark":"a better answer"}, wider counts for more. ${MODEL.role?"Those with a diamond belong to the role.":"The light around them is the score."}`}</p>
         <div class="meter" id="meter" role="img"><div class="lane">${MODEL.stops.slice(1).map(s=>`<s style="left:${s/max*100}%"></s>`).join("")}<i class="lost"></i><i class="fill"></i><i class="pin"></i></div>
-          <div class="names">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
+          <div class="names${MODEL.bands.slice(0,-1).some((b,i)=>(MODEL.stops[i+1]-MODEL.stops[i])/max*100<b.length*1.6)?" tight":""}">${MODEL.bands.map((b,i)=>`<span style="left:${MODEL.stops[i]/max*100}%;width:${((MODEL.stops[i+1]??max)-MODEL.stops[i])/max*100}%"><b>${b}</b><i>${MODEL.stops[i]}</i></span>`).join("")}</div></div>
         <div class="notes" id="notes"></div>
       </section>
       <section class="panel" id="inputs" aria-label="Inputs">
