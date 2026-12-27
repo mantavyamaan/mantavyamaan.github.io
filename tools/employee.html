@@ -296,7 +296,7 @@ tr:last-child > * { border: 0; } .foot > * { border-top: 1px solid var(--line-st
 .faint { fill: none; stroke: rgba(255, 255, 255, 0.24); } .soft, .soft * { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; } .hard { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 path.fill { fill: #fff; } .dash { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-dasharray: 3 5; } .dots * { fill: #fff; } circle.ring, rect.ring { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.4; } .bars rect { fill: #d5d8e1; }
 .ideas text { font: 500 11.5px 'Mona Sans', sans-serif; fill: var(--quiet); text-anchor: middle; }
-.tile, .ideas article { transition: transform 0.5s var(--glide); } .lean { transition-duration: 0.12s; } .ideas article.lean svg { transform: translateZ(26px); } .ideas article { transform-style: preserve-3d; }
+.tile, .ideas article { transition: transform 0.5s var(--glide); } .lean { transition: transform 0.12s !important; } .ideas article.lean svg { transform: translateZ(26px); } .ideas article { transform-style: preserve-3d; }
 .wait { opacity: 0; transform: perspective(1500px) translate3d(0, 60px, -90px) rotateX(22deg); }
 .in { opacity: 1; transform: none; transition: opacity 0.5s var(--d, 0ms), transform 0.95s var(--glide) var(--d, 0ms); }
 
@@ -316,7 +316,7 @@ footer nav b { font: 640 1.06rem var(--display); font-stretch: 114%; letter-spac
   @media (max-height: 760px) { .notes { margin-top: 6px; } .meter { margin-top: 4px; } .kind { display: none; } .verdict { margin-top: 8px; min-height: 2.9em; } }
   @media (max-height: 590px) { .scene { position: absolute; top: 0; left: 0; right: 0; height: 660px; margin: 0; } .stage { position: relative; top: 0; margin-top: var(--nav); height: calc(660px - var(--nav)); } }
 }
-@media (min-width: 1021px) { #ledger th { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; width: auto; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
+@media (min-width: 1021px) { #ledger th div { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); align-items: center; gap: 18px; padding-right: 40px; } #ledger th .rod { display: block; grid-column: auto; } #how .ledger thead th:first-child { width: 48%; } }
 @media (min-width: 1021px) and (max-width: 1240px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; } .acts button { padding: 0 6px; gap: 5px; font-size: 0.88rem; } .fields { gap: 18px; } .tags button { font-size: 0.84rem; } .tags i { display: none; } .ideas { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1020px) {
   :root { --nav: 62px; }
@@ -1356,7 +1356,7 @@ function ledger(r){
     :hills().map((f,i)=>[f.name,num(r.x[i],3),...(r.counted?[num(r.counted[i],3)]:[]),f.weight.toFixed(MODEL.formula==="sum"?2:3),signed(r.add[i])]);
   const most=Math.max(1e-9,...r.add.map(Math.abs)), rod=i=>i<hills().length?`<i class="rod"><i style="width:${(clamp(Math.abs(r.add[i]||0)/most)*100).toFixed(1)}%"></i></i>`:"";
   const foot=MODEL.points?[["This month",signed(r.score),""],["In total",num(r.total),""]]:[["The score","",...(r.counted?[""]:[]),"",num(r.score)]];
-  el.ledger.innerHTML=body.map((c,k)=>`<tr${r.add[k]<0?' class="minus"':""}>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><span>${esc(x)}</span>${rod(k)}</th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
+  el.ledger.innerHTML=body.map((c,k)=>`<tr${r.add[k]<0?' class="minus"':""}>${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row"><div><span>${esc(x)}</span>${rod(k)}</div></th>`).join("")}</tr>`).join("")+foot.map(c=>`<tr class="foot">${c.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("");
 }
 function put(v){ const t=num(v); el.score.textContent=t; el.score.dataset.t=t; el.score.style.setProperty("--len",Math.max(t.replace(".","").length+(t.includes(".")?0.4:0),2.4)); }
 function roll(to){
