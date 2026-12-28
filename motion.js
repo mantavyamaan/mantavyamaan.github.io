@@ -31,7 +31,11 @@ function cut(el) {
   });
   el.classList.add("ready");
 }
-const lay = () => headings.forEach(h => { const x = h.getBoundingClientRect().left; all(".l", h).forEach(l => l.style.setProperty("--x", (l.getBoundingClientRect().left - x).toFixed(1) + "px")); });
+const lay = () => headings.forEach(h => {
+  const x = h.getBoundingClientRect().left, size = parseFloat(getComputedStyle(h).fontSize), was = h.letters || [];
+  h.letters = all(".l", h).map((l, i) => { const r = l.getBoundingClientRect(), at = +(r.left - x).toFixed(1); return { l, at, wide: r.width + size * 0.24, tall: size * 0.4, was: was[i] ? was[i].was : null }; });
+  h.letters.forEach(p => p.l.style.setProperty("--x", p.at + "px"));
+});
 const fonts = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
 const cutting = fonts.then(() => {
   /* measure with the letters at rest */
@@ -57,10 +61,10 @@ const waits = still ? [] : [
   ...(lite ? all(".arena, .wall, .card, .steps li, .skills > div, .study dl div, .job") : []).map(el => ({ el, kind: "slab" })),
   ...all(".lit:not(.lead)").map(el => ({ el, kind: "lit" }))
 ];
-const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick", "now") : p.el.dataset.in = "wait"; };
+const wait = p => { p.waiting = true; p.kind === "metal" ? p.el.classList.remove("in", "quick", "now", "near") : p.el.dataset.in = "wait"; p.near = false; };
 const enter = (p, how) => {
   p.waiting = false;
-  if (p.kind === "metal") { p.el.classList.toggle("quick", how === "fast"); p.el.classList.toggle("now", how === "fast" && speed > 4200); p.el.classList.add("in"); }
+  if (p.kind === "metal") { p.done = performance.now() + 2400; p.el.classList.toggle("quick", how === "fast"); p.el.classList.toggle("now", how === "fast" && speed > 4200); p.el.classList.add("in"); }
   else if (how === "none" || (p.kind === "lit" && how === "fast")) delete p.el.dataset.in;
   else p.el.dataset.in = how;
 };
@@ -95,8 +99,12 @@ function direct() {
     if (p === hero && !named) continue;
     if (p.waiting) { if (p.top < line) enter(p, p.top + p.tall < y ? "none" : fast ? "fast" : "slow"); }
     else if (p.top > y + H * 1.9) wait(p);
+    /* the graphics card gets the letters while they are still off the screen, so that their entrance starts without a catch */
+    if (p.kind === "metal" && p.waiting && !p.near && !lite && p.top < y + H * 1.8) { p.near = true; p.el.classList.add("near"); }
   }
 }
+/* and it lets them go again once they have landed and the page rests */
+function letgo(now) { if (Flow.move > 0.01) return; const p = waits.find(p => p.near && !p.waiting && now > p.done); if (p) { p.near = false; p.el.classList.remove("near"); } }
 
 /* ─── SLABS THAT RIDE THE SCROLL (computers) ───────────────────
    Every slab follows the same path as the land you fly over: it comes up lying
@@ -107,12 +115,12 @@ function direct() {
    on the way back up. The job boxes stay out of it, because their stack is straight. */
 const slabs = lite || still ? [] : all(".arena, .wall, .model, .card, .steps li, .skills > div, .study dl div").map(el => ({ el, tips: el.classList.contains("tilt"), x: 0, y: 0, z: 0, X: 0, Y: 0, Z: 0 }));
 const intro = lite || still ? null : document.querySelector(".hero .intro"); let sunk = false;
+/* every slab keeps a layer of its own for good (style.css). Taking one away or handing one out in the middle of a
+   scroll makes the browser draw everything round it again */
 function ride(dt) {
   const y = Flow.y, H = innerHeight, how = Flow.move * (1 - 0.6 * Flow.rush), lean = Flow.lean * 5 * (1 - 0.6 * Flow.rush), k = 1 - Math.exp(-dt / 0.13);
   for (const p of slabs) {
     const from = p.top - y, till = from + p.tall, near = p.tall > 0 && till > -0.7 * H && from < 1.7 * H;
-    /* a slab gets a layer of its own before it is needed, so that moving it costs nothing */
-    if (near !== p.near) { p.near = near; p.el.style.willChange = near ? "transform" : ""; }
     if (p.tips) { p.x += (p.X - p.x) * k; p.y += (p.Y - p.y) * k; p.z += (p.Z - p.z) * k; if (!p.Z && p.z < 0.01) p.x = p.y = p.z = 0; }
     if (!near || (how < 0.004 && Math.abs(lean) < 0.01 && !p.z)) { if (p.moved) { p.moved = false; p.el.style.transform = ""; } continue; }
     /* n: 1 as it comes in at the bottom, 0 in the middle, -1 as it goes out at the top */
@@ -134,25 +142,37 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) for (const p of sl
 
 /* ─── LIGHT THAT FOLLOWS THE SCROLL ────────────────────────── */
 /* one streak runs along each heading. It glides after the page, so it is still
-   moving when you land. It is only set while it is on the letters */
-const glow = headings.map(el => ({ el, at: null, was: "" }));
+   moving when you land. Only the letters it touches are drawn again, and in a
+   scroll too fast to see it, none are */
+const glow = headings.map(el => ({ el, at: null }));
 function streaks(dt) {
-  const H = innerHeight, k = 1 - Math.exp(-dt / 0.11);
+  const H = innerHeight, k = 1 - Math.exp(-dt / 0.11), blurred = Math.abs(Flow.speed) > 1700;
   for (const g of glow) {
     const top = g.top - Flow.y; if (!g.wide || top + g.tall < -50 || top > H + 50) { g.at = null; continue; }
     const to = clamp((1 - (top + g.tall / 2) / H) * 1.5 * Math.max(g.wide, 300) - 120, -250, g.wide + 40);
-    g.at = g.at === null || still ? to : g.at + (to - g.at) * k; const now = g.at.toFixed(0) + "px"; if (now !== g.was) { g.was = now; g.el.style.setProperty("--sheen", now); }
+    g.at = g.at === null || still ? to : g.at + (to - g.at) * k; if (blurred) continue;
+    for (const p of g.el.letters) {
+      /* the bright part of the streak lies between 91 and 149 px of its 240 */
+      const x = Math.round(g.at) - p.at, on = x + 149 + p.tall > 0 && x + 91 - p.tall < p.wide, now = on ? Math.round(g.at) : -9999;
+      if (now !== p.was) { p.was = now; p.l.style.setProperty("--sheen", now + "px"); }
+    }
   }
 }
 /* ─── LIGHT ON THE GLASS (mouse only) ──────────────────────── */
 /* the edges of the glass near the mouse light up */
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const foils = all(".foil"); let x = 0, y = 0, fresh = false;
+  const foils = all(".foil").map(el => ({ el, at: "" })); let x = 0, y = 0, fresh = false, odd = false;
   addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; fresh = true; }, { passive: true });
   Flow.each(() => {
     if (!fresh) return; fresh = false;
-    const seen = foils.map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => r.bottom > -300 && r.top < innerHeight + 300);
-    for (const [el, r] of seen) { el.style.setProperty("--mx", (x - r.left).toFixed(0) + "px"); el.style.setProperty("--my", (y - r.top).toFixed(0) + "px"); }
+    if (Flow.move > 0.1 && (odd = !odd)) { fresh = true; return; }   /* while the page moves, every second frame is enough */
+    const seen = foils.map(f => [f, f.el.getBoundingClientRect()]).filter(([, r]) => r.bottom > -300 && r.top < innerHeight + 300);
+    for (const [f, r] of seen) {
+      /* the light reaches 420 px. Glass farther off than that looks the same wherever the mouse is, so it is left alone */
+      const far = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) > 430, at = far ? "far" : (x - r.left).toFixed(0) + "px," + (y - r.top).toFixed(0) + "px";
+      if (at === f.at) continue; f.at = at; const [mx, my] = far ? ["-9999px", "-9999px"] : at.split(",");
+      f.el.style.setProperty("--mx", mx); f.el.style.setProperty("--my", my);
+    }
   });
 }
 
@@ -186,7 +206,7 @@ let asked = false;
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; direct(); }); } };
 let seenAt = -1, laying = false;
 const relay = () => { if (laying) return; laying = true; requestAnimationFrame(() => { laying = false; pin(); measure(); if (lite) ask(); else seenAt = -1; }); };
-function follow(now, dt) { if (seenAt !== Flow.y) { seenAt = Flow.y; direct(); } streaks(dt); ride(dt); }
+function follow(now, dt) { if (seenAt !== Flow.y) { seenAt = Flow.y; direct(); } streaks(dt); ride(dt); letgo(now); }
 cutting.then(() => {
   pin(); measure(); const y = scrollY + innerHeight;
   waits.forEach(p => { if (p.top >= y) wait(p); else if (p.kind === "metal") { if (p === hero && !named) p.waiting = true; else requestAnimationFrame(() => enter(p, "slow")); } });
@@ -214,7 +234,8 @@ function level() {
 }
 cutting.then(level); resized(level);
 
-/* the dots that run along the drawings move only while you can see them */
+/* the dots that run along the drawings move only while you can see them, and hold still while the page moves */
+let going = false; if (!still) Flow.each(() => { const on = Flow.move > (going ? 0.05 : 0.2); if (on !== going) { going = on; root.classList.toggle("moving", on); } });
 const flows = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("run", e.isIntersecting)));
 all(".how svg").forEach(s => flows.observe(s));
 

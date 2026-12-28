@@ -183,8 +183,8 @@ void main() {
   gl_Position = lens(q);
 }`;
 const SHEET_FS = SHARED + `
-in vec3 vN, vP, vO; in float vF, vWall; uniform float uSweep; uniform vec2 uLook; out vec4 o;
-float rule(float x, float w) { return (1. - smoothstep(.4, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.5, .12, w); }
+in vec3 vN, vP, vO; in float vF, vWall; uniform float uSweep, uQ; uniform vec2 uLook; out vec4 o;
+float rule(float x, float w) { return (1. - smoothstep(.4, 1.5, abs(fract(x + .5) - .5) / w)) * smoothstep(.5, .12, w * uQ) * uQ; }
 void main() {
   vec3 v = normalize(vec3(0., 0., uCam.z) - vP), n = normalize(vN); vec3 r = reflect(-v, n);
   r.xz = mat2(cos(uLook.x), -sin(uLook.x), sin(uLook.x), cos(uLook.x)) * r.xz; r.y += uLook.y;
@@ -207,7 +207,7 @@ void main() {
   c = mix(c, c * .4 + .16, clamp(lines, 0., 1.) * .8);
   c += level * (.16 + .62 * glow);
   /* the crest of each hill carries a line of light; the winner's is a filament */
-  float cw = max(fwidth(vF), .001), crest = 1. - smoothstep(.6, 2.2, lane / cw);
+  float cw = max(fwidth(vF), .001), crest = uQ * (1. - smoothstep(.6, 2.2, lane / cw));
   float pulse = .8 + .2 * sin(uTime * 2.6 - vO.x * 7.);
   c += crest * smoothstep(-.02, .1, vO.y) * mix(.3, 1.5 * pulse, glow) * alive;
   c += glow * (.05 + .62 * smoothstep(.0, .8, vO.y)) * pulse;
@@ -262,7 +262,7 @@ function metal() {
   wall(nx, t => [t * 2 - 1, D], 1); wall(nz, t => [1, (t * 2 - 1) * D], 2); wall(nz, t => [-1, (t * 2 - 1) * D], 3);
   const buf = (kind, data) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, data, gl.STATIC_DRAW); return b; };
   const mesh = buf(gl.ARRAY_BUFFER, new Float32Array(pts)), index = buf(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(tri)), rain = gl.createBuffer();
-  let count = 0, dpr = 1;
+  let count = 0, dpr = 1, q = 1;
   const common = P => {
     gl.useProgram(P.p); gl.uniform4fv(P.u("uL[0]"), new Float32Array(hills.flat())); gl.uniform2fv(P.u("uS[0]"), new Float32Array(now.alive.flatMap((a, i) => [a, now.glow[i]])));
     gl.uniform4f(P.u("uCam"), cam.yaw, cam.pitch, cam.dist, cam.F); gl.uniform4f(P.u("uView"), cam.x, cam.y, cam.W, cam.H); gl.uniform1f(P.u("uTime"), clock);
@@ -272,12 +272,15 @@ function metal() {
     size(cap) { dpr = Math.min(devicePixelRatio || 1, cap); canvas.width = Math.round(cam.W * dpr); canvas.height = Math.round(cam.H * dpr); },
     rain(data) { count = data.length / 4; gl.bindBuffer(gl.ARRAY_BUFFER, rain); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); },
     draw(since) {
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+      /* on a graphics card that can't keep up with a scroll, it draws as small as the scene behind it (field.js) */
+      const w = Math.round(canvas.width * Flow.scale), h = Math.round(canvas.height * Flow.scale);
+      if (w / canvas.width !== q) { q = w / canvas.width; canvas.style.transformOrigin = "0 0"; canvas.style.transform = q === 1 ? "" : `scale(${1 / q}, ${canvas.height / h})`; }
+      gl.viewport(0, canvas.height - h, w, h); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
       gl.enableVertexAttribArray(0);
-      common(sheet); gl.uniform1f(sheet.u("uSweep"), since < 1.1 ? mix(-1.6, 1.8, since / 1.1) : 9); gl.uniform2f(sheet.u("uLook"), cam.yaw * 0.6 + 0.1 * Math.sin(clock * 0.5), 0.05 * Math.sin(clock * 0.37));
+      common(sheet); gl.uniform1f(sheet.u("uQ"), q); gl.uniform1f(sheet.u("uSweep"), since < 1.1 ? mix(-1.6, 1.8, since / 1.1) : 9); gl.uniform2f(sheet.u("uLook"), cam.yaw * 0.6 + 0.1 * Math.sin(clock * 0.5), 0.05 * Math.sin(clock * 0.37));
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_INT, 0);
       if (!count) return;
-      common(grain); gl.uniform1f(grain.u("uDpr"), dpr); gl.uniform1f(grain.u("uSince"), since);
+      common(grain); gl.uniform1f(grain.u("uDpr"), dpr * q); gl.uniform1f(grain.u("uSince"), since);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
       gl.bindBuffer(gl.ARRAY_BUFFER, rain); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, count);
     }
